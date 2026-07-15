@@ -1,0 +1,37 @@
+Created At: 2026-07-06T10:24:41Z
+Completed At: 2026-07-06T10:24:41Z
+File Path: `file:///d:/PixaID/src/pages/Home.tsx`
+Total Lines: 29
+Total Bytes: 1120
+Showing lines 1 to 29
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: import { HeroSection } from '../components/ui-sections/HeroSection';
+2: import { TrustBar } from '../components/ui-sections/TrustBar';
+3: import { ProblemCards } from '../components/ui-sections/ProblemCards';
+4: import { PipelineSection } from '../components/ui-sections/PipelineSection';
+5: import { AIQualityReport } from '../components/ui-sections/AIQualityReport';
+6: import { DocumentTypeGrid } from '../components/ui-sections/DocumentTypeGrid';
+7: import { EnterpriseBenefits } from '../components/ui-sections/EnterpriseBenefits';
+8: import { Testimonials } from '../components/ui-sections/Testimonials';
+9: import { PricingCards } from '../components/ui-sections/PricingCards';
+10: import { FAQSection } from '../components/ui-sections/FAQSection';
+11: import { FinalCTA } from '../components/ui-sections/FinalCTA';
+12: 
+13: export function Home() {
+14:   return (
+15:     <div className="flex flex-col w-full">
+16:       <HeroSection />
+17:       <TrustBar />
+18:       <ProblemCards />
+19:       <PipelineSection />
+20:       <AIQualityReport />
+21:       <EnterpriseBenefits />
+22:       <Testimonials />
+23:       <PricingCards />
+24:       <FAQSection />
+25:       <FinalCTA />
+26:     </div>
+27:   );
+28: }
+29: 
+The above content shows the entire, complete file contents of the requested file.
