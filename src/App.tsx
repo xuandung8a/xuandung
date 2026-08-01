@@ -40,6 +40,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/dashboard/photos" element={<MyPhotos />} />
         <Route path="/business" element={<Business />} />
+        <Route path="/enterprise" element={<Business />} />
         <Route path="/login" element={<Login />} />
         <Route path="/faq" element={<FAQ />} />
       </Route>

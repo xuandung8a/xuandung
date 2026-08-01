@@ -1,10 +1,27 @@
 import { useEffect, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Zap, ShieldCheck, ScanFace, Sparkles, Move3d, Scissors, Lightbulb, UserCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck, ScanFace, Sparkles, Move3d, Scissors, Lightbulb, UserCheck } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Link } from 'react-router-dom';
 
 export function HeroSection() {
+  // Calculate dynamic user count increasing by 100-200 per day
+  const userCount = useMemo(() => {
+    const baseDate = new Date('2026-07-28').getTime();
+    const today = new Date().getTime();
+    const daysPassed = Math.max(0, Math.floor((today - baseDate) / (1000 * 60 * 60 * 24)));
+    
+    let count = 18000;
+    for (let i = 1; i <= daysPassed; i++) {
+      const pseudoRandom = (Math.sin(i * 12.345) + 1) / 2;
+      count += Math.floor(100 + pseudoRandom * 100);
+    }
+    return count;
+  }, []);
+
+  const formattedCountText = userCount.toLocaleString('vi-VN') + '+';
+  const shortCountText = Math.floor(userCount / 1000) + 'k+';
+
   return (
     <section className="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden bg-transparent">
       {/* Professional SaaS Background Layer */}
@@ -33,7 +50,7 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="text-lg md:text-[22px] text-slate-800 mb-10 leading-[1.6] font-light max-w-[650px]"
+            className="text-lg md:text-[22px] text-slate-800 mb-10 leading-[1.6] font-light max-w-[700px] xl:max-w-[800px] pr-4 lg:pr-0"
           >
             Chỉ cần một tấm ảnh selfie. PixaID sẽ tạo ảnh thẻ đạt chuẩn ICAO trong khoảng 30 giây và kiểm duyệt trước khi gửi đến bạn.
           </motion.div>
@@ -83,7 +100,7 @@ export function HeroSection() {
                 </div>
               ))}
               <div className="w-10 h-10 rounded-full border-2 border-white bg-slate-50 flex items-center justify-center text-[11px] font-bold text-slate-600 shadow-sm z-10">
-                18k+
+                {shortCountText}
               </div>
             </div>
             
@@ -97,7 +114,7 @@ export function HeroSection() {
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                 <span className="text-slate-800 font-bold ml-1">4.9/5</span>
               </div>
-              <p className="text-[14px] text-slate-600 mt-0.5 font-medium">Được tin dùng bởi <span className="font-bold text-slate-900">18.000+</span> khách hàng</p>
+              <p className="text-[14px] text-slate-600 mt-0.5 font-medium">Được tin dùng bởi <span className="font-bold text-slate-900">{formattedCountText}</span> khách hàng</p>
             </div>
           </motion.div>
         </div>
@@ -737,10 +754,9 @@ function FaceMesh() {
 // 468 LANDMARKS (Dense Green Mesh)
 // ==========================================
 function DenseMesh({ step }: { step: number }) {
-  const { allPaths, dots } = useMemo(() => {
+  const { allPaths } = useMemo(() => {
     const rings = 12; // Reduced slightly for performance
     let pathsStr = "";
-    const dotsArr = [];
 
     const getPoint = (ringRatio: number, angle: number) => {
       const baseRx = 25 * ringRatio;
@@ -778,8 +794,6 @@ function DenseMesh({ step }: { step: number }) {
         if (j === 0) ringPath += `M ${x},${y} `;
         else ringPath += `L ${x},${y} `;
 
-        dotsArr.push([x, y]);
-
         if (i > 1) {
           const prevRatio = (i - 1) / rings;
           const prevAngle = (j / numPoints) * 2 * Math.PI;
@@ -791,7 +805,7 @@ function DenseMesh({ step }: { step: number }) {
       pathsStr += ringPath;
     }
 
-    return { allPaths: pathsStr, dots: dotsArr };
+    return { allPaths: pathsStr };
   }, []);
 
   return (

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Check, XCircle, CheckCircle2, Truck, Cloud, Trash2, Lock, Minus, Sparkles } from 'lucide-react';
+import { Plus, Check, XCircle, CheckCircle2, Minus } from 'lucide-react';
 
 // --- Illustrations (React Components) ---
 

@@ -1,10 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { useState, useEffect } from 'react';
-import { ChevronDown, ArrowRight } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Dialog, DialogContent, DialogTrigger } from '../ui/dialog';
-import { PricingCards } from '../ui-sections/PricingCards';
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -56,7 +54,7 @@ export function Header() {
           >
             <button className={`flex items-center gap-1.5 transition-colors py-2 ${activeMenu === 'products' ? 'text-[#2563EB]' : 'hover:text-[#2563EB]'}`}>
               Sản phẩm
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${activeMenu === 'products' ? 'rotate-180 text-[#2563EB]' : 'text-gray-400'}`} />
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${activeMenu === 'products' ? 'rotate-180 text-[#2563EB]' : 'text-gray-700'}`} />
             </button>
           </div>
           
@@ -69,7 +67,7 @@ export function Header() {
           >
             <button className={`flex items-center gap-1.5 transition-colors py-2 ${activeMenu === 'photo-types' ? 'text-[#2563EB]' : 'hover:text-[#2563EB]'}`}>
               Loại ảnh
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${activeMenu === 'photo-types' ? 'rotate-180 text-[#2563EB]' : 'text-gray-400'}`} />
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${activeMenu === 'photo-types' ? 'rotate-180 text-[#2563EB]' : 'text-gray-700'}`} />
             </button>
           </div>
 
@@ -93,4 +91,3 @@ export function Header() {
     </header>
   );
 }
-

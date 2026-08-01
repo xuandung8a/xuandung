@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Sparkles, CheckCircle2, ScanFace, UploadCloud, Cpu, Download, Users, Headphones, Clock, Folder, ArrowRight, Sun, Scan, Check } from 'lucide-react';
+import { ShieldCheck, Sparkles, CheckCircle2, ScanFace, UploadCloud, Cpu, Download, Folder, ArrowRight, Sun, Scan, Check } from 'lucide-react';
 
 export function WhyPixaID() {
   const [activeStep, setActiveStep] = useState(1);
@@ -58,43 +58,8 @@ export function WhyPixaID() {
           </motion.p>
         </div>
 
-        {/* Stats Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-0 mb-16 max-w-[850px] mx-auto z-20 relative pt-0">
-
-          {/* Stat 1 */}
-          <div className="flex flex-col items-center justify-center flex-1 w-full px-2">
-            <div className="text-[28px] md:text-[32px] font-semibold text-[#1A56DB] mb-1.5 leading-none">50,000+</div>
-            <div className="text-[14px] text-[#475569] font-normal text-center">Ảnh thẻ được xử lý</div>
-          </div>
-
-          <div className="hidden md:block w-px h-12 bg-slate-200/80 shrink-0"></div>
-
-          {/* Stat 2 */}
-          <div className="flex flex-col items-center justify-center flex-1 w-full px-2">
-            <div className="text-[28px] md:text-[32px] font-semibold text-[#1A56DB] mb-1.5 leading-none">98%</div>
-            <div className="text-[14px] text-[#475569] font-normal text-center">Tỷ lệ chấp nhận</div>
-          </div>
-
-          <div className="hidden md:block w-px h-12 bg-slate-200/80 shrink-0"></div>
-
-          {/* Stat 3 */}
-          <div className="flex flex-col items-center justify-center flex-1 w-full px-2">
-            <div className="text-[28px] md:text-[32px] font-semibold text-[#1A56DB] mb-1.5 leading-none">100+</div>
-            <div className="text-[14px] text-[#475569] font-normal text-center">Định dạng hỗ trợ</div>
-          </div>
-
-          <div className="hidden md:block w-px h-12 bg-slate-200/80 shrink-0"></div>
-
-          {/* Stat 4 */}
-          <div className="flex flex-col items-center justify-center flex-1 w-full px-2">
-            <div className="text-[28px] md:text-[32px] font-semibold text-[#1A56DB] mb-1.5 leading-none">30s</div>
-            <div className="text-[14px] text-[#475569] font-normal text-center">Thời gian trung bình</div>
-          </div>
-
-        </div>
-
         {/* Bento Grid Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-[1200px] mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-[1200px] mx-auto mt-12">
           {/* Column 1: Left (Tall Card) */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -331,7 +296,6 @@ export function WhyPixaID() {
                   {steps.map((step) => {
                     const isActive = activeStep === step.id;
                     const isDone = activeStep > step.id;
-                    const isPending = activeStep < step.id;
                     const Icon = step.icon;
 
                     return (

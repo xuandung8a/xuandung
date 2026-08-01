@@ -1,5 +1,5 @@
-@import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
 
 @plugin "tailwindcss-animate";
 
@@ -42,6 +42,8 @@
 
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-section: var(--section-background);
+  --color-section-background: var(--section-background);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -49,22 +51,24 @@
 }
 
 :root {
-  --background: #F8F9FA;
-  --foreground: #0F172A;
+  --background: #FFFFFF;
+  --foreground: #111827;
   
-  --primary: #2962FF;
-  --secondary: #6A5BFF;
+  --primary: #2563EB;
+  --secondary: #0F172A;
   
-  --gray-custom: #64748B;
+  --gray-custom: #6B7280;
   --success: #10B981;
   --warning: #F59E0B;
   
   --card: #FFFFFF;
-  --card-foreground: #0F172A;
+  --card-foreground: #111827;
   
-  --border: #E2E8F0;
-  --input: #E2E8F0;
-  --ring: #2962FF;
+  --border: #E5E7EB;
+  --input: #E5E7EB;
+  --ring: #2563EB;
+  
+  --section-background: #F8FAFC;
   
   --radius: 1.5rem;
 }
