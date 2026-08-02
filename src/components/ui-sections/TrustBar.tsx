@@ -19,7 +19,7 @@ export function TrustBar() {
     { name: "Hồ sơ học tập", img: "/hosohoctap.jfif", color: "text-violet-600" },
     { name: "Ảnh 2x3", img: "/id_2x3_photo.png", color: "text-slate-800" },
     { name: "Ảnh 4x6", img: "/id_4x6_photo.png", color: "text-slate-700" },
-    { name: "Ảnh 3x4", img: "/3x4.jfif", color: "text-slate-900" }
+    { name: "Ảnh 3x4", img: "/3x4.png", color: "text-slate-900" }
   ];
 
   return (
