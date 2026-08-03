@@ -1,7 +1,38 @@
+import { useState, useEffect } from 'react';
 import { Home, ShieldCheck, UserCheck, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export function QuickDemoVideo() {
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  
+  const eventData = [
+    {
+      image: "/31.png",
+      title: "Ra mắt giải pháp AI toàn diện cho dịch vụ ảnh thẻ thông minh",
+      subtitle: "Đội ngũ sáng lập PixaID",
+      paragraphs: [
+        "Tại sự kiện công nghệ quy mô lớn, PixaID đã chính thức ra mắt nền tảng tạo ảnh thẻ ứng dụng trí tuệ nhân tạo (AI). Giải pháp tích hợp nhận diện khuôn mặt, tự động căn chỉnh theo tiêu chuẩn ICAO, thay nền và kiểm tra chất lượng ảnh chỉ trong vài giây.",
+        "Với quy trình xử lý thông minh và chính xác, PixaID mang đến trải nghiệm tạo ảnh thẻ nhanh chóng, tiện lợi và đạt chuẩn cho nhiều loại giấy tờ, góp phần định hình thế hệ dịch vụ ảnh thẻ số hiện đại."
+      ]
+    },
+    {
+      image: "/33.png",
+      title: "Dấu ấn PixaID tại các sự kiện công nghệ hàng đầu",
+      subtitle: "Đội ngũ sáng lập PixaID",
+      paragraphs: [
+        "PixaID không chỉ xây dựng một nền tảng AI xử lý ảnh thẻ, mà còn tích cực hiện diện tại các sự kiện công nghệ để kết nối, học hỏi và đổi mới. Mỗi sự kiện là cơ hội để chúng tôi giới thiệu những giải pháp AI ứng dụng vào thực tiễn, lắng nghe phản hồi từ cộng đồng và mở rộng mạng lưới hợp tác với các doanh nghiệp, chuyên gia và nhà đầu tư.",
+        "Chúng tôi tin rằng đổi mới không đến từ ý tưởng, mà từ việc liên tục thử nghiệm, cải tiến và tạo ra giá trị thực cho người dùng. Đó là cách PixaID từng bước khẳng định vị thế của một startup công nghệ Việt Nam trên hành trình xây dựng nền tảng ảnh thẻ AI thông minh, nhanh chóng và đáng tin cậy."
+      ]
+    }
+  ];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prev) => (prev + 1) % eventData.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
   const steps = [
     {
       icon: "/26.png",
@@ -45,6 +76,8 @@ export function QuickDemoVideo() {
 
   return (
     <section className="bg-white pt-10 pb-16 md:pt-12 md:pb-24 font-sans border-b border-slate-100 overflow-hidden">
+
+
       {/* Top Section: 3 Banners */}
       <div className="max-w-5xl mx-auto px-4 lg:px-6 mb-8 lg:mb-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 w-full items-start">
@@ -83,7 +116,7 @@ export function QuickDemoVideo() {
       <div className="max-w-6xl mx-auto px-4 lg:px-6">
         {/* Bottom Section: How it works */}
         <div className="mt-8 md:mt-12 mb-16 text-center flex flex-col items-center">
-          <h2 className="text-[28px] md:text-[32px] font-semibold text-[#111827] mb-3">
+          <h2 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-3">
             Ứng dụng PixaID hoạt động như thế nào?
           </h2>
           <div className="w-10 h-[2px] bg-[#fbbf24] mb-5"></div>
@@ -160,7 +193,7 @@ export function QuickDemoVideo() {
       <div className="w-full border-t border-[#e2e8f0] relative z-10"></div>
 
       {/* Benefits Section */}
-      <div className="max-w-[1000px] mx-auto px-4 lg:px-6 mt-0 mb-20">
+      <div className="max-w-[1000px] mx-auto px-4 lg:px-6 mt-0 mb-10 relative lg:-left-8">
         <div className="flex flex-col-reverse lg:flex-row justify-start items-start gap-12 lg:gap-8">
           
           {/* Left: Image */}
@@ -237,15 +270,16 @@ export function QuickDemoVideo() {
       </div>
 
       {/* Featured Section (Match Stripe Book of the Week Design) */}
-      <div className="max-w-6xl mx-auto px-4 lg:px-6 mt-16 mb-32 pt-10 border-t border-[#e2e8f0]">
+      <div className="max-w-[1000px] mx-auto px-4 lg:px-6 mt-10 mb-32 pt-10 border-t border-[#e2e8f0]">
         
         {/* Top Header */}
-        <div className="mb-10 text-center">
-          <h2 className="text-[#0a2540] text-[24px] md:text-[28px] font-medium tracking-tight">
-            Sự kiện nổi bật
+        <div className="mb-6 text-center flex flex-col items-center">
+          <h2 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2">
+            PixaID trên hành trình đổi mới công nghệ
           </h2>
-          <p className="text-[#425466] text-[20px] md:text-[24px]">
-            PixaID tại sự kiện công nghệ quốc gia.
+          <div className="w-10 h-[2px] bg-[#fbbf24] mb-3"></div>
+          <p className="text-[#64748b] text-[13.5px] md:text-[14px] font-normal max-w-full">
+            Mang AI đến gần hơn với trải nghiệm ảnh thẻ thông minh.
           </p>
         </div>
 
@@ -255,46 +289,53 @@ export function QuickDemoVideo() {
           {/* Left Panel: Green Showcase */}
           <div className="w-full md:w-[40%] lg:w-[35%] bg-[#1d331f] flex items-center justify-center p-0 overflow-hidden">
             <motion.img 
+              key={currentImageIndex}
+              initial={{ opacity: 0.7 }}
+              animate={{ opacity: 1 }}
               whileHover={{ scale: 1.02 }}
-              transition={{ duration: 0.3 }}
-              src="/31.png" 
+              transition={{ duration: 0.5 }}
+              src={`${eventData[currentImageIndex].image}?v=3`} 
               alt="PixaID Poster" 
               className="w-full h-full object-cover rounded-none"
             />
           </div>
 
           {/* Right Panel: Content */}
-          <div className="w-full md:w-[60%] lg:w-[65%] bg-[#f6f9fc] p-10 md:p-14 lg:p-16 flex flex-col justify-center relative">
+          <div className="w-full md:w-[60%] lg:w-[65%] bg-[#f6f9fc] p-8 pr-5 md:p-10 md:pr-4 lg:p-10 lg:pr-4 flex flex-col justify-center relative">
             
-            {/* The Library of Stripe Seal equivalent */}
-            <div className="hidden lg:flex absolute -top-12 -right-6 w-[78px] h-[106px] border border-[#e2e8f0] rounded-full shadow-[0_8px_24px_rgba(0,0,0,0.06)] bg-white flex items-center justify-center z-10 p-1">
-              {/* Inner decorative ring */}
-              <div className="w-full h-full border border-[#0a2540]/15 rounded-full flex flex-col items-center justify-center">
-                <span className="text-[#0a2540] text-[30px] font-serif mb-1 leading-none opacity-90">§</span>
-                <span className="text-[7px] text-[#0a2540] text-center font-serif font-bold uppercase tracking-[0.2em] leading-[1.4] opacity-70 mt-0.5">
-                  PixaID<br/>Library
-                </span>
-              </div>
-            </div>
 
-            {/* Title */}
-            <h3 className="text-[#0a2540] text-[26px] md:text-[30px] font-medium leading-[1.15] tracking-tight mb-0">
-              Ra mắt giải pháp AI toàn diện cho dịch vụ ảnh thẻ thông minh
-            </h3>
-            
-            {/* Subtitle */}
-            <p className="text-[#6b7c93] text-[26px] md:text-[30px] font-normal leading-[1.15] mb-8 md:mb-10 tracking-tight">
-              Đội ngũ sáng lập PixaID
-            </p>
-            
-            {/* Body */}
-            <p className="text-[#425466] text-[15.5px] md:text-[16px] leading-[1.7] mb-0">
-              Tại sự kiện công nghệ quy mô lớn vừa qua, PixaID đã chính thức giới thiệu <span className="underline decoration-1 underline-offset-4 cursor-pointer text-[#0a2540]">giải pháp</span> tạo ảnh thẻ tự động bằng trí tuệ nhân tạo. Từ việc tự động nhận diện khuôn mặt, căn chỉnh tỷ lệ vàng theo tiêu chuẩn ICAO, cho đến khả năng thay đổi phông nền chỉ trong vài giây. Giải pháp mở ra kỷ nguyên mới cho dịch vụ ảnh thẻ nhanh chóng, tiện lợi và chuyên nghiệp.
-            </p>
+            <motion.div
+              key={currentImageIndex}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="flex flex-col mt-[-10px] md:mt-[-20px]"
+            >
+              {/* Title */}
+              <h3 className="text-[#0a2540] text-[18px] md:text-[18px] font-normal leading-[1.3] mb-0">
+                {eventData[currentImageIndex].title}
+              </h3>
+              
+              {/* Subtitle */}
+              {eventData[currentImageIndex].subtitle ? (
+                <p className="text-[#6b7c93] text-[18px] md:text-[18px] font-normal leading-[1.3] mb-4 md:mb-6">
+                  {eventData[currentImageIndex].subtitle}
+                </p>
+              ) : (
+                <div className="mb-4 md:mb-6"></div>
+              )}
+              
+              {/* Body */}
+              <div className="text-[#425466] text-[14px] md:text-[14px] leading-[1.7] mb-0 flex flex-col gap-3">
+                {eventData[currentImageIndex].paragraphs.map((p, idx) => (
+                  <p key={idx}>{p}</p>
+                ))}
+              </div>
+            </motion.div>
             
             {/* Footer / CTA */}
-            <div className="mt-16 md:mt-24">
-              <p className="text-[#6b7c93] text-[13px] mb-4 max-w-[420px] leading-relaxed">
+            <div className="mt-10 md:mt-16">
+              <p className="text-[#6b7c93] text-[12.5px] mb-4 max-w-[420px] leading-relaxed">
                 Tìm hiểu thêm về công nghệ và định hướng phát triển của chúng tôi:
               </p>
               
