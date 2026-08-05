@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Home, ShieldCheck, UserCheck, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { ExplainerVideo } from './ExplainerVideo';
 
 export function QuickDemoVideo() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -76,7 +77,6 @@ export function QuickDemoVideo() {
 
   return (
     <section className="bg-white pt-10 pb-16 md:pt-12 md:pb-24 font-sans border-b border-slate-100 overflow-hidden">
-
 
       {/* Top Section: 3 Banners */}
       <div className="max-w-5xl mx-auto px-4 lg:px-6 mb-8 lg:mb-10">
@@ -355,6 +355,20 @@ export function QuickDemoVideo() {
 
           </div>
         </div>
+      </div>
+
+      {/* Premium SaaS Explainer Video */}
+      <div className="mt-8 md:mt-10 w-full border-t border-slate-100 pt-8 md:pt-10">
+        <div className="mb-2 md:mb-3 text-center flex flex-col items-center px-4">
+          <h2 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2">
+            Hành Trình Tạo Nên Một Ảnh Thẻ Hoàn Hảo
+          </h2>
+          <div className="w-10 h-[2px] bg-[#fbbf24] mb-3"></div>
+          <p className="text-[#64748b] text-[13.5px] md:text-[14px] font-normal max-w-full">
+            Hãy dành 15 giây để xem ứng dụng chúng tôi tạo ảnh thẻ đạt chuẩn
+          </p>
+        </div>
+        <ExplainerVideo />
       </div>
     </section>
   );
