@@ -270,7 +270,7 @@ export function QuickDemoVideo() {
       </div>
 
       {/* Featured Section (Match Stripe Book of the Week Design) */}
-      <div className="max-w-[1000px] mx-auto px-4 lg:px-6 mt-10 mb-32 pt-10 border-t border-[#e2e8f0]">
+      <div className="max-w-[1000px] mx-auto px-4 lg:px-6 mt-10 mb-20 md:mb-24 pt-4 md:pt-5 border-t border-[#e2e8f0]">
         
         {/* Top Header */}
         <div className="mb-6 text-center flex flex-col items-center">

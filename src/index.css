@@ -103,5 +103,15 @@
       radial-gradient(at 100% 100%, hsla(210, 100%, 97%, 1) 0px, transparent 50%),
       radial-gradient(at 0% 100%, hsla(250, 100%, 96%, 1) 0px, transparent 50%);
   }
+
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  /* Hide scrollbar for IE, Edge and Firefox */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
 }
 
