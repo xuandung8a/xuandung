@@ -5,7 +5,6 @@ import { FeatureGrid } from '../components/ui-sections/FeatureGrid';
 import { Testimonials } from '../components/ui-sections/Testimonials';
 import { PricingCards } from '../components/ui-sections/PricingCards';
 import { FAQSection } from '../components/ui-sections/FAQSection';
-import { FinalCTA } from '../components/ui-sections/FinalCTA';
 
 export function Business() {
   return (
@@ -30,9 +29,6 @@ export function Business() {
 
       {/* 7. Enterprise Security & Integration FAQ */}
       <FAQSection />
-
-      {/* 8. Enterprise Conversion Climax */}
-      <FinalCTA />
     </div>
   );
 }

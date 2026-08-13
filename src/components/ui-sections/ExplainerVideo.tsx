@@ -104,6 +104,16 @@ export function ExplainerVideo() {
     setIsPaused(false);
   };
 
+  useEffect(() => {
+    let timeout: NodeJS.Timeout;
+    if (isFinished) {
+      timeout = setTimeout(() => {
+        handleReplay();
+      }, 3000); // Wait 3 seconds then loop
+    }
+    return () => clearTimeout(timeout);
+  }, [isFinished]);
+
   const togglePause = () => {
     if (isFinished || scene === 0) return;
     setIsPaused(!isPaused);
@@ -112,7 +122,7 @@ export function ExplainerVideo() {
   return (
     <div className="w-full bg-transparent font-sans overflow-hidden">
       <div 
-        className="max-w-6xl mx-auto origin-top transition-transform duration-300"
+        className="w-full max-w-none mx-auto origin-top transition-transform duration-300"
         style={{ 
           transform: `scale(${scale})`,
           marginBottom: scale < 1 ? `-${700 * (1 - scale)}px` : '0px'
@@ -244,24 +254,40 @@ export function ExplainerVideo() {
             })()}
           </div>
 
-          {/* Replay Overlay */}
+          {/* Loop/Restart Overlay (Replaces Replay Button) */}
           <AnimatePresence>
             {isFinished && (
               <motion.div 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="absolute inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex flex-col items-center justify-center"
+                className="absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-[4px] flex flex-col items-center justify-center"
               >
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={handleReplay}
-                  className="bg-white text-slate-900 px-6 py-3 rounded-full font-bold flex items-center gap-2 shadow-xl"
+                <motion.div
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", bounce: 0.5 }}
+                  className="flex flex-col items-center justify-center"
                 >
-                  <RefreshCcw className="w-5 h-5" />
-                  Xem lại quá trình
-                </motion.button>
+                  <div className="relative w-24 h-24 mb-6 flex items-center justify-center">
+                    <svg className="absolute inset-0 w-full h-full -rotate-90 drop-shadow-[0_0_10px_rgba(52,211,153,0.3)]">
+                      <circle cx="48" cy="48" r="44" className="stroke-white/20" strokeWidth="4" fill="none" />
+                      <motion.circle 
+                        cx="48" cy="48" r="44" 
+                        className="stroke-emerald-400" 
+                        strokeWidth="4" 
+                        fill="none" 
+                        strokeDasharray="276"
+                        initial={{ strokeDashoffset: 276 }}
+                        animate={{ strokeDashoffset: 0 }}
+                        transition={{ duration: 3, ease: "linear" }}
+                      />
+                    </svg>
+                    <CheckCircle2 className="w-10 h-10 text-emerald-400 drop-shadow-md" />
+                  </div>
+                  <h3 className="text-white text-[22px] font-bold mb-1.5 tracking-tight">Quy trình hoàn tất</h3>
+                  <p className="text-white/70 text-[14px]">Tự động phát lại...</p>
+                </motion.div>
               </motion.div>
             )}
           </AnimatePresence>

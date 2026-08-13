@@ -20,12 +20,31 @@ const IllustrationWrapper = ({ children, bg }: { children: React.ReactNode, bg: 
 );
 
 const SelfieIllustration = () => (
-  <div className="w-full h-full bg-blue-50/50 rounded-[20px] overflow-hidden">
-    <img 
-      src="/faq-selfie.png" 
+  <div className="w-full h-full bg-slate-100 rounded-[20px] overflow-hidden relative group">
+    {/* Animated subtle zoom on the image */}
+    <motion.img 
+      animate={{ scale: [1, 1.04, 1] }}
+      transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+      src="/80.png" 
       alt="Chụp ảnh selfie bằng điện thoại" 
-      className="w-full h-full object-cover"
+      className="w-full h-full object-cover object-center"
     />
+    
+    {/* Scanning Laser Effect over the image */}
+    <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden rounded-[20px]">
+       <motion.div
+          animate={{ top: ['-10%', '110%', '-10%'] }}
+          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute left-0 right-0 h-[2.5px] bg-blue-500/70 shadow-[0_0_20px_#3b82f6] z-20"
+       />
+       {/* A soft blue wash that follows the scanner */}
+       <motion.div
+          animate={{ top: ['-10%', '110%', '-10%'] }}
+          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute left-0 right-0 h-[120px] bg-gradient-to-b from-transparent via-blue-400/20 to-transparent z-10 -mt-[60px]"
+       />
+    </div>
+
   </div>
 );
 
@@ -40,103 +59,31 @@ const DocumentIllustration = () => (
 );
 
 const ICAOIllustration = () => (
-  <IllustrationWrapper bg="bg-gradient-to-br from-teal-50/50 to-green-50/50">
-     <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.06)] border border-slate-100 p-6 flex flex-row items-center gap-8 w-[380px]">
-        {/* Face Outline */}
-        <div className="w-36 h-48 bg-slate-50 border border-slate-200 rounded-[40px] relative overflow-hidden flex items-center justify-center shrink-0 shadow-inner">
-           <div className="absolute inset-0 opacity-20 flex flex-col items-center justify-end">
-              <div className="w-16 h-20 bg-slate-800 rounded-[40px] z-10"></div>
-              <div className="w-28 h-12 bg-slate-800 rounded-t-[40px] z-0 -mt-2"></div>
-           </div>
-           {/* Scanning laser */}
-           <motion.div 
-             animate={{ top: ['0%', '100%', '0%'] }}
-             transition={{ duration: 2.5, repeat: Infinity, ease: 'linear' }}
-             className="absolute left-0 right-0 h-[2px] bg-green-400 shadow-[0_0_20px_#4ade80] z-20"
-           />
-           {/* Guides */}
-           <div className="absolute top-1/3 w-full h-[1px] border-t-2 border-dashed border-green-300/40"></div>
-           <div className="absolute top-1/2 w-full h-[1px] border-t-2 border-dashed border-green-300/40"></div>
-           <div className="absolute top-2/3 w-full h-[1px] border-t-2 border-dashed border-green-300/40"></div>
-        </div>
-
-        {/* Checks */}
-        <div className="flex-1 space-y-4">
-           {[
-             "Head Position",
-             "Eyes",
-             "Background",
-             "Shadow"
-           ].map((text, i) => (
-             <motion.div 
-               initial={{ opacity: 0, x: -10 }}
-               animate={{ opacity: 1, x: 0 }}
-               transition={{ delay: i * 0.2, duration: 0.5 }}
-               key={i} 
-               className="flex items-center gap-3"
-             >
-                <div className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center text-green-600 shrink-0 shadow-sm">
-                  <Check className="w-3 h-3" strokeWidth={3.5} />
-                </div>
-                <span className="text-[13px] font-semibold text-slate-700">{text}</span>
-             </motion.div>
-           ))}
-        </div>
-     </div>
-  </IllustrationWrapper>
+  <div className="w-full h-full bg-slate-50/50 rounded-[20px] overflow-hidden flex items-center justify-center p-4">
+    <img 
+      src="/81.png" 
+      alt="Kiểm tra chuẩn ICAO" 
+      className="w-full h-full object-contain object-center"
+    />
+  </div>
 );
 
 const RejectedApprovedIllustration = () => (
-  <IllustrationWrapper bg="bg-gradient-to-br from-rose-50/50 to-emerald-50/50">
-    <div className="w-full flex items-center justify-center relative h-64">
-       {/* Rejected state */}
-       <motion.div 
-          animate={{ opacity: [1, 1, 0, 0, 1], scale: [1, 1, 0.9, 0.9, 1], x: [0, 0, -20, -20, 0] }}
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bg-white rounded-2xl shadow-xl border border-rose-100 p-6 flex flex-col items-center w-40"
-       >
-          <div className="w-24 h-28 bg-rose-50 rounded-xl mb-4 flex items-center justify-center border border-rose-100/50">
-             <div className="w-14 h-16 bg-rose-200/50 rounded-lg"></div>
-          </div>
-          <div className="flex items-center gap-2 text-rose-500 font-bold text-[13px]">
-             <XCircle className="w-5 h-5" />
-             Rejected
-          </div>
-       </motion.div>
-
-       {/* Arrow */}
-       <motion.div
-          animate={{ opacity: [0, 0, 1, 0, 0], scale: [0.8, 0.8, 1, 0.8, 0.8] }}
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute text-slate-400 z-0"
-       >
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-       </motion.div>
-
-       {/* Approved state */}
-       <motion.div 
-          animate={{ opacity: [0, 0, 1, 1, 0], scale: [0.9, 0.9, 1, 1, 0.9], x: [20, 20, 0, 0, 20] }}
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bg-white rounded-2xl shadow-xl border border-emerald-100 p-6 flex flex-col items-center w-40"
-       >
-          <div className="w-24 h-28 bg-emerald-50 rounded-xl mb-4 flex items-center justify-center border border-emerald-100/50">
-             <div className="w-14 h-16 bg-emerald-200/50 rounded-lg"></div>
-          </div>
-          <div className="flex items-center gap-2 text-emerald-500 font-bold text-[13px]">
-             <CheckCircle2 className="w-5 h-5" />
-             Approved
-          </div>
-       </motion.div>
-    </div>
-  </IllustrationWrapper>
+  <div className="w-full h-full bg-slate-50/50 rounded-[20px] overflow-hidden flex items-center justify-center p-4">
+    <img 
+      src="/82.png" 
+      alt="Ảnh bị từ chối" 
+      className="w-full h-full object-contain object-center"
+    />
+  </div>
 );
 
 const PrintDeliveryIllustration = () => (
   <div className="w-full h-full bg-slate-50/50 rounded-[20px] overflow-hidden">
     <img 
-      src="/faq-print.png" 
+      src="/84.png" 
       alt="In ảnh và giao tận nơi" 
-      className="w-full h-full object-cover"
+      className="w-full h-full object-contain"
     />
   </div>
 );
@@ -171,7 +118,7 @@ const faqs = [
   },
   {
     question: "Nếu ảnh không đạt thì sao?",
-    answer: "Trường hợp hiếm hoi ảnh bị từ chối, hệ thống sẽ cảnh báo ngay lúc bạn upload. Chúng tôi cũng hỗ trợ chỉnh sửa lại hoàn toàn miễn phí cho đến khi bạn hài lòng.",
+    answer: "Trường hợp hiếm hoi ảnh bị từ chối, hệ thống sẽ cảnh báo ngay lúc bạn upload. Chúng tôi cũng hỗ trợ chỉnh sửa lại hoàn toàn miễn phí và hoàn tiền 100% cho đến khi bạn hài lòng.",
     illustration: RejectedApprovedIllustration
   },
   {
@@ -193,21 +140,21 @@ export function FAQSection() {
   const ActiveIllustration = faqs[activeIndex].illustration;
 
   return (
-    <section className="py-24 md:py-32 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white via-slate-50/80 to-slate-100/50 relative overflow-hidden font-sans">
+    <section className="pt-8 md:pt-10 pb-20 md:pb-28 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white via-slate-50/80 to-slate-100/50 relative overflow-hidden font-sans border-t border-slate-200">
       <motion.div 
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-100px" }}
         transition={{ duration: 0.8, ease: [0.32, 0.72, 0, 1] }}
-        className="max-w-[1360px] mx-auto px-4 md:px-6 lg:px-8 relative z-10"
+        className="max-w-[1200px] mx-auto px-4 md:px-6 lg:px-8 relative z-10"
       >
         
         {/* Header */}
-        <div className="text-center max-w-4xl mx-auto mb-16">
-          <h2 className="text-[32px] md:text-[40px] font-bold text-[#0F172A] mb-2 leading-tight">
+        <div className="text-center max-w-4xl mx-auto mb-6 md:mb-8 flex flex-col items-center">
+          <h2 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2 whitespace-normal sm:whitespace-nowrap">
             Giải đáp trước khi bạn tạo ảnh
           </h2>
-          <p className="text-[15px] md:text-[16px] text-[#475569] font-normal leading-relaxed max-w-[800px] mx-auto">
+          <p className="text-[#64748b] text-[13.5px] md:text-[14px] font-normal w-full text-center max-w-[800px]">
             Tìm hiểu về quy trình xử lý AI, tiêu chuẩn ICAO, in ảnh và chính sách bảo mật của PixaID.
           </p>
         </div>
