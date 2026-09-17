@@ -78,11 +78,11 @@ export function ExplainerVideo() {
   useEffect(() => {
     const calculateScale = () => {
       if (window.innerWidth >= 768) {
-        // We want the 700px tall video to take up max 80% of the screen height
-        const targetHeight = window.innerHeight * 0.8;
+        // We want the 700px tall video to take up max 85% of the screen height
+        const targetHeight = window.innerHeight * 0.85;
         let newScale = targetHeight / 700;
-        // Cap the scale between 0.5 and 0.95 (to ensure it looks slightly compact)
-        if (newScale > 0.95) newScale = 0.95;
+        // Cap the scale between 0.5 and 1
+        if (newScale > 1) newScale = 1;
         if (newScale < 0.5) newScale = 0.5;
         setScale(newScale);
       } else {
@@ -120,9 +120,9 @@ export function ExplainerVideo() {
   };
 
   return (
-    <div className="w-full bg-transparent font-sans overflow-hidden">
+    <div className="w-full bg-transparent font-sans overflow-hidden flex flex-col items-center">
       <div 
-        className="w-full max-w-none mx-auto origin-top transition-transform duration-300"
+        className="w-full max-w-[1200px] origin-top transition-transform duration-300"
         style={{ 
           transform: `scale(${scale})`,
           marginBottom: scale < 1 ? `-${700 * (1 - scale)}px` : '0px'

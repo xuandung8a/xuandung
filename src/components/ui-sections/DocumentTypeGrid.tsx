@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   FileBadge2, Globe2, CreditCard, Briefcase, 
   CarFront, Landmark, Search, GraduationCap,
@@ -131,6 +132,7 @@ const cardVariants = {
 };
 
 export function DocumentTypeGrid() {
+  const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState("");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -378,6 +380,7 @@ export function DocumentTypeGrid() {
                         <motion.div 
                           variants={cardVariants}
                           key={idx} 
+                          onClick={() => navigate('/upload')}
                           className="relative overflow-hidden group bg-white border border-slate-100 rounded-[24px] hover:border-blue-200 hover:shadow-[0_20px_40px_-10px_rgba(37,99,235,0.12)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer flex flex-col items-center p-4 md:p-5"
                         >
                           {/* Shine Effect */}

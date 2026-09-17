@@ -140,7 +140,7 @@ export function FAQSection() {
   const ActiveIllustration = faqs[activeIndex].illustration;
 
   return (
-    <section className="pt-8 md:pt-10 pb-20 md:pb-28 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white via-slate-50/80 to-slate-100/50 relative overflow-hidden font-sans border-t border-slate-200">
+    <section className="pt-8 md:pt-10 pb-10 md:pb-14 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white via-slate-50/80 to-slate-100/50 relative overflow-hidden font-sans border-t border-slate-200">
       <motion.div 
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -160,7 +160,7 @@ export function FAQSection() {
         </div>
 
         {/* Layout */}
-        <div className="bg-white rounded-[24px] border border-gray-100 p-4 md:p-6 lg:p-6 lg:px-8 shadow-sm">
+        <div className="w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
             
             {/* Left: Accordion List */}

@@ -13,15 +13,31 @@ import { Export } from './pages/Export';
 import { Pricing } from './pages/Pricing';
 import { Business } from './pages/Business';
 
+import { PolicyCenter } from './pages/PolicyCenter';
+import { HelpCenter } from './pages/HelpCenter';
+import { FAQ } from './pages/FAQ';
+import { PaymentSupport } from './pages/PaymentSupport';
+import { ReportBug } from './pages/ReportBug';
+import { UserGuide } from './pages/UserGuide';
+import { About } from './pages/About';
+import { Team } from './pages/Team';
+import { Technology } from './pages/Technology';
+import { PhotoStandards } from './pages/PhotoStandards';
+import { News } from './pages/News';
+import { NewsDetail } from './pages/NewsDetail';
+import { Contact } from './pages/Contact';
+import { CreatePhotoGuide } from './pages/CreatePhotoGuide';
+import { PhotoVerificationGuide } from './pages/PhotoVerificationGuide';
+
+import { FacialDataPolicy } from './pages/FacialDataPolicy';
+
 // Pages placeholders
-// function Pricing() { return <div>Pricing Page</div>; }
 function Checkout() { return <div>Checkout Page</div>; }
 function Tracking() { return <div>Tracking Page</div>; }
 function Dashboard() { return <div>Dashboard Page</div>; }
 function MyPhotos() { return <div>My Photos Page</div>; }
 
 function Login() { return <div>Login Page</div>; }
-function FAQ() { return <div>FAQ Page</div>; }
 
 function App() {
   return (
@@ -42,7 +58,39 @@ function App() {
         <Route path="/business" element={<Business />} />
         <Route path="/enterprise" element={<Business />} />
         <Route path="/login" element={<Login />} />
+        
+        {/* About Pages */}
+        <Route path="/gioi-thieu" element={<About />} />
+        <Route path="/doi-ngu" element={<Team />} />
+        <Route path="/cong-nghe" element={<Technology />} />
+        <Route path="/cong-nghe-ai" element={<Technology />} />
+        <Route path="/tieu-chuan-anh" element={<PhotoStandards />} />
+        <Route path="/tuyen-dung" element={<About />} />
+        <Route path="/tin-tuc" element={<News />} />
+        <Route path="/tin-tuc/:slug" element={<NewsDetail />} />
+        <Route path="/lien-he" element={<Contact />} />
+
+        {/* Help Center Pages */}
         <Route path="/faq" element={<FAQ />} />
+        <Route path="/huong-dan-chup-anh" element={<PhotoVerificationGuide />} />
+        <Route path="/huong-dan-su-dung" element={<UserGuide />} />
+        <Route path="/tao-anh-online" element={<HelpCenter />} />
+        <Route path="/cach-tao-anh" element={<CreatePhotoGuide />} />
+        <Route path="/video-huong-dan" element={<HelpCenter />} />
+        <Route path="/huong-dan-thanh-toan" element={<PaymentSupport />} />
+        <Route path="/ho-tro-thanh-toan" element={<PaymentSupport />} />
+        <Route path="/bao-loi" element={<ReportBug />} />
+        <Route path="/bao-cao-loi" element={<ReportBug />} />
+
+        {/* Policy Center Pages */}
+        <Route path="/dieu-khoan-su-dung" element={<PolicyCenter />} />
+        <Route path="/chinh-sach-bao-mat" element={<PolicyCenter />} />
+        <Route path="/chinh-sach-hoan-tien" element={<PolicyCenter />} />
+        <Route path="/chinh-sach-api" element={<PolicyCenter />} />
+        
+        {/* Facial Data Policy */}
+        <Route path="/chinh-sach-du-lieu-ca-nhan" element={<FacialDataPolicy />} />
+        <Route path="/bao-ve-du-lieu" element={<FacialDataPolicy />} />
       </Route>
     </Routes>
   );

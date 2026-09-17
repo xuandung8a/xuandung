@@ -23,7 +23,7 @@ export function HeroSection() {
   const shortCountText = Math.floor(userCount / 1000) + 'k+';
 
   return (
-    <section className="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden bg-transparent">
+    <section className="relative pt-20 lg:pt-24 pb-16 overflow-hidden bg-transparent">
       {/* Professional SaaS Background Layer */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
         {/* Only a subtle blue glow at the bottom right corner, exactly like Ladipage */}
@@ -34,7 +34,7 @@ export function HeroSection() {
       <div className="max-w-[1600px] w-full mx-auto px-4 lg:px-8 z-10 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
 
         {/* Left Side: Content */}
-        <div className="lg:col-span-7 flex flex-col relative z-20 lg:mt-12 xl:mt-16">
+        <div className="lg:col-span-7 flex flex-col relative z-20 lg:mt-4 xl:mt-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -52,7 +52,7 @@ export function HeroSection() {
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="text-lg md:text-[22px] text-slate-800 mb-10 leading-[1.6] font-light max-w-[700px] xl:max-w-[800px] pr-4 lg:pr-0"
           >
-            Chỉ cần một tấm ảnh selfie. PixaID sẽ tạo ảnh thẻ đạt chuẩn ICAO trong khoảng 30 giây và kiểm duyệt trước khi gửi đến bạn.
+            Chỉ cần một tấm selfie. PixaID tạo ảnh thẻ <br className="hidden md:block" /> chuẩn quốc tế trong 30 giây và kiểm duyệt trước khi gửi đến bạn.
           </motion.div>
 
           <motion.div
@@ -75,8 +75,8 @@ export function HeroSection() {
               </Button>
             </div>
 
-            <Button size="lg" variant="outline" className="rounded-full h-[64px] px-8 text-[17px] font-bold bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-sm transition-all duration-300 hover:scale-[1.02] flex items-center justify-center" asChild>
-              <Link to="/upload">Xem Demo</Link>
+            <Button size="lg" variant="outline" className="rounded-full h-[64px] px-8 text-[17px] font-bold bg-white border-2 border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400 shadow-sm transition-all duration-300 hover:scale-[1.03] hover:shadow-md flex items-center justify-center" asChild>
+              <a href="#demo-video">Xem Demo</a>
             </Button>
           </motion.div>
 
@@ -120,7 +120,7 @@ export function HeroSection() {
         </div>
 
         {/* Right Side: Visualizer */}
-        <div className="lg:col-span-5 relative z-20 hidden lg:flex items-start justify-center self-start pt-4 lg:pt-24 xl:pt-32 perspective-[1200px]">
+        <div className="lg:col-span-5 relative z-20 hidden lg:flex items-start justify-center self-center pt-4 lg:pt-8 xl:pt-10 lg:ml-2 xl:-ml-4 perspective-[1200px]">
           
           {/* BACKGROUND DECORATIONS (HUD & GRID) */}
           <div className="absolute inset-0 pointer-events-none z-0">
@@ -136,7 +136,7 @@ export function HeroSection() {
           </div>
 
           <div className="w-[350px] h-[350px] xl:w-[450px] xl:h-[450px] flex items-center justify-center relative z-10">
-            <div className="scale-[0.65] lg:scale-[0.65] xl:scale-[0.75] flex items-center justify-center transform origin-center">
+            <div className="scale-[0.6] lg:scale-[0.6] xl:scale-[0.7] flex items-center justify-center transform origin-center">
               <RightSideVisuals />
             </div>
           </div>

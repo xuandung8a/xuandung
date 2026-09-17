@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Home, ShieldCheck, UserCheck, Star, Bot, Zap, Image as ImageIcon, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { ExplainerVideo } from './ExplainerVideo';
+import { Link } from 'react-router-dom';
 
 export function QuickDemoVideo() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -108,7 +109,7 @@ export function QuickDemoVideo() {
             transition={{ delay: 0.2 }}
             className="w-full rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 hover:scale-[1.02] transition-all duration-300 cursor-pointer group"
           >
-            <img src="/25.png" alt="Đạt chuẩn quốc tế" className="w-full h-auto block" />
+            <img src="/86.png" alt="Đạt chuẩn quốc tế" className="w-full h-auto block" />
           </motion.div>
         </div>
       </div>
@@ -451,23 +452,23 @@ export function QuickDemoVideo() {
               </p>
               
               <div className="flex flex-row flex-wrap gap-4 mt-2 relative z-10">
-                <button className="group relative flex items-center gap-3 px-4 py-2.5 bg-white border border-slate-200 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 overflow-hidden">
+                <Link to="/gioi-thieu" className="group relative flex items-center gap-3 px-4 py-2.5 bg-white border border-slate-200 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-blue-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   <div className="w-6 h-6 bg-[#0a2540] rounded-md flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 z-10 shadow-inner">
                     <span className="text-white text-[11px] font-bold">P</span>
                   </div>
                   <span className="text-[#0a2540] text-[13.5px] font-semibold z-10">Thông cáo báo chí</span>
                   <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all duration-300 z-10 ml-0.5" />
-                </button>
+                </Link>
 
-                <button className="group relative flex items-center gap-3 px-4 py-2.5 bg-[#0a2540] border border-[#0a2540] rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.1)] hover:shadow-[0_8px_20px_rgba(10,37,64,0.25)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 overflow-hidden">
+                <Link to="/upload" className="group relative flex items-center gap-3 px-4 py-2.5 bg-[#0a2540] border border-[#0a2540] rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.1)] hover:shadow-[0_8px_20px_rgba(10,37,64,0.25)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   <div className="w-6 h-6 bg-white rounded-md flex items-center justify-center group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300 z-10 shadow-sm p-[3px]">
                      <img src="/26.png" className="w-full h-full object-cover" />
                   </div>
                   <span className="text-white text-[13.5px] font-semibold z-10">Trải nghiệm ngay</span>
                   <ArrowRight className="w-4 h-4 text-white/60 group-hover:text-white group-hover:translate-x-1 transition-all duration-300 z-10 ml-0.5" />
-                </button>
+                </Link>
               </div>
             </div>
 
@@ -476,7 +477,7 @@ export function QuickDemoVideo() {
       </div>
 
       {/* Premium SaaS Explainer Video */}
-      <div className="w-full max-w-[1400px] mx-auto px-4 lg:px-6 mt-2 md:mt-4 pt-4 md:pt-6 border-t border-[#e2e8f0] relative">
+      <div id="demo-video" className="w-full max-w-[1400px] mx-auto px-4 lg:px-6 mt-2 md:mt-4 pt-4 md:pt-6 border-t border-[#e2e8f0] relative">
         {/* Abstract Background Shapes for Video Section */}
         <div className="absolute top-[20%] left-[-15%] w-[500px] h-[500px] bg-blue-100/40 rounded-full blur-[100px] -z-10 pointer-events-none hidden xl:block"></div>
         <div className="absolute bottom-[-10%] right-[-15%] w-[600px] h-[600px] bg-indigo-50/50 rounded-full blur-[120px] -z-10 pointer-events-none hidden xl:block"></div>
@@ -487,7 +488,7 @@ export function QuickDemoVideo() {
 
         <div className="mb-2 md:mb-3 text-center flex flex-col items-center px-4 relative z-10">
           <h2 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2">
-            PixaID tạo ảnh thẻ hoàn hảo như thế nào
+            Khám phá cách PixaID tạo nên ảnh thẻ hoàn hảo
           </h2>
           <div className="w-10 h-[2px] bg-[#fbbf24] mb-1.5"></div>
           <p className="text-[#64748b] text-[13.5px] md:text-[14px] font-normal max-w-full">

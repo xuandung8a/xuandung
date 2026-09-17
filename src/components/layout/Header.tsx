@@ -74,7 +74,7 @@ export function Header() {
           <Link to="/pricing" className="transition-colors py-2 hover:text-[#2563EB] flex items-center">
             Bảng giá
           </Link>
-          <Link to="/enterprise" className="transition-colors py-2 hover:text-[#2563EB] flex items-center">Doanh nghiệp</Link>
+          <Link to="/huong-dan-chup-anh" className="transition-colors py-2 hover:text-[#2563EB] flex items-center">Hướng dẫn chụp ảnh</Link>
         </nav>
         </div>
 

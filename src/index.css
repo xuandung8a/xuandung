@@ -27,6 +27,11 @@
     to { transform: translateX(0); }
   }
 
+  --animate-shimmer: shimmer 1.5s infinite;
+  @keyframes shimmer {
+    100% { transform: translateX(100%); }
+  }
+
   /* Custom PixaID Theme Variables */
   --color-primary: var(--primary);
   --color-secondary: var(--secondary);
@@ -112,6 +117,26 @@
   .scrollbar-hide {
     -ms-overflow-style: none;  /* IE and Edge */
     scrollbar-width: none;  /* Firefox */
+  }
+
+  /* Article Content Styling */
+  .article-content h3 {
+    @apply text-[22px] md:text-[24px] font-bold text-[#0f172a] mt-10 mb-4;
+  }
+  .article-content p {
+    @apply mb-6;
+  }
+  .article-content ul {
+    @apply list-disc pl-6 mb-6;
+  }
+  .article-content ol {
+    @apply list-decimal pl-6 mb-6;
+  }
+  .article-content li {
+    @apply mb-2;
+  }
+  .article-content strong {
+    @apply text-[#0f172a] font-extrabold;
   }
 }
 
