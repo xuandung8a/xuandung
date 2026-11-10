@@ -28,6 +28,11 @@ import { NewsDetail } from './pages/NewsDetail';
 import { Contact } from './pages/Contact';
 import { CreatePhotoGuide } from './pages/CreatePhotoGuide';
 import { PhotoVerificationGuide } from './pages/PhotoVerificationGuide';
+import { PhotoTypes } from './pages/PhotoTypes';
+import { Products } from './pages/Products';
+import { Login } from './pages/Login';
+import { Register } from './pages/Register';
+import { AuthCallback } from './pages/AuthCallback';
 
 import { FacialDataPolicy } from './pages/FacialDataPolicy';
 
@@ -37,7 +42,6 @@ function Tracking() { return <div>Tracking Page</div>; }
 function Dashboard() { return <div>Dashboard Page</div>; }
 function MyPhotos() { return <div>My Photos Page</div>; }
 
-function Login() { return <div>Login Page</div>; }
 
 function App() {
   return (
@@ -58,6 +62,8 @@ function App() {
         <Route path="/business" element={<Business />} />
         <Route path="/enterprise" element={<Business />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/dang-ky" element={<Register />} />
+        <Route path="/auth/callback" element={<AuthCallback />} />
         
         {/* About Pages */}
         <Route path="/gioi-thieu" element={<About />} />
@@ -75,6 +81,8 @@ function App() {
         <Route path="/huong-dan-chup-anh" element={<PhotoVerificationGuide />} />
         <Route path="/huong-dan-su-dung" element={<UserGuide />} />
         <Route path="/tao-anh-online" element={<HelpCenter />} />
+        <Route path="/san-pham" element={<Products />} />
+        <Route path="/loai-anh" element={<PhotoTypes />} />
         <Route path="/cach-tao-anh" element={<CreatePhotoGuide />} />
         <Route path="/video-huong-dan" element={<HelpCenter />} />
         <Route path="/huong-dan-thanh-toan" element={<PaymentSupport />} />
@@ -86,10 +94,16 @@ function App() {
         <Route path="/dieu-khoan-su-dung" element={<PolicyCenter />} />
         <Route path="/chinh-sach-bao-mat" element={<PolicyCenter />} />
         <Route path="/chinh-sach-hoan-tien" element={<PolicyCenter />} />
+        <Route path="/chinh-sach-thanh-toan" element={<PolicyCenter />} />
+        <Route path="/chinh-sach-giao-nhan" element={<PolicyCenter />} />
+        <Route path="/chinh-sach-khieu-nai" element={<PolicyCenter />} />
+        <Route path="/bao-cao" element={<PolicyCenter />} />
         <Route path="/chinh-sach-api" element={<PolicyCenter />} />
         
         {/* Facial Data Policy */}
-        <Route path="/chinh-sach-du-lieu-ca-nhan" element={<FacialDataPolicy />} />
+        <Route path="/chinh-sach-du-lieu-ca-nhan" element={<PolicyCenter />} />
+        <Route path="/chinh-sach-xu-ly-du-lieu" element={<PolicyCenter />} />
+        <Route path="/chinh-sach-luu-tru" element={<PolicyCenter />} />
         <Route path="/bao-ve-du-lieu" element={<FacialDataPolicy />} />
       </Route>
     </Routes>

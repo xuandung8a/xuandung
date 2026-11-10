@@ -67,7 +67,7 @@ export function CreatePhotoGuide() {
                 href="#demo-video" 
                 className="inline-flex items-center justify-center px-10 py-4 bg-white text-[#0F172A] border-[1.5px] border-slate-200 font-bold text-[17px] rounded-full hover:bg-slate-50 hover:border-slate-300 transition-all duration-300 w-full sm:w-auto h-[64px]"
               >
-                Xem Demo
+                Cách hoạt động
               </a>
             </div>
           </div>

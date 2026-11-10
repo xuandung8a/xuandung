@@ -140,3 +140,14 @@
   }
 }
 
+
+/* Giao diện tối: đảo màu cả trang, đảo lại ảnh và video để giữ màu thật */
+html.dark {
+  filter: invert(1) hue-rotate(180deg);
+  background: #fff;
+}
+html.dark img,
+html.dark video,
+html.dark picture {
+  filter: invert(1) hue-rotate(180deg);
+}

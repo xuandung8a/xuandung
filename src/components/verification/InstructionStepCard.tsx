@@ -4,7 +4,7 @@ import { CheckCircle2, XCircle } from 'lucide-react';
 
 interface InstructionStepCardProps {
   stepNumber: string;
-  title: string;
+  title: React.ReactNode;
   description: string;
   conditions?: { title: string; subtitle?: string; isNegative?: boolean; icon?: React.ReactNode }[];
   visualContent: React.ReactNode;

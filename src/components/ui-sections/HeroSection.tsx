@@ -76,7 +76,7 @@ export function HeroSection() {
             </div>
 
             <Button size="lg" variant="outline" className="rounded-full h-[64px] px-8 text-[17px] font-bold bg-white border-2 border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400 shadow-sm transition-all duration-300 hover:scale-[1.03] hover:shadow-md flex items-center justify-center" asChild>
-              <a href="#demo-video">Xem Demo</a>
+              <a href="#demo-video">Cách Hoạt Động</a>
             </Button>
           </motion.div>
 

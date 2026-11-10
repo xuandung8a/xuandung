@@ -1,54 +1,53 @@
-import { useState } from 'react';
-import { 
-  Building2, GraduationCap, Globe2, Briefcase, FileText, 
-  CarFront, Stamp, FileBadge2, Backpack, BookOpen, Image, Crop, Camera
-} from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+const items = [
+  { name: 'Passport', type: 'Ảnh hộ chiếu', img: '/doc-passport.png' },
+  { name: 'Visa', type: 'Ảnh Visa', img: '/doc-visa.jpg' },
+  { name: 'Work Permit', type: 'Work Permit', img: '/workpermit.jfif' },
+  { name: 'Hồ sơ xin việc', type: 'Ảnh xin việc', img: '/75.png' },
+  { name: 'CV', type: 'CV', img: '/74.png' },
+  { name: 'Giấy phép lái xe', type: 'Giấy phép lái xe', img: '/71.png' },
+  { name: 'Thẻ sinh viên', type: 'Thẻ sinh viên', img: '/58.png' },
+  { name: 'Ảnh 3x4', type: 'Ảnh 3x4', img: '/3x4.png' },
+];
 
 export function TrustBar() {
-  const [isPaused, setIsPaused] = useState(false);
-  const items = [
-    { name: "Passport", img: "/doc-passport.png" },
-    { name: "Visa", img: "/doc-visa.jpg" },
-    { name: "Work Permit", img: "/workpermit.jfif" },
-    { name: "Hồ sơ xin việc", img: "/75.png" },
-    { name: "CV", img: "/74.png" },
-    { name: "Hồ sơ lao động", img: "/73.png" },
-    { name: "Giấy phép lái xe", img: "/71.png" },
-    { name: "Thẻ sinh viên", img: "/58.png" },
-    { name: "Thẻ học sinh", img: "/64.png" },
-    { name: "Hồ sơ học tập", img: "/63.png" },
-    { name: "Ảnh 2x3", img: "/id_2x3_photo.png" },
-    { name: "Ảnh 4x6", img: "/id_4x6_photo.png" },
-    { name: "Ảnh 3x4", img: "/3x4.png" }
-  ];
-
   return (
-    <section className="bg-white overflow-hidden relative z-10 border-y border-slate-200">
-      <div className="w-full max-w-[1400px] mx-auto">
-        <div className="flex relative [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] py-2 md:py-3">
-            <div className="flex gap-12 md:gap-20 group w-max">
-              {[...Array(2)].map((_, idx) => (
-                <div key={idx} className={`flex shrink-0 gap-12 md:gap-20 animate-marquee items-center ${isPaused ? '[animation-play-state:paused]' : 'group-hover:[animation-play-state:paused]'}`}>
-                  {items.map((item, index) => {
-                  return (
-                    <div
-                      key={index}
-                      onClick={() => setIsPaused(!isPaused)}
-                      className="group/item flex items-center gap-3 cursor-pointer whitespace-nowrap px-3 py-2 rounded-xl opacity-80 hover:opacity-100 hover:bg-slate-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
-                    >
-                      <img src={item.img} alt={item.name} className="w-6 h-6 md:w-8 md:h-8 object-cover rounded-full shadow-sm border border-slate-200 group-hover/item:scale-110 group-hover/item:shadow-lg transition-all duration-300" />
-                      <span className="text-[14.5px] font-black text-slate-800 group-hover/item:text-slate-900 transition-colors duration-300">
-                        {item.name}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
+    <section className="relative z-10 bg-white py-10 md:py-12" aria-label="Các loại giấy tờ được hỗ trợ">
+      <style>{`
+        @keyframes trustbar-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        .trustbar-track { animation: trustbar-marquee 40s linear infinite; }
+        .trustbar-marquee:hover .trustbar-track { animation-play-state: paused; }
+        @media (prefers-reduced-motion: reduce) { .trustbar-track { animation: none; } }
+      `}</style>
+
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+        {/* Logo-style marquee, faded at both edges */}
+        <div
+          className="trustbar-marquee relative overflow-hidden"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, #000 10%, #000 90%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, #000 10%, #000 90%, transparent)',
+          }}
+        >
+          <ul className="trustbar-track flex w-max items-center">
+            {[...items, ...items].map((item, i) => (
+              <li key={`${item.name}-${i}`} className="px-6 md:px-8" aria-hidden={i >= items.length || undefined}>
+                <Link
+                  to={`/upload?type=${encodeURIComponent(item.type)}`}
+                  tabIndex={i >= items.length ? -1 : undefined}
+                  className="group flex items-center gap-2.5 opacity-80 grayscale-[30%] transition hover:opacity-100 hover:grayscale-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+                >
+                  <img src={item.img} alt="" loading="lazy" className="h-6 w-6 rounded-[4px] object-cover" />
+                  <span className="whitespace-nowrap text-[13.5px] font-semibold tracking-tight text-slate-700 group-hover:text-slate-950">
+                    {item.name}
+                  </span>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </section>
   );
 }
-

@@ -220,11 +220,11 @@ export function Footer() {
             </div>
             
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 justify-center text-[13px] text-gray-500">
-              <Link to="/dieu-khoan" className="hover:text-[#111827] hover:underline transition-all duration-200">Điều khoản sử dụng</Link>
+              <Link to="/dieu-khoan-su-dung" className="hover:text-[#111827] hover:underline transition-all duration-200">Điều khoản sử dụng</Link>
               <span>&middot;</span>
-              <Link to="/bao-mat" className="hover:text-[#111827] hover:underline transition-all duration-200">Chính sách bảo mật</Link>
+              <Link to="/chinh-sach-bao-mat" className="hover:text-[#111827] hover:underline transition-all duration-200">Chính sách bảo mật</Link>
               <span>&middot;</span>
-              <Link to="/thanh-toan" className="hover:text-[#111827] hover:underline transition-all duration-200">Chính sách thanh toán</Link>
+              <Link to="/chinh-sach-thanh-toan" className="hover:text-[#111827] hover:underline transition-all duration-200">Chính sách thanh toán</Link>
               <span>&middot;</span>
               <Link to="/bao-cao" className="hover:text-[#111827] hover:underline transition-all duration-200">Báo cáo vi phạm</Link>
             </div>

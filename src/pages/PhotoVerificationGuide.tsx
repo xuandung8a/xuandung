@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Smartphone, ArrowRight, CheckCircle2, XCircle, User, ScanFace, Settings, Image as ImageIcon, ArrowRight as ArrowRightIcon, Camera, Sun, Ban, AlignCenter, Aperture, Contrast } from 'lucide-react';
+import { ChevronRight, Smartphone, ArrowRight, CheckCircle2, XCircle, User, ScanFace, Settings, Image as ImageIcon, ArrowRight as ArrowRightIcon, Camera, Sun, Ban, AlignCenter, Aperture, Contrast, Check, ShieldCheck } from 'lucide-react';
 import { InstructionStepCard } from '../components/verification/InstructionStepCard';
 import { Step1Animation } from '../components/verification/Step1Animation';
 import { Step2Animation } from '../components/verification/Step2Animation';
 import { Step3Animation } from '../components/verification/Step3Animation';
 import { PrivacyBanner } from '../components/verification/PrivacyBanner';
+import { ProfessionalFaceVerification } from '../components/verification/ProfessionalFaceVerification';
 
 export function PhotoVerificationGuide() {
   useEffect(() => {
@@ -38,117 +39,81 @@ export function PhotoVerificationGuide() {
 
 
 
-        {/* 3. INSTRUCTION CARD */}
+      {/* 3. INSTRUCTION CARD */}
       <div className="max-w-[1000px] mx-auto px-5 lg:px-8 mt-10 md:mt-16 mb-24">
         <div className="flex flex-col md:flex-row gap-12 md:gap-16 items-center md:items-start justify-between relative">
-           
-           {/* LEFT COLUMN: Text + Illustration */}
-           <div className="flex-1 w-full max-w-[420px] flex flex-col md:sticky md:top-32">
-             {/* Text */}
-             <div className="text-center md:text-left">
-               <h2 className="text-[28px] md:text-[34px] font-bold text-slate-900 mb-3 tracking-tight">Xác thực khuôn mặt</h2>
-               <p className="text-[14.5px] text-slate-500 mb-12 leading-[1.6]">
-                 Chỉ với 5 bước đơn giản, AI của PixaID sẽ phân tích và tự động tạo ra bức ảnh thẻ đạt chuẩn dành riêng cho bạn.
-               </p>
-             </div>
+          
+          {/* LEFT COLUMN: Professional Face Verification Viewfinder */}
+          <div className="flex-1 w-full max-w-[440px] flex flex-col md:sticky md:top-32">
+            <ProfessionalFaceVerification />
+          </div>
 
-             {/* Illustration with premium scanning effect */}
-             <div className="flex justify-center md:justify-start mb-10 w-full relative">
-                <div className="relative inline-block">
-                  {/* Animated radar ping rings */}
-                  <div className="absolute inset-0 rounded-full border-[2px] border-emerald-500/40 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite]"></div>
-                  <div className="absolute inset-0 rounded-full border-[2px] border-emerald-500/30 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite]" style={{ animationDelay: '1.5s' }}></div>
-                  
-                  {/* Subtle pulsing static rings */}
-                  <div className="absolute inset-0 rounded-full border border-emerald-500/30 scale-[1.12] animate-pulse"></div>
-                  <div className="absolute inset-0 rounded-full border border-emerald-500/10 scale-[1.24] animate-pulse" style={{ animationDelay: '1s' }}></div>
-                  
-                  {/* Main Avatar Container with overflow-hidden for scanner clipping */}
-                  <div className="w-[180px] h-[180px] rounded-full border-[4px] border-emerald-500 relative flex items-center justify-center bg-[#F4FBF4] shadow-[0_0_30px_rgba(16,185,129,0.15)] overflow-hidden">
-                     <img src="/ekyc_avatar_woman_v2.jpg" alt="Avatar" className="w-[160px] h-[160px] object-cover rounded-full mix-blend-multiply" />
-                     
-                     {/* Advanced Scanning line with gradient glow */}
-                     <div className="absolute left-0 right-0 h-[100px] bg-gradient-to-b from-transparent to-emerald-400/40 z-10 animate-[scan_2.5s_ease-in-out_infinite] border-b-[3px] border-emerald-400"></div>
+          {/* RIGHT COLUMN: 5 Steps */}
+          <div className="flex-[1.3] w-full max-w-[500px]">
+            <div className="bg-white rounded-[32px] p-7 md:p-9 flex flex-col gap-6 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] border border-slate-100/80">
+              <h3 className="text-[20px] font-bold text-slate-900 mb-2 tracking-tight">Các bước xác thực</h3>
+              
+              <div className="space-y-6 relative ml-1">
+                {/* Connecting line */}
+                <div className="absolute left-[19px] top-4 bottom-4 w-[2px] bg-slate-100 rounded-full"></div>
+
+                {/* Step 1 */}
+                <div className="flex items-start gap-5 relative">
+                  <div className="w-[40px] h-[40px] rounded-full bg-white border-2 border-slate-200 flex items-center justify-center shrink-0 z-10 shadow-sm">
+                    <span className="text-slate-600 font-bold text-[14px]">1</span>
                   </div>
-                  
-                  {/* Premium verification badge attached to the side */}
-                  <div className="absolute bottom-2 -right-2 bg-white rounded-full p-1.5 shadow-lg z-20">
-                     <div className="w-9 h-9 bg-emerald-500 rounded-full flex items-center justify-center shadow-inner">
-                       <CheckCircle2 className="w-5 h-5 text-white" strokeWidth={3} />
-                     </div>
+                  <div className="flex flex-col justify-center pt-1.5">
+                    <h4 className="text-[15px] font-semibold text-slate-900 leading-tight">Chuẩn bị thiết bị</h4>
+                    <p className="text-[13.5px] text-slate-500 mt-1 leading-[1.5]">Sử dụng điện thoại hoặc máy ảnh có chất lượng tốt, ánh sáng đầy đủ.</p>
                   </div>
                 </div>
-             </div>
-           </div>
 
-           {/* RIGHT COLUMN: 5 Steps */}
-           <div className="flex-[1.3] w-full max-w-[500px]">
-             <div className="bg-white rounded-[32px] p-7 md:p-9 flex flex-col gap-6 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)] border border-slate-100/80">
-               
-               <h3 className="text-[20px] font-bold text-slate-900 mb-2 tracking-tight">Các bước xác thực</h3>
-               
-               <div className="space-y-6 relative ml-1">
-                 {/* Connecting line */}
-                 <div className="absolute left-[19px] top-4 bottom-4 w-[2px] bg-slate-100 rounded-full"></div>
+                {/* Step 2 */}
+                <div className="flex items-start gap-5 relative">
+                  <div className="w-[40px] h-[40px] rounded-full bg-white border-2 border-slate-200 flex items-center justify-center shrink-0 z-10 shadow-sm">
+                    <span className="text-slate-600 font-bold text-[14px]">2</span>
+                  </div>
+                  <div className="flex flex-col justify-center pt-1.5">
+                    <h4 className="text-[15px] font-semibold text-slate-900 leading-tight">Chụp chân dung</h4>
+                    <p className="text-[13.5px] text-slate-500 mt-1 leading-[1.5]">Đặt khuôn mặt ở vị trí trung tâm, nhìn thẳng, không đeo kính, đội mũ.</p>
+                  </div>
+                </div>
 
-                 {/* Step 1 */}
-                 <div className="flex items-start gap-5 relative">
-                   <div className="w-[40px] h-[40px] rounded-full bg-white border-2 border-slate-200 flex items-center justify-center shrink-0 z-10 shadow-sm">
-                     <span className="text-slate-600 font-bold text-[14px]">1</span>
-                   </div>
-                   <div className="flex flex-col justify-center pt-1.5">
-                     <h4 className="text-[15px] font-semibold text-slate-900 leading-tight">Chuẩn bị thiết bị</h4>
-                     <p className="text-[13.5px] text-slate-500 mt-1 leading-[1.5]">Sử dụng điện thoại hoặc máy ảnh có chất lượng tốt, ánh sáng đầy đủ.</p>
-                   </div>
-                 </div>
+                {/* Step 3 */}
+                <div className="flex items-start gap-5 relative">
+                  <div className="w-[40px] h-[40px] rounded-full bg-white border-2 border-slate-200 flex items-center justify-center shrink-0 z-10 shadow-sm">
+                    <span className="text-slate-600 font-bold text-[14px]">3</span>
+                  </div>
+                  <div className="flex flex-col justify-center pt-1.5">
+                    <h4 className="text-[15px] font-semibold text-slate-900 leading-tight">Kiểm tra ảnh</h4>
+                    <p className="text-[13.5px] text-slate-500 mt-1 leading-[1.5]">Hệ thống AI sẽ tự động kiểm tra chất lượng ảnh và nhận diện khuôn mặt.</p>
+                  </div>
+                </div>
 
-                 {/* Step 2 */}
-                 <div className="flex items-start gap-5 relative">
-                   <div className="w-[40px] h-[40px] rounded-full bg-white border-2 border-slate-200 flex items-center justify-center shrink-0 z-10 shadow-sm">
-                     <span className="text-slate-600 font-bold text-[14px]">2</span>
-                   </div>
-                   <div className="flex flex-col justify-center pt-1.5">
-                     <h4 className="text-[15px] font-semibold text-slate-900 leading-tight">Chụp chân dung</h4>
-                     <p className="text-[13.5px] text-slate-500 mt-1 leading-[1.5]">Đặt khuôn mặt ở vị trí trung tâm, nhìn thẳng, không đeo kính, đội mũ.</p>
-                   </div>
-                 </div>
+                {/* Step 4 */}
+                <div className="flex items-start gap-5 relative">
+                  <div className="w-[40px] h-[40px] rounded-full bg-white border-2 border-slate-200 flex items-center justify-center shrink-0 z-10 shadow-sm">
+                    <span className="text-slate-600 font-bold text-[14px]">4</span>
+                  </div>
+                  <div className="flex flex-col justify-center pt-1.5">
+                    <h4 className="text-[15px] font-semibold text-slate-900 leading-tight">Xác thực</h4>
+                    <p className="text-[13.5px] text-slate-500 mt-1 leading-[1.5]">Ảnh của bạn sẽ được đối chiếu với các tiêu chuẩn quốc tế và quy định.</p>
+                  </div>
+                </div>
 
-                 {/* Step 3 */}
-                 <div className="flex items-start gap-5 relative">
-                   <div className="w-[40px] h-[40px] rounded-full bg-white border-2 border-slate-200 flex items-center justify-center shrink-0 z-10 shadow-sm">
-                     <span className="text-slate-600 font-bold text-[14px]">3</span>
-                   </div>
-                   <div className="flex flex-col justify-center pt-1.5">
-                     <h4 className="text-[15px] font-semibold text-slate-900 leading-tight">Kiểm tra ảnh</h4>
-                     <p className="text-[13.5px] text-slate-500 mt-1 leading-[1.5]">Hệ thống AI sẽ tự động kiểm tra chất lượng ảnh và nhận diện khuôn mặt.</p>
-                   </div>
-                 </div>
-
-                 {/* Step 4 */}
-                 <div className="flex items-start gap-5 relative">
-                   <div className="w-[40px] h-[40px] rounded-full bg-white border-2 border-slate-200 flex items-center justify-center shrink-0 z-10 shadow-sm">
-                     <span className="text-slate-600 font-bold text-[14px]">4</span>
-                   </div>
-                   <div className="flex flex-col justify-center pt-1.5">
-                     <h4 className="text-[15px] font-semibold text-slate-900 leading-tight">Xác thực</h4>
-                     <p className="text-[13.5px] text-slate-500 mt-1 leading-[1.5]">Ảnh của bạn sẽ được đối chiếu với các tiêu chuẩn quốc tế và quy định.</p>
-                   </div>
-                 </div>
-
-                 {/* Step 5 */}
-                 <div className="flex items-start gap-5 relative">
-                   <div className="w-[40px] h-[40px] rounded-full bg-white border-2 border-slate-200 flex items-center justify-center shrink-0 z-10 shadow-sm">
-                     <span className="text-slate-600 font-bold text-[14px]">5</span>
-                   </div>
-                   <div className="flex flex-col justify-center pt-1.5">
-                     <h4 className="text-[15px] font-semibold text-slate-900 leading-tight">Hoàn tất</h4>
-                     <p className="text-[13.5px] text-slate-500 mt-1 leading-[1.5]">Sau khi xác thực thành công, bạn sẽ nhận được ảnh thẻ đạt chuẩn.</p>
-                   </div>
-                 </div>
-               </div>
-
-             </div>
-           </div>
+                {/* Step 5 */}
+                <div className="flex items-start gap-5 relative">
+                  <div className="w-[40px] h-[40px] rounded-full bg-white border-2 border-slate-200 flex items-center justify-center shrink-0 z-10 shadow-sm">
+                    <span className="text-slate-600 font-bold text-[14px]">5</span>
+                  </div>
+                  <div className="flex flex-col justify-center pt-1.5">
+                    <h4 className="text-[15px] font-semibold text-slate-900 leading-tight">Hoàn tất</h4>
+                    <p className="text-[13.5px] text-slate-500 mt-1 leading-[1.5]">Sau khi xác thực thành công, bạn sẽ nhận được ảnh thẻ đạt chuẩn.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
