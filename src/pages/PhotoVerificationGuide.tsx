@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Smartphone, ArrowRight, CheckCircle2, XCircle, User, ScanFace, Settings, Image as ImageIcon, ArrowRight as ArrowRightIcon, Camera, Sun, Ban, AlignCenter, Aperture, Contrast, Check, ShieldCheck } from 'lucide-react';
-import { InstructionStepCard } from '../components/verification/InstructionStepCard';
+import { PhotoTips } from '../components/verification/PhotoTips';
+import { ExpertSection, GuaranteeSection, ShippingSection } from '../components/verification/GuideSections';
 import { Step1Animation } from '../components/verification/Step1Animation';
 import { Step2Animation } from '../components/verification/Step2Animation';
 import { Step3Animation } from '../components/verification/Step3Animation';
@@ -119,66 +120,25 @@ export function PhotoVerificationGuide() {
 
         {/* BEGIN DETAILS SECTION */}
       <div className="max-w-[1200px] mx-auto px-5 lg:px-8">
-        <div className="bg-white rounded-[24px] md:rounded-[40px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 px-5 md:px-12 py-8 md:py-12 mb-16">
+        <div className="bg-white rounded-[24px] md:rounded-[40px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 px-5 md:px-12 py-8 md:py-12 mb-16 overflow-hidden">
 
 
-          {/* 5. INSTRUCTION STEPS */}
-          <div className="flex flex-col">
-            
-            {/* Step 1 */}
-            <InstructionStepCard 
-              stepNumber="01"
-              title={<span>Chuẩn bị góc chụp<br />và ánh sáng</span>}
-              description="Để ảnh chụp rõ ràng và AI dễ dàng nhận diện, hãy cầm điện thoại đúng cách và đảm bảo môi trường xung quanh đủ sáng."
-              conditions={[
-                { title: "Giữ điện thoại ngang tầm mắt", subtitle: "Không để quá cao hay quá thấp.", icon: <Smartphone className="w-5 h-5" strokeWidth={2} /> },
-                { title: "Đặt khuôn mặt vào đúng khung nhận diện", subtitle: "(Oval) trên màn hình.", icon: <ScanFace className="w-5 h-5" strokeWidth={2} /> },
-                { title: "Đảm bảo ánh sáng chiếu đều lên khuôn mặt", subtitle: "Không bị đổ bóng ngược.", icon: <Sun className="w-5 h-5" strokeWidth={2} /> }
-              ]}
-              visualContent={
-                <>
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-blue-100/40 rounded-full blur-3xl z-0 pointer-events-none"></div>
-                  <Step1Animation />
-                </>
-              }
-              disableOverflowHidden={true}
-            />
+          {/* 5. CÁCH CHỤP ẢNH */}
+          {/* Hai mục có nền be: "Cách chụp ảnh" và "Bảo đảm"; các mục còn lại nền trắng */}
+          <div className="-mx-5 -mt-8 bg-[#F8F3EA] px-5 pb-14 pt-14 md:-mx-12 md:-mt-12 md:px-12 md:pb-16 md:pt-16">
+            <PhotoTips />
+          </div>
 
-            {/* Step 2 */}
-            <InstructionStepCard 
-              stepNumber="02"
-              title={<span>Tư thế và biểu cảm<br />khuôn mặt</span>}
-              description="Hệ thống xác thực danh tính yêu cầu một bức ảnh chụp thẳng, tự nhiên và không bị che khuất để khớp với dữ liệu gốc."
-              isReversed={true}
-              conditions={[
-                { title: "Nhìn thẳng trực diện vào camera", subtitle: "Giữ tư thế tự nhiên, mắt mở to.", icon: <Camera className="w-5 h-5" strokeWidth={2} /> },
-                { title: "Không che mặt bằng phụ kiện", subtitle: "Không đội mũ, đeo kính râm hay khẩu trang.", isNegative: true, icon: <Ban className="w-5 h-5" strokeWidth={2} /> },
-                { title: "Giữ đầu thẳng", subtitle: "Không nghiêng trái/phải hay ngước lên.", isNegative: true, icon: <AlignCenter className="w-5 h-5" strokeWidth={2} /> }
-              ]}
-              visualContent={
-                <>
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-blue-100/40 rounded-full blur-3xl z-0 pointer-events-none"></div>
-                  <Step2Animation />
-                </>
-              }
-              disableOverflowHidden={true}
-            />
+          <div className="py-20">
+            <ExpertSection />
+          </div>
 
-            {/* Step 3 */}
-            <InstructionStepCard 
-              stepNumber="03"
-              title={<span>Đảm bảo chất lượng<br />ảnh rõ nét</span>}
-              description="Ảnh mờ hoặc nhòe sẽ khiến hệ thống từ chối xác thực. Hãy chụp ảnh tĩnh và giữ chắc tay khi bấm chụp."
-              conditions={[
-                { title: "Khuôn mặt rõ ràng", subtitle: "Không bị nhòe mờ hay nhiễu hạt.", icon: <Aperture className="w-5 h-5" strokeWidth={2} /> },
-                { title: "Ảnh sáng đều", subtitle: "Không bị cháy sáng (quá chói) hoặc quá tối.", icon: <Contrast className="w-5 h-5" strokeWidth={2} /> },
-                { title: "Chỉ một khuôn mặt", subtitle: "Chỉ duy nhất bạn trong khung hình, không có người khác.", icon: <User className="w-5 h-5" strokeWidth={2} /> }
-              ]}
-              visualContent={
-                <Step3Animation />
-              }
-            />
+          <div className="-mx-5 bg-[#F8F3EA] px-5 py-14 md:-mx-12 md:px-12 md:py-16">
+            <GuaranteeSection />
+          </div>
 
+          <div className="pt-20">
+            <ShippingSection />
           </div>
         </div>
       </div>

@@ -47,7 +47,7 @@ export function UserGuide() {
             <div className="max-w-none">
               <h2 className="text-[18px] md:text-[20px] text-[#444444] font-semibold mb-4">PixaID là gì?</h2>
               <p className="text-[14.5px] md:text-[15px] leading-[1.65] text-[#555555] mb-6">
-                PixaID là nền tảng số hóa ảnh thẻ chuyên nghiệp ứng dụng trí tuệ nhân tạo (AI). Giải pháp của chúng tôi giúp cá nhân, studio ảnh và doanh nghiệp xử lý hàng loạt ảnh chân dung đạt tiêu chuẩn ICAO trong thời gian ngắn nhất.
+                PixaID là nền tảng số hóa ảnh thẻ chuyên nghiệp ứng dụng trí tuệ nhân tạo (AI). Giải pháp của chúng tôi giúp bạn tạo ảnh chân dung đúng khổ một cách nhanh chóng.
               </p>
               <h3 className="text-[16px] md:text-[17px] text-[#444444] font-semibold mb-4 mt-8">Các tính năng cốt lõi</h3>
               <ul className="list-disc pl-5 space-y-2 text-[14.5px] md:text-[15px] leading-[1.65] text-[#555555] mb-6">
@@ -248,7 +248,7 @@ export function UserGuide() {
             <div className="max-w-none">
               <h2 className="text-[18px] md:text-[20px] text-[#444444] font-semibold mb-4">Quy trình số hóa ảnh thẻ tự động trên PixaID</h2>
               <p className="text-[14.5px] md:text-[15px] leading-[1.65] text-[#555555] mb-6">
-                Tính năng xử lý ảnh tự động của phần mềm PixaID cho phép người dùng bóc tách phông nền và căn chỉnh khuôn mặt dễ dàng bằng AI. Với giao diện đơn giản và tốc độ cao, tính năng này giúp tạo ra ảnh thẻ chuẩn xác, đáp ứng tiêu chuẩn ICAO.
+                Tính năng xử lý ảnh tự động của phần mềm PixaID cho phép người dùng bóc tách phông nền và căn chỉnh khuôn mặt dễ dàng bằng AI. Với giao diện đơn giản và tốc độ cao, tính năng này giúp tạo ảnh thẻ đúng khổ.
               </p>
               <p className="text-[14.5px] md:text-[15px] leading-[1.65] text-[#555555] mb-8">
                 PixaID sử dụng công nghệ <strong>Deep Learning (Học sâu)</strong>, đây là một phương thức cho phép hệ thống tự động nhận diện điểm mốc khuôn mặt để xử lý ảnh mà không cần can thiệp thủ công.

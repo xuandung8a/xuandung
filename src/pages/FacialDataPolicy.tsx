@@ -82,15 +82,15 @@ export function FacialDataPolicy() {
           <div className="space-y-5">
             <div>
               <h3 className="font-semibold text-slate-900 mb-2">Có sử dụng AI hay không?</h3>
-              <p><strong>Có.</strong> Hệ thống sử dụng các mô hình AI Computer Vision để tự động phát hiện khuôn mặt, tách nền, căn chỉnh tỷ lệ và ánh sáng. Quá trình này diễn ra hoàn toàn tự động bằng máy chủ trong tích tắc.</p>
+              <p><strong>Có.</strong> Hệ thống sử dụng các mô hình AI Computer Vision để tự động phát hiện khuôn mặt, tách nền, căn chỉnh tỷ lệ và ánh sáng. Quá trình này diễn ra tự động ngay trên thiết bị của bạn.</p>
             </div>
             <div>
               <h3 className="font-semibold text-slate-900 mb-2">Có nhân viên PixaID xem ảnh hay không?</h3>
-              <p>Trong 95% trường hợp, quy trình là 100% tự động hóa. Tuy nhiên, nếu hệ thống AI báo lỗi (do ảnh đầu vào tối, mờ), <strong>một chuyên viên kiểm duyệt chất lượng (QC) của PixaID</strong> có quyền được xem ảnh để xử lý thủ công giúp bạn.</p>
+              <p>Chỉ khi bạn đánh dấu đồng ý cho lưu ảnh, <strong>nhân viên được cấp quyền của PixaID</strong> mới xem và chỉnh sửa được ảnh của bạn. Không đồng ý thì ảnh không được gửi lên máy chủ.</p>
             </div>
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
               <h3 className="font-semibold text-slate-900 mb-1 flex items-center gap-2">Ai được quyền truy cập?</h3>
-              <p className="text-sm">Chỉ có các hệ thống máy chủ tự động và các Chuyên viên QC được cấp quyền (ký cam kết bảo mật NDA nghiêm ngặt) mới được truy cập dữ liệu của bạn trong một môi trường cô lập, vô hiệu hóa hoàn toàn khả năng tải xuống (download) hoặc chụp ảnh màn hình.</p>
+              <p className="text-sm">Chỉ tài khoản nhân viên và quản trị viên được cấp quyền mới truy cập được ảnh đã lưu; việc mở, sửa và xóa ảnh được ghi nhật ký. Ảnh đã lưu có hạn 30 ngày và bạn có thể yêu cầu xóa sớm.</p>
             </div>
           </div>
         </motion.section>
@@ -137,8 +137,7 @@ export function FacialDataPolicy() {
             <div>
               <h3 className="font-semibold text-slate-900 mb-2">Thời gian lưu trữ</h3>
               <ul className="list-disc list-inside space-y-2 ml-2">
-                <li><strong>Ảnh gốc tải lên:</strong> Hệ thống tự động xóa vĩnh viễn sau <strong>24 giờ</strong>.</li>
-                <li><strong>Ảnh thẻ thành phẩm:</strong> Lưu trữ trong <strong>7 ngày</strong> để bạn có thể tải về, sau đó hệ thống sẽ tự động xóa.</li>
+                <li><strong>Ảnh gốc và ảnh thẻ:</strong> chỉ được lưu trên máy chủ khi bạn đánh dấu đồng ý, và tự động xóa sau tối đa <strong>14 ngày</strong> kể từ khi tải lên.</li>
               </ul>
             </div>
             <div>
@@ -148,7 +147,7 @@ export function FacialDataPolicy() {
             <div className="bg-blue-50 p-4 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <h3 className="font-semibold text-blue-900 mb-1">Cách yêu cầu xóa dữ liệu ngay lập tức</h3>
-                <p className="text-sm text-blue-800">Bạn không cần đợi đến hết 24h hoặc 7 ngày. Bạn có quyền yêu cầu xóa ngay toàn bộ dữ liệu khỏi hệ thống.</p>
+                <p className="text-sm text-blue-800">Bạn không cần đợi đến hết 14 ngày. Bạn có quyền yêu cầu xóa ngay toàn bộ dữ liệu khỏi hệ thống.</p>
               </div>
               <Link to="/lien-he" className="bg-white px-5 py-2 rounded-lg font-semibold text-blue-600 border border-blue-200 hover:bg-blue-100 hover:text-blue-700 transition-colors whitespace-nowrap shadow-sm">
                 Gửi yêu cầu xóa

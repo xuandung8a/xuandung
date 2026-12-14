@@ -1,191 +1,52 @@
 import { Link } from 'react-router-dom';
-import { useState, type InputHTMLAttributes, type ReactNode } from 'react';
-import { Lock, Mail, User, type LucideIcon } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { startSocialLogin, type Provider } from '../../lib/socialAuth';
+import { useLang } from '../../lib/i18n';
 
-export const GREEN = '#2EA66B';
+export const GREEN = '#2563EB';
 
-/**
- * Nền studio chụp ảnh: nếu có file /login-studio.webp trong thư mục public thì dùng ảnh thật,
- * nếu chưa có thì dùng bản vẽ vector bên dưới (phông trắng, hai đèn softbox, màn hình, cây xanh).
- */
-function Plant({ x, y, s = 1, flip = false }: { x: number; y: number; s?: number; flip?: boolean }) {
+/** Ô nhập phẳng nền xám nhạt, bo nhẹ, theo mẫu Signin. */
+export function Field({ icon: _icon, label, ...props }: { icon: 'user' | 'mail' | 'lock'; label: string } & InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
-      <path d="M0 0C-10-40-34-62-44-88 -18-76 -2-48 0 0Z" fill="#4C9A5B" />
-      <path d="M0 0C6-46 24-74 30-104 44-70 22-30 0 0Z" fill="#5FB36C" />
-      <path d="M0 0C-26-24-52-26-70-20 -48-6-22-2 0 0Z" fill="#3F8650" />
-      <path d="M0 0C20-20 44-22 62-12 44 2 20 4 0 0Z" fill="#6BC079" />
-    </g>
-  );
-}
-
-function StudioScene() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <svg viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
-        <defs>
-          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#C9CCD3" />
-            <stop offset="1" stopColor="#E7E9EE" />
-          </linearGradient>
-          <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#E9EBEF" />
-            <stop offset="1" stopColor="#F7F8FA" />
-          </linearGradient>
-          <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#FFFFFF" stopOpacity="1" />
-            <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
-          </radialGradient>
-          <filter id="blur8"><feGaussianBlur stdDeviation="8" /></filter>
-        </defs>
-
-        {/* tường và sàn */}
-        <rect width="1200" height="675" fill="url(#wall)" />
-        <rect y="420" width="1200" height="255" fill="url(#floor)" />
-        {/* phông nền trắng cong xuống sàn */}
-        <rect x="205" y="120" width="790" height="330" fill="#EEF0F4" />
-        <path d="M205 450C205 470 215 480 235 482H965C985 480 995 470 995 450Z" fill="#F4F5F8" />
-        <ellipse cx="600" cy="470" rx="360" ry="22" fill="#FFFFFF" opacity=".7" />
-
-        {/* trần và đèn */}
-        <rect width="1200" height="92" fill="#3B3E46" />
-        <path d="M0 40H1200M0 70H1200M200 0V92M520 0V92M860 0V92" stroke="#4A4E58" strokeWidth="3" />
-        {[[300, 22, 120], [640, 22, 120], [880, 20, 70], [180, 26, 60]].map(([x, y, w], i) => (
-          <rect key={i} x={x} y={y} width={w} height="16" rx="2" fill="#FFFFFF" />
-        ))}
-        {[[470, 84], [610, 84]].map(([x, y], i) => (
-          <g key={i}>
-            <rect x={x - 12} y="60" width="24" height="26" fill="#2B2D33" />
-            <ellipse cx={x} cy={y + 4} rx="22" ry="12" fill="url(#glow)" />
-          </g>
-        ))}
-
-        {/* rèm bên trái */}
-        <rect x="0" y="90" width="130" height="410" fill="#BFC2CA" />
-        {[14, 34, 56, 78, 100].map((x) => (
-          <path key={x} d={`M${x} 90V500`} stroke="#A7ABB4" strokeWidth="10" opacity=".7" />
-        ))}
-
-        {/* đèn softbox bên trái */}
-        <g>
-          <path d="M165 240V560M165 330 100 560M165 330 235 560" stroke="#23252B" strokeWidth="5" fill="none" />
-          <path d="M170 150 360 112 330 250Z" fill="#F6F7F9" stroke="#2B2D33" strokeWidth="6" />
-          <path d="M170 150 345 181M170 150 335 215M170 150 355 140" stroke="#444850" strokeWidth="2" />
-          <rect x="140" y="104" width="52" height="34" rx="6" fill="#2B2D33" transform="rotate(-14 166 121)" />
-          <path d="M166 150 170 240" stroke="#23252B" strokeWidth="8" />
-        </g>
-
-        {/* đèn bát giác bên phải */}
-        <g>
-          <path d="M905 280V560M905 400 850 560M905 400 962 560" stroke="#23252B" strokeWidth="5" fill="none" />
-          <path d="M850 160 892 124H962L1004 160V232L962 268H892L850 232Z" fill="#F8F9FB" stroke="#2B2D33" strokeWidth="6" transform="translate(-30 -6)" />
-          <rect x="982" y="150" width="58" height="26" rx="6" fill="#2B2D33" transform="rotate(-18 1010 163)" />
-          <path d="M1010 176V300" stroke="#23252B" strokeWidth="6" />
-        </g>
-
-        {/* bàn và màn hình bên phải */}
-        <g>
-          <rect x="1010" y="274" width="170" height="108" rx="6" fill="#2B2D33" />
-          <rect x="1018" y="282" width="154" height="92" rx="3" fill="#F2F4F8" />
-          {[0, 1, 2].map((r) =>
-            [0, 1, 2].map((c) => (
-              <rect key={`${r}${c}`} x={1030 + c * 46} y={290 + r * 28} width="34" height="22" rx="2" fill="#8FB7D8" />
-            )),
-          )}
-          <rect x="1086" y="382" width="22" height="22" fill="#B9BCC4" />
-          <rect x="1040" y="402" width="116" height="9" rx="4" fill="#B9BCC4" />
-          <rect x="1010" y="420" width="200" height="12" fill="#2B2D33" />
-          <path d="M1030 432V610M1190 432V610" stroke="#2B2D33" strokeWidth="6" />
-          <ellipse cx="1100" cy="520" rx="38" ry="10" fill="#2B2D33" />
-          <path d="M1070 520V600M1130 520V600" stroke="#2B2D33" strokeWidth="5" />
-        </g>
-
-        {/* bàn máy ảnh bên trái */}
-        <g>
-          <rect x="0" y="474" width="170" height="10" fill="#D2D5DB" />
-          <path d="M12 484V610M158 484V610" stroke="#8D919A" strokeWidth="4" />
-          <rect x="0" y="540" width="170" height="8" fill="#D2D5DB" />
-          <rect x="28" y="436" width="72" height="42" rx="6" fill="#2B2D33" />
-          <rect x="44" y="424" width="36" height="14" rx="4" fill="#3B3E46" />
-          <circle cx="116" cy="458" r="16" fill="#23252B" />
-          <rect x="40" y="500" width="70" height="40" rx="4" fill="#4E7C8C" />
-          <circle cx="30" cy="620" r="9" fill="#2B2D33" />
-          <circle cx="150" cy="620" r="9" fill="#2B2D33" />
-        </g>
-
-        <Plant x={30} y={560} s={1.05} />
-        <Plant x={1190} y={540} s={1.2} flip />
-
-        {/* ánh sáng xanh ở chân phông */}
-        <g filter="url(#blur8)">
-          <ellipse cx="226" cy="480" rx="26" ry="8" fill="#3D8BFF" opacity=".75" />
-          <ellipse cx="974" cy="480" rx="26" ry="8" fill="#3D8BFF" opacity=".75" />
-        </g>
-      </svg>
-
-      {/* ảnh studio thật nếu có (đặt file vào public/login-studio.webp) */}
-      <img
-        src="/login-studio.webp"
-        alt=""
-        className="absolute inset-0 h-full w-full object-cover"
-        onError={(e) => {
-          e.currentTarget.style.display = 'none';
-        }}
-      />
-    </div>
-  );
-}
-
-const ICONS: Record<'user' | 'mail' | 'lock', LucideIcon> = { user: User, mail: Mail, lock: Lock };
-
-/** Ô nhập có icon bên trái, bo tròn, nền xanh rất nhạt như mẫu. */
-export function Field({ icon, label, ...props }: { icon: 'user' | 'mail' | 'lock'; label: string } & InputHTMLAttributes<HTMLInputElement>) {
-  const Icon = ICONS[icon];
-  return (
-    <label className="relative block">
+    <label className="block">
       <span className="sr-only">{label}</span>
-      <Icon className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-600" strokeWidth={1.8} aria-hidden />
       <input
         {...props}
         placeholder={props.placeholder ?? label}
-        className="h-12 w-full rounded-full border border-white/70 bg-[#E6EEFC]/80 pl-11 pr-4 text-[15px] text-slate-900 outline-none placeholder:text-slate-600 focus-visible:ring-2 focus-visible:ring-[#1456F0]"
+        className="h-10 w-full rounded-[4px] border border-transparent bg-[#EFEFEF] px-4 text-[13px] text-slate-900 outline-none transition-colors placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white"
       />
     </label>
   );
 }
 
-export const submitStyle = { backgroundColor: '#45464F' } as const;
+export const submitStyle = { backgroundColor: '#2563EB' } as const;
 export const submitClass =
-  'h-12 w-full rounded-full text-[16px] font-semibold text-white transition-colors hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1456F0]';
+  'h-11 w-full rounded-[4px] text-[14px] font-medium text-white transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]';
 
 const socialBtn =
-  'flex h-11 w-11 items-center justify-center rounded-full bg-white/70 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-[#1456F0]';
+  'flex h-7 w-7 items-center justify-center rounded-full text-white transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]';
+
+const POPPINS = "'Poppins', Inter, sans-serif";
 
 export function SocialRow({ label }: { label: string }) {
   const [note, setNote] = useState<string | null>(null);
   const go = (p: Provider) => setNote(startSocialLogin(p));
   return (
     <>
-      <p className="mt-7 text-center text-[14px] text-slate-700">{label}</p>
-      <div className="mt-3 flex items-center justify-center gap-3">
-        <button type="button" onClick={() => go('facebook')} aria-label="Đăng nhập với Facebook" className={socialBtn}>
-          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="#1877F2" aria-hidden>
-            <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" />
+      <p className="mt-4 text-center text-[14px] text-slate-700" style={{ fontFamily: POPPINS }}>{label}</p>
+      <div className="mt-2.5 flex items-center justify-center gap-3">
+        <button type="button" onClick={() => go('facebook')} aria-label="Đăng nhập với Facebook" className={socialBtn} style={{ backgroundColor: '#3B5998' }}>
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
+            <path d="M14 8.5V6.6c0-.8.2-1.3 1.4-1.3H17V2.2C16.7 2.1 15.7 2 14.6 2 12.2 2 10.6 3.5 10.6 6.2v2.3H8V12h2.6v10H14V12h2.7l.4-3.5H14Z" />
           </svg>
         </button>
-        <button type="button" onClick={() => go('twitter')} aria-label="Đăng nhập với Twitter" className={socialBtn}>
-          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="#1DA1F2" aria-hidden>
+        <button type="button" onClick={() => go('twitter')} aria-label="Đăng nhập với Twitter" className={socialBtn} style={{ backgroundColor: '#1DA1F2' }}>
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
             <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z" />
           </svg>
         </button>
-        <button type="button" onClick={() => go('google')} aria-label="Đăng nhập với Google" className={socialBtn}>
-          <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden>
-            <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.57-5.17 3.57-8.81z" />
-            <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24z" />
-            <path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28v-3.1H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4-3.1z" />
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.45-3.45C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.62l4 3.1C6.22 6.86 8.87 4.75 12 4.75z" />
-          </svg>
+        <button type="button" onClick={() => go('google')} aria-label="Đăng nhập với Google" className={socialBtn} style={{ backgroundColor: '#DD4B39' }}>
+          <span className="text-[11px] font-bold leading-none" aria-hidden>G+</span>
         </button>
       </div>
       {note && (
@@ -197,27 +58,267 @@ export function SocialRow({ label }: { label: string }) {
   );
 }
 
-export function AuthShell({ title, titleId, children, footer }: { title: string; titleId: string; children: ReactNode; footer: ReactNode }) {
+/* ---------- Hiệu ứng chụp ảnh ---------- */
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Tiếng "tách-tách" của máy ảnh, tạo bằng Web Audio (chỉ phát sau khi người dùng bấm). */
+function playShutterSound(ctx: AudioContext) {
+  const click = (at: number, freq: number, len: number, gain: number) => {
+    const n = Math.floor(ctx.sampleRate * len);
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = freq;
+    bp.Q.value = 1.1;
+    const g = ctx.createGain();
+    g.gain.value = gain;
+    src.connect(bp).connect(g).connect(ctx.destination);
+    src.start(ctx.currentTime + at);
+  };
+  click(0, 3200, 0.04, 0.9);
+  click(0.085, 1800, 0.06, 0.7);
+}
+
+/** Cửa trập khép lại, đèn flash loé lên rồi tắt (khoảng 0,5 giây). */
+function ShutterOverlay() {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#E7E9EE] px-4 py-10">
-      <StudioScene />
-      <section
-        className="relative z-10 w-full max-w-[400px] rounded-[36px] border border-white/70 bg-white/40 px-9 pb-9 pt-8 shadow-[0_24px_60px_-20px_rgba(40,60,120,0.35),0_0_0_1px_rgba(255,255,255,0.4)_inset] backdrop-blur-xl"
-        aria-labelledby={titleId}
-      >
-        <Link to="/" className="mx-auto flex w-fit items-center gap-2.5" aria-label="PixaID, về trang chủ">
-          <img src="/logo.png" alt="" width={40} height={40} className="h-10 w-10 rounded-full object-contain" />
-          <span className="flex items-center text-[28px] font-extrabold tracking-[-0.02em]">
-            <span className="text-slate-800">Pixa</span>
-            <span className="bg-gradient-to-br from-blue-600 to-indigo-600 bg-clip-text text-transparent">ID</span>
-          </span>
-        </Link>
-        <h1 id={titleId} className="mt-6 text-center text-[22px] font-bold text-slate-950">
-          {title}
-        </h1>
-        {children}
-        <p className="mt-7 text-center text-[15px] font-semibold text-slate-950">{footer}</p>
-      </section>
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-50">
+      <span className="shutter-blade shutter-blade-top" />
+      <span className="shutter-blade shutter-blade-bottom" />
+      <span className="shutter-flash" />
+    </div>
+  );
+}
+
+/** Đèn studio nháy nhẹ: hai quầng sáng ở vị trí hai đèn softbox. */
+function StrobeOverlay() {
+  return <div aria-hidden className="studio-strobe pointer-events-none fixed inset-0 z-0" />;
+}
+
+/** Khung ngắm bốn góc "khoá nét" quanh thẻ đăng nhập. */
+function Viewfinder() {
+  const arm = 'absolute h-6 w-6 border-white/95';
+  return (
+    <div aria-hidden className="viewfinder pointer-events-none absolute -inset-3 z-20">
+      <span className={`${arm} left-0 top-0 rounded-tl-[3px] border-l-2 border-t-2`} />
+      <span className={`${arm} right-0 top-0 rounded-tr-[3px] border-r-2 border-t-2`} />
+      <span className={`${arm} bottom-0 left-0 rounded-bl-[3px] border-b-2 border-l-2`} />
+      <span className={`${arm} bottom-0 right-0 rounded-br-[3px] border-b-2 border-r-2`} />
+    </div>
+  );
+}
+
+/** Vị trí tâm mặt đèn trong ảnh nền studio (tỉ lệ theo chính tấm ảnh 1673x940): đèn phải ấm, đèn trái lạnh. */
+const IMG_W = 1673;
+const IMG_H = 940;
+const LAMP_R = { x: 0.814, y: 0.318 };
+const LAMP_L = { x: 0.237, y: 0.293 };
+
+/** Ô chứa ảnh cắt đầu đèn flash nhỏ (toạ độ trong ảnh nền 1673x940). Trục xoay là khớp nối với chân đế. */
+const HEAD = { x: 1472, y: 214, w: 134, h: 96 };
+
+type Beam = { clip: string; at: { x: number; y: number }; dist: number };
+
+/** Tia sáng từ hai đèn chiếu thẳng vào hai mép thẻ; nháy mạnh hơn mỗi khi studio nháy đèn. */
+function LightBeams({ pulse, target }: { pulse: number; target: React.RefObject<HTMLElement | null> }) {
+  const [geo, setGeo] = useState<{ right: Beam; left: Beam; head: { left: number; top: number; w: number; h: number } } | null>(null);
+
+  useEffect(() => {
+    const measure = () => {
+      const el = target.current;
+      if (!el) return;
+      const c = el.getBoundingClientRect();
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const k = Math.max(w / IMG_W, h / IMG_H);
+      const ox = (w - IMG_W * k) / 2;
+      const oy = (h - IMG_H * k) / 2;
+      const toScreen = (l: { x: number; y: number }) => ({ x: ox + l.x * IMG_W * k, y: oy + l.y * IMG_H * k });
+      const mk = (lamp: { x: number; y: number }, edgeX: number): Beam => {
+        const at = toScreen(lamp);
+        const top = c.top;
+        const bottom = c.bottom;
+        return {
+          at,
+          clip: `polygon(${at.x}px ${at.y}px, ${edgeX}px ${top}px, ${edgeX}px ${bottom}px)`,
+          dist: Math.hypot(at.x - edgeX, at.y - (c.top + c.height / 2)),
+        };
+      };
+      setGeo({ right: mk(LAMP_R, c.right - 40), left: mk(LAMP_L, c.left + 40), head: { left: ox + HEAD.x * k, top: oy + HEAD.y * k, w: HEAD.w * k, h: HEAD.h * k } });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    const t = window.setTimeout(measure, 400);
+    return () => {
+      window.removeEventListener('resize', measure);
+      window.clearTimeout(t);
+    };
+  }, [target]);
+
+  if (!geo) return null;
+  const grad = (b: Beam, rgb: string, a: number) => `radial-gradient(circle at ${b.at.x}px ${b.at.y}px, rgba(${rgb},0) 0, rgba(${rgb},${a * 0.35}) ${b.dist * 0.16}px, rgba(${rgb},${a}) ${b.dist * 0.5}px, rgba(${rgb},${a * 0.45}) ${b.dist * 0.82}px, rgba(${rgb},0) ${b.dist * 1.08}px)`;
+  return (
+    <>
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[1] hidden overflow-hidden sm:block">
+      <div className="beam" style={{ clipPath: geo.right.clip, background: grad(geo.right, '255,246,222', 0.8) }} />
+      <div className="beam" style={{ clipPath: geo.left.clip, background: grad(geo.left, '226,238,255', 0.68), animationDelay: '-3s' }} />
+      <span className="lamp-glow" style={{ left: geo.right.at.x, top: geo.right.at.y, background: 'radial-gradient(circle, rgba(255,247,226,.8), rgba(255,247,226,0) 66%)' }} />
+      <span className="lamp-glow" style={{ left: geo.left.at.x, top: geo.left.at.y, width: 280, height: 280, background: 'radial-gradient(circle, rgba(228,240,255,.65), rgba(228,240,255,0) 66%)', animationDelay: '-3s' }} />
+      {pulse > 0 && (
+        <div key={pulse}>
+          <div className="beam-flash" style={{ clipPath: geo.right.clip, background: grad(geo.right, '255,250,236', 1) }} />
+          <div className="beam-flash" style={{ clipPath: geo.left.clip, background: grad(geo.left, '236,244,255', 0.9), animationDelay: '.09s' }} />
+        </div>
+      )}
+    </div>
+    {/* đầu đèn flash nhỏ cạnh màn hình máy tính: xoay quanh khớp nối với chân đế; sáng mặt đèn khi studio nháy */}
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[1] overflow-hidden">
+      <div className="flash-head" style={{ left: geo.head.left, top: geo.head.top, width: geo.head.w, height: geo.head.h }}>
+        <img src="/login/flash-head.png" alt="" width={HEAD.w} height={HEAD.h} draggable={false} />
+        {pulse > 0 && <span key={pulse} className="head-glow" />}
+      </div>
+    </div>
+    </>
+  );
+}
+
+const EFFECT_CSS = `
+@keyframes vf-lock { 0% { inset: -30px; opacity: 0; } 55% { opacity: 1; } 100% { inset: -12px; opacity: 1; } }
+.viewfinder { animation: vf-lock .7s cubic-bezier(.2,.8,.2,1) both; }
+
+@keyframes blade-top { 0% { transform: translateY(-100%); } 28% { transform: translateY(0); } 62% { transform: translateY(0); } 100% { transform: translateY(-100%); } }
+@keyframes blade-bottom { 0% { transform: translateY(100%); } 28% { transform: translateY(0); } 62% { transform: translateY(0); } 100% { transform: translateY(100%); } }
+@keyframes shot-flash { 0%, 26% { opacity: 0; } 32% { opacity: .96; } 100% { opacity: 0; } }
+.shutter-blade { position: absolute; left: 0; right: 0; height: 51%; background: #14171c; }
+.shutter-blade-top { top: 0; animation: blade-top .55s cubic-bezier(.6,0,.3,1) both; }
+.shutter-blade-bottom { bottom: 0; animation: blade-bottom .55s cubic-bezier(.6,0,.3,1) both; }
+.shutter-flash { position: absolute; inset: 0; background: #fff; animation: shot-flash .55s ease-out both; }
+
+@keyframes strobe { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+.studio-strobe {
+  background:
+    radial-gradient(34% 40% at 20% 28%, rgba(255,255,255,.85), rgba(255,255,255,0) 70%),
+    radial-gradient(30% 38% at 78% 30%, rgba(255,255,255,.8), rgba(255,255,255,0) 70%);
+  animation: strobe .6s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .viewfinder { animation: none; }
+}
+
+/* tia sáng từ đèn flash */
+@keyframes beam-breath { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes glow-breath { 0%, 100% { opacity: .6; transform: translate(-50%, -50%) scale(.96); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); } }
+@keyframes beam-burst { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; } }
+.beam { position: absolute; inset: 0; mix-blend-mode: screen; filter: blur(26px); animation: beam-breath 8s ease-in-out infinite; }
+.lamp-glow { position: absolute; width: 240px; height: 240px; border-radius: 9999px; transform: translate(-50%, -50%); animation: glow-breath 8s ease-in-out infinite; }
+.beam-flash { position: absolute; inset: 0; mix-blend-mode: screen; filter: blur(12px); animation: beam-burst .8s ease-out both; }
+
+/* ánh sáng phủ lên thẻ và viền sáng quanh thẻ */
+.card-wrap { box-shadow: 0 0 90px 4px rgba(255,255,255,.26); }
+.card-light {
+  position: absolute; inset: 0; pointer-events: none; animation: beam-breath 8s ease-in-out infinite;
+  background:
+    radial-gradient(85% 55% at 100% 6%, rgba(255,226,168,.42), rgba(255,226,168,0) 66%),
+    radial-gradient(70% 45% at 0% 8%, rgba(206,226,255,.36), rgba(206,226,255,0) 62%),
+    linear-gradient(100deg, rgba(255,255,255,0) 60%, rgba(255,238,200,.3));
+}
+@keyframes card-hit { 0% { opacity: 0; } 14% { opacity: 1; } 100% { opacity: 0; } }
+.card-hit {
+  position: absolute; inset: 0; pointer-events: none; animation: card-hit .8s ease-out both;
+  background: radial-gradient(90% 60% at 100% 4%, rgba(255,240,205,.8), rgba(255,240,205,0) 68%), radial-gradient(70% 50% at 0% 6%, rgba(220,236,255,.6), rgba(220,236,255,0) 64%);
+}
+/* đầu đèn flash nhỏ xoay qua lại như đang chỉnh hướng chiếu */
+@keyframes head-swing { from { transform: rotate(-5deg) scaleX(.95); } to { transform: rotate(6deg) scaleX(1); } }
+.flash-head { position: absolute; transform-origin: 52% 73%; animation: head-swing 2.6s ease-in-out infinite alternate; will-change: transform; }
+.flash-head img { display: block; width: 100%; height: 100%; }
+@keyframes head-glow { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+.head-glow { position: absolute; left: 24.5%; top: 58%; width: 56%; height: 78%; border-radius: 9999px; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(255,252,240,.95), rgba(255,252,240,0) 68%); mix-blend-mode: screen; animation: head-glow .8s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .flash-head { animation: none; }
+  .head-glow { display: none; }
+  .beam, .lamp-glow, .card-light { animation: none; }
+  .beam-flash, .card-hit { display: none; }
+}
+`;
+
+export function AuthShell({ title, titleId, children, footer }: { title: string; titleId: string; children: ReactNode; footer: ReactNode }) {
+  const { t } = useLang();
+  const [shots, setShots] = useState(0);
+  const [strobes, setStrobes] = useState(0);
+  const audio = useRef<AudioContext | null>(null);
+  const card = useRef<HTMLDivElement>(null);
+
+  // Đèn studio nháy nhẹ mỗi 7–11 giây khi tab đang hiển thị.
+  useEffect(() => {
+    if (reducedMotion()) return;
+    let timer: number;
+    const loop = () => {
+      timer = window.setTimeout(() => {
+        if (!document.hidden) setStrobes((n) => n + 1);
+        loop();
+      }, 7000 + Math.random() * 4000);
+    };
+    timer = window.setTimeout(() => {
+      setStrobes((n) => n + 1);
+      loop();
+    }, 2200);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Bấm nút gửi: cửa trập đóng, đèn loé, "tách-tách".
+  const onClickCapture = useCallback((e: React.MouseEvent) => {
+    const btn = (e.target as HTMLElement).closest('button[type="submit"]');
+    if (!btn) return;
+    if (!reducedMotion()) setShots((n) => n + 1);
+    try {
+      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      audio.current ??= new Ctx();
+      void audio.current.resume();
+      playShutterSound(audio.current);
+    } catch {
+      /* không có âm thanh thì thôi */
+    }
+  }, []);
+
+  return (
+    <div
+      onClickCapture={onClickCapture}
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#E7E9EE] bg-cover bg-center px-4 py-10"
+      style={{ backgroundImage: "url('/login-studio-nohead.webp')" }}
+    >
+      <style>{EFFECT_CSS}</style>
+      {strobes > 0 && <StrobeOverlay key={'s' + strobes} />}
+      <LightBeams pulse={strobes} target={card} />
+      {shots > 0 && <ShutterOverlay key={'c' + shots} />}
+      <div ref={card} className="card-wrap relative z-10 w-full max-w-[460px]">
+        <Viewfinder />
+        <section
+          className="relative overflow-hidden bg-white px-8 pb-7 pt-8 sm:px-10 shadow-[0_24px_60px_-20px_rgba(20,30,60,0.35)]"
+          aria-labelledby={titleId}
+        >
+          {/* dải màu xanh ở mép phải như mẫu */}
+          <span aria-hidden className="absolute inset-y-0 right-0 w-1 bg-gradient-to-b from-[#60A5FA] to-[#1D4ED8]" />
+          <span aria-hidden className="card-light" />
+          {strobes > 0 && <span aria-hidden key={'h' + strobes} className="card-hit" />}
+
+          <Link to="/" className="mx-auto flex w-fit items-center gap-2.5" aria-label={t('auth.brandAria')}>
+            <img src="/logo.png" alt="" width={40} height={40} className="h-10 w-10 rounded-full object-contain" />
+            <span className="flex items-center text-[28px] font-extrabold tracking-[-0.02em]">
+              <span className="text-slate-800">Pixa</span>
+              <span className="bg-gradient-to-br from-blue-600 to-indigo-600 bg-clip-text text-transparent">ID</span>
+            </span>
+          </Link>
+          <h1 id={titleId} className="mt-4 text-center text-[24px] font-semibold leading-tight text-black" style={{ fontFamily: POPPINS }}>
+            {title}
+          </h1>
+          {children}
+          <p className="mt-5 text-center text-[13px] text-slate-700" style={{ fontFamily: POPPINS }}>{footer}</p>
+        </section>
+      </div>
     </div>
   );
 }

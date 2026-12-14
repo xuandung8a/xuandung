@@ -20,7 +20,7 @@ export const faqData: FAQCategory[] = [
       },
       {
         question: "PixaID có thể tạo những loại ảnh nào?",
-        answer: "PixaID hỗ trợ tạo nhiều loại ảnh thẻ khác nhau như ảnh thẻ tiêu chuẩn (3x4, 4x6), ảnh Visa, Hộ chiếu (Passport) theo chuẩn ICAO, ảnh hồ sơ xin việc và các định dạng chuyên biệt khác tùy theo quốc gia."
+        answer: "PixaID hỗ trợ tạo nhiều loại ảnh thẻ khác nhau như ảnh thẻ tiêu chuẩn (3x4, 4x6), ảnh Visa, Hộ chiếu (Passport), ảnh hồ sơ xin việc và các định dạng chuyên biệt khác tùy theo quốc gia."
       },
       {
         question: "PixaID khác gì so với các ứng dụng chỉnh ảnh thông thường?",
@@ -122,7 +122,7 @@ export const faqData: FAQCategory[] = [
       },
       {
         question: "Tôi có được hoàn tiền nếu ảnh không đạt tiêu chuẩn không?",
-        answer: "PixaID có chính sách bảo vệ quyền lợi khách hàng. Nếu ảnh của bạn bị cơ quan chức năng từ chối vì lỗi kỹ thuật từ hệ thống, bạn có thể gửi yêu cầu kèm theo bằng chứng để được xem xét hoàn tiền 100%."
+        answer: "Các gói trả phí chưa mở bán nên hiện chưa phát sinh thanh toán. Điều kiện hoàn tiền sẽ được công bố khi mở bán."
       }
     ]
   },
@@ -144,7 +144,7 @@ export const faqData: FAQCategory[] = [
       },
       {
         question: "Ảnh được lưu trong bao lâu?",
-        answer: "Để bảo vệ quyền riêng tư, file ảnh của bạn chỉ được lưu trữ tạm thời trên máy chủ tối đa 24 giờ. Sau khoảng thời gian này, dữ liệu sẽ tự động bị xóa vĩnh viễn khỏi hệ thống."
+        answer: "Ảnh được xử lý ngay trong trang bạn đang mở. Ảnh chỉ được lưu lên máy chủ khi bạn đánh dấu đồng ý ở bước cuối; khi đó nhân viên PixaID xem và sửa được, tối đa 14 ngày."
       },
       {
         question: "Tôi có thể tạo lại ảnh sau khi hoàn tất không?",

@@ -10,7 +10,7 @@ export function EnterpriseBenefits() {
 
   const useCases = [
     { icon: Building, label: "Công ty" },
-    { icon: Landmark, label: "Chính phủ" },
+    { icon: Landmark, label: "Cơ quan" },
     { icon: GraduationCap, label: "Trường Đại học" },
     { icon: Briefcase, label: "Tuyển dụng" },
     { icon: Users, label: "Phòng Nhân sự" },
@@ -45,7 +45,7 @@ export function EnterpriseBenefits() {
                 Tự động hóa xử lý ảnh hàng loạt.
               </h2>
               <p className="text-[18px] text-slate-300 font-medium leading-relaxed mb-10 max-w-lg">
-                Xử lý hàng nghìn ảnh thẻ ngay lập tức. Kết nối API REST của chúng tôi trực tiếp vào phần mềm nhân sự, cổng thông tin sinh viên hoặc cơ sở dữ liệu chính phủ.
+                Giải pháp xử lý ảnh hàng loạt và kết nối API cho phần mềm nhân sự, cổng thông tin sinh viên đang được phát triển.
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
@@ -81,7 +81,7 @@ export function EnterpriseBenefits() {
               >
                 <div>
                   <div className="text-[14px] font-bold text-blue-400 mb-1">Xử lý hàng loạt</div>
-                  <div className="text-[17px] font-black text-white">Xử lý 10.000+ ảnh / giờ</div>
+                  <div className="text-[17px] font-black text-white">API (sắp ra mắt)</div>
                 </div>
                 <Server className="w-8 h-8 text-white/50" />
               </motion.div>

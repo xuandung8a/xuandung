@@ -16,13 +16,13 @@ export function Business() {
       <TrustBar />
 
       {/* 3. Performance Statistics & SLA Cockpit */}
-      <StatisticsSection />
+      
 
       {/* 4. Enterprise Vision AI Feature Suite */}
       <FeatureGrid />
 
       {/* 5. Enterprise Client Case Studies & Reviews */}
-      <Testimonials />
+      
 
       {/* 6. Enterprise & API Investment Tiers */}
       <PricingCards />

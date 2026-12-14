@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react';
 const faqs = [
   {
     question: 'Vì sao tôi cần chụp ảnh chân dung trước khi tạo ảnh thẻ?',
-    answer: 'Ảnh chân dung trực diện giúp hệ thống AI nhận diện chính xác các đặc điểm khuôn mặt, từ đó tự động căn chỉnh tỷ lệ, tách nền và thay phông nền chuẩn xác theo quy định ICAO.'
+    answer: 'Ảnh chân dung trực diện giúp hệ thống AI nhận diện chính xác các đặc điểm khuôn mặt, từ đó tự động căn chỉnh tỷ lệ, tách nền và thay phông nền theo loại ảnh bạn chọn.'
   },
   {
     question: 'Tôi có thể sử dụng ảnh có sẵn trong điện thoại không?',
@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     question: 'Tôi có cần tháo kính khi chụp ảnh không?',
-    answer: 'Theo chuẩn ICAO mới nhất, bạn nên tháo kính khi chụp ảnh thẻ để tránh tình trạng tròng kính lóa sáng hoặc gọng kính che khuất mí mắt, làm giảm tỷ lệ đậu hồ sơ.'
+    answer: 'Bạn nên tháo kính khi chụp ảnh thẻ để tránh tình trạng tròng kính lóa sáng hoặc gọng kính che khuất mí mắt, làm giảm tỷ lệ đậu hồ sơ.'
   },
   {
     question: 'Nếu ảnh bị mờ hoặc thiếu sáng thì phải làm sao?',
@@ -25,7 +25,7 @@ const faqs = [
   },
   {
     question: 'Dữ liệu ảnh của tôi có được bảo mật không?',
-    answer: 'Hoàn toàn bảo mật. PixaID cam kết không chia sẻ dữ liệu sinh trắc học của bạn cho bên thứ ba. Ảnh sau khi xử lý sẽ được lưu trữ an toàn và bạn có thể xóa bất cứ lúc nào.'
+    answer: 'Hoàn toàn bảo mật. Ảnh được xử lý ngay trên thiết bị của bạn và chỉ được lưu lên máy chủ khi bạn đồng ý.'
   }
 ];
 

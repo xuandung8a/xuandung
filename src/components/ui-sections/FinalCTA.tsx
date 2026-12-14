@@ -43,7 +43,7 @@ export function FinalCTA() {
           </h2>
           
           <p className="text-lg md:text-xl text-slate-300 font-normal mb-12 max-w-2xl mx-auto leading-relaxed">
-            Trải nghiệm công nghệ xử lý ảnh sinh trắc học chuẩn ICAO số 1. Gia nhập cùng hơn 18,000 tổ chức & hàng triệu người dùng toàn cầu ngay hôm nay.
+            Chụp, kiểm tra và tải ảnh thẻ đúng khổ ngay trên trình duyệt của bạn.
           </p>
           
           {/* CTA Buttons - High-End Hardware Feel */}
@@ -75,7 +75,7 @@ export function FinalCTA() {
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Không cần thẻ tín dụng
             </div>
             <div className="flex items-center gap-2.5 text-sm font-semibold text-slate-400">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Hoàn tiền 100% nếu bị lãnh sự từ chối
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Xem trước ảnh trước khi tải
             </div>
             <div className="flex items-center gap-2.5 text-sm font-semibold text-slate-400">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Tuân thủ bảo mật dữ liệu GDPR & ISO

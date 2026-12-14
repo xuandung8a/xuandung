@@ -8,7 +8,7 @@ export function SelectDocument() {
   const navigate = useNavigate();
 
   const documents = [
-    { title: "Passport / Hộ chiếu", size: "4x6 cm", desc: "Chuẩn quốc tế ICAO" },
+    { title: "Passport / Hộ chiếu", size: "4x6 cm", desc: "Khổ hộ chiếu, nền trắng" },
     { title: "Visa Mỹ (US)", size: "2x2 inch (51x51 mm)", desc: "Nền trắng, không đeo kính" },
     { title: "Visa Châu Âu (Schengen)", size: "35x45 mm", desc: "Nền trắng/xám nhạt" },
     { title: "Hồ sơ xin việc / CV", size: "3x4 cm hoặc 4x6 cm", desc: "Trang phục lịch sự, nền xanh/trắng" },

@@ -11,7 +11,7 @@ export function ProblemCards() {
             Tại sao ảnh thẻ thường bị từ chối?
           </h2>
           <p className="text-lg text-slate-500 font-medium">
-            Phần mềm chỉnh ảnh thông thường chỉ làm đẹp. PixaID tuân thủ tuyệt đối các tiêu chuẩn ICAO toàn cầu để đảm bảo hồ sơ của bạn được chấp nhận 100%.
+            Phần mềm chỉnh ảnh thông thường chỉ làm đẹp. PixaID kiểm tra khuôn mặt, ánh sáng và khổ ảnh để giảm nguy cơ hồ sơ bị trả lại.
           </p>
         </div>
 
@@ -70,7 +70,7 @@ export function ProblemCards() {
                 <CheckCircle2 className="w-6 h-6 text-green-600" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-slate-900">Chuẩn ICAO</h3>
+                <h3 className="text-xl font-bold text-slate-900">Đúng khổ ảnh</h3>
                 <p className="text-sm font-semibold text-green-600">Được AI xử lý hoàn hảo</p>
               </div>
             </div>

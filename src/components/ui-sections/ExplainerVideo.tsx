@@ -382,7 +382,7 @@ function Scene1() {
                 <div className="flex-1 z-10 text-white flex flex-col justify-center">
                   <h4 className="font-extrabold text-[11px] leading-tight mb-2 tracking-tight">Ảnh thẻ chuẩn<br/>Chỉ <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-blue-200">15 giây</span></h4>
                   <div className="space-y-1">
-                    {["Chuẩn ICAO", "Nền trắng tự động"].map((txt, i) => (
+                    {["Đúng khổ ảnh", "Nền trắng tự động"].map((txt, i) => (
                       <div key={i} className="flex items-center gap-1.5">
                         <div className="w-2.5 h-2.5 rounded-full bg-white/10 flex items-center justify-center">
                           <Check className="w-1.5 h-1.5 text-cyan-300" strokeWidth={3} />
@@ -848,7 +848,7 @@ function Scene2() {
                     transition={{ delay: 5.4 }}
                     className="text-emerald-100/90 text-[10px] font-bold tracking-[0.2em] mt-1 uppercase drop-shadow-sm text-center"
                   >
-                    Đạt Chuẩn ICAO
+                    Đã kiểm tra
                   </motion.span>
                 </motion.div>
               </motion.div>
@@ -957,8 +957,8 @@ function Scene3() {
    ==================================================================================== */
 const clothes = [
   { name: "Sơ mi trắng", image: "/40.png", icon: <Shirt className="w-5 h-5 md:w-6 md:h-6" /> },
-  { name: "Áo Vest", image: "/41.png", icon: <FileBadge className="w-5 h-5 md:w-6 md:h-6" /> },
-  { name: "Đồng phục công sở", image: "/42.png", icon: <Shirt className="w-5 h-5 md:w-6 md:h-6" /> }
+  { name: "Áo Vest (sắp có)", image: "/41.png", icon: <FileBadge className="w-5 h-5 md:w-6 md:h-6" /> },
+  { name: "Đồng phục (sắp có)", image: "/42.png", icon: <Shirt className="w-5 h-5 md:w-6 md:h-6" /> }
 ];
 
 function Scene4() {
@@ -1181,7 +1181,7 @@ function Scene5() {
    ==================================================================================== */
 function Scene6() {
   const [currentStep, setCurrentStep] = useState(-1);
-  const steps = ["Đúng chuẩn ICAO", "Chất lượng phông nền", "Trang phục hợp lệ", "Tỷ lệ khuôn mặt", "Ánh sáng hoàn hảo", "Độ sắc nét cao", "Yêu cầu Chính phủ"];
+  const steps = ["Đúng khổ ảnh", "Chất lượng phông nền", "Trang phục hợp lệ", "Tỷ lệ khuôn mặt", "Ánh sáng hoàn hảo", "Độ sắc nét cao", "Đúng loại giấy tờ"];
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -1382,12 +1382,12 @@ function Scene7() {
         >
           <div className="inline-flex items-center justify-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-5 py-2 text-white font-semibold text-xs md:text-sm mb-6 shadow-[0_0_30px_rgba(255,255,255,0.1)]">
             <ShieldCheck className="w-5 h-5 text-emerald-400" />
-            Đảm bảo chuẩn quy định chính phủ
+            Kiểm tra theo tiêu chí ảnh thẻ
           </div>
           <h2 className="text-3xl md:text-6xl font-black text-white tracking-tight leading-[1.2] mb-3">
             Ảnh không đạt chuẩn? <br className="hidden md:block" />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-amber-500 drop-shadow-[0_0_30px_rgba(251,191,36,0.3)]">
-              Hoàn tiền 100%
+              Xem trước miễn phí
             </span>
           </h2>
         </motion.div>
@@ -1406,7 +1406,7 @@ function Scene7() {
             PixaID
           </div>
           <p className="text-blue-200/80 text-xs md:text-sm font-medium tracking-wide">
-            AI Xử Lý • Nhân Viên Kiểm Tra • Cam Kết 100%
+            AI xử lý • Kiểm tra tự động • Xem trước
           </p>
         </motion.div>
 

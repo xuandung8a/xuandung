@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# khóa cấu hình riêng
+.env
+
+# ảnh khách đã đồng ý lưu
+server/data

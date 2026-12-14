@@ -13,7 +13,7 @@ export function QuickDemoVideo() {
       title: "Ra mắt giải pháp AI toàn diện cho dịch vụ ảnh thẻ thông minh",
       subtitle: "Đội ngũ sáng lập PixaID",
       paragraphs: [
-        "Tại sự kiện công nghệ quy mô lớn, PixaID đã chính thức ra mắt nền tảng tạo ảnh thẻ ứng dụng trí tuệ nhân tạo (AI). Giải pháp tích hợp nhận diện khuôn mặt, tự động căn chỉnh theo tiêu chuẩn ICAO, thay nền và kiểm tra chất lượng ảnh chỉ trong vài giây.",
+        "Tại sự kiện công nghệ quy mô lớn, PixaID đã chính thức ra mắt nền tảng tạo ảnh thẻ ứng dụng trí tuệ nhân tạo (AI). Giải pháp tích hợp nhận diện khuôn mặt, tự động căn chỉnh theo khổ ảnh, thay nền và kiểm tra chất lượng ảnh chỉ trong vài giây.",
         "Với quy trình xử lý thông minh và chính xác, PixaID mang đến trải nghiệm tạo ảnh thẻ nhanh chóng, tiện lợi và đạt chuẩn cho nhiều loại giấy tờ, góp phần định hình thế hệ dịch vụ ảnh thẻ số hiện đại."
       ]
     },
@@ -39,7 +39,7 @@ export function QuickDemoVideo() {
     {
       icon: "/26.png",
       title: "Chụp hoặc tải ảnh lên",
-      desc: "Sử dụng ảnh bạn đã có hoặc chụp ảnh mới. Chúng tôi sẽ tự động kiểm tra để đảm bảo ảnh đạt chuẩn."
+      desc: "Sử dụng ảnh bạn đã có hoặc chụp ảnh mới. Ảnh được tự động kiểm tra và báo lỗi nếu chưa đạt."
     },
     {
       icon: "/28.png",
@@ -62,17 +62,17 @@ export function QuickDemoVideo() {
     {
       icon: ShieldCheck,
       title: "Dịch vụ uy tín",
-      desc: "Được tin dùng bởi hơn 1 triệu người dùng với hơn 18 triệu bức ảnh đã xử lý thành công."
+      desc: "Ảnh được xử lý ngay trên thiết bị của bạn, chỉ lưu lại khi bạn đồng ý."
     },
     {
       icon: UserCheck,
       title: "Hỗ trợ tận tâm",
-      desc: "Đội ngũ chuyên gia luôn sẵn sàng giải đáp thắc mắc và hỗ trợ bạn mọi lúc."
+      desc: "Gửi câu hỏi qua trang liên hệ khi bạn cần giúp."
     },
     {
       icon: Star,
-      title: "Cam kết chấp nhận",
-      desc: "Đảm bảo 100% hồ sơ được duyệt. Xử lý lại miễn phí nếu ảnh không đạt yêu cầu."
+      title: "Xem trước khi tải",
+      desc: "Kiểm tra ảnh trên màn hình và tạo lại miễn phí nếu chưa ưng."
     }
   ];
 
@@ -166,7 +166,7 @@ export function QuickDemoVideo() {
               </div>
               <h3 className="text-[16px] md:text-[17px] font-semibold text-[#111827] group-hover:text-blue-600 transition-colors mb-2.5">Chụp hoặc tải ảnh lên</h3>
               <p className="text-[14px] md:text-[14.5px] text-[#64748b] font-normal leading-[1.65] max-w-[270px]">
-                Sử dụng ảnh bạn đã có hoặc chụp ảnh mới. Hệ thống sẽ kiểm tra kỹ lưỡng để đảm bảo ảnh đạt chuẩn.
+                Sử dụng ảnh bạn đã có hoặc chụp ảnh mới. Hệ thống kiểm tra và báo lỗi nếu ảnh chưa đạt.
               </p>
             </motion.div>
 
@@ -211,12 +211,12 @@ export function QuickDemoVideo() {
                   transition={{ repeat: Infinity, duration: 3, ease: "easeInOut", delay: 2 }}
                   className="w-[85%] h-[85%] relative z-10"
                 >
-                  <img src="/30.png" alt="Kiểm duyệt bởi chuyên gia" className="w-full h-full object-contain group-hover:scale-110 group-hover:drop-shadow-xl transition-all duration-500" />
+                  <img src="/30.png" alt="Kiểm tra tự động" className="w-full h-full object-contain group-hover:scale-110 group-hover:drop-shadow-xl transition-all duration-500" />
                 </motion.div>
               </div>
-              <h3 className="text-[16px] md:text-[17px] font-semibold text-[#111827] group-hover:text-amber-600 transition-colors mb-2.5">Kiểm duyệt bởi chuyên gia</h3>
+              <h3 className="text-[16px] md:text-[17px] font-semibold text-[#111827] group-hover:text-amber-600 transition-colors mb-2.5">Kiểm tra tự động</h3>
               <p className="text-[14px] md:text-[14.5px] text-[#64748b] font-normal leading-[1.65] max-w-[270px]">
-                Một trong những chuyên gia của chúng tôi sẽ rà soát kỹ lưỡng ảnh của bạn và phản hồi chưa đầy một phút.
+                Ảnh được chấm tự động theo 12 tiêu chí, kết quả hiện trong vài giây.
               </p>
             </motion.div>
 
@@ -293,7 +293,7 @@ export function QuickDemoVideo() {
                 </svg>
                 <h3 className="text-[#111827] text-[15px] font-semibold mb-1.5 group-hover:text-[#fbbf24] transition-colors duration-300">Dịch vụ trọn gói</h3>
                 <p className="text-[#64748b] text-[12.5px] leading-[1.6]">
-                  Từ làm đẹp khuôn mặt, thay trang phục chuẩn, kiểm tra tiêu chuẩn ảnh thẻ đến in ảnh và giao tận nơi – tất cả chỉ trong một quy trình nhanh chóng.
+                  Từ chụp ảnh, kiểm tra tiêu chí ảnh thẻ, đổi phông, ghép áo sơ mi đến tải tệp để in, tất cả trong một quy trình nhanh chóng.
                 </p>
               </motion.div>
 

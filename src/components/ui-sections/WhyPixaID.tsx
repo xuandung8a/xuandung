@@ -32,7 +32,7 @@ export function WhyPixaID() {
             className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-50 mb-4"
           >
             <ShieldCheck className="w-4 h-4 text-blue-600 fill-blue-600" />
-            <span className="text-[13px] font-bold text-blue-600">Ảnh thẻ chuẩn ICAO</span>
+            <span className="text-[13px] font-bold text-blue-600">Ảnh thẻ đúng khổ</span>
             <span className="text-[13px] text-slate-400 mx-0.5">•</span>
             <span className="text-[13px] font-medium text-slate-500">Được tin dùng tại Việt Nam</span>
           </motion.div>
@@ -54,7 +54,7 @@ export function WhyPixaID() {
             transition={{ delay: 0.2 }}
             className="text-[15px] md:text-[16px] text-[#475569] font-normal leading-relaxed max-w-[800px]"
           >
-            Nền tảng tạo ảnh thẻ đạt chuẩn Việt Nam, tiên phong tự động hoá và xử lý hình ảnh chuẩn ICAO toàn diện
+            Nền tảng tạo ảnh thẻ cho người Việt, tự động hoá việc chụp, kiểm tra và xử lý ảnh
           </motion.p>
         </div>
 
@@ -116,7 +116,7 @@ export function WhyPixaID() {
                   "Thao tác hoàn toàn trên điện thoại di động",
                   "Không cần ra tiệm, tiết kiệm thời gian",
                   "Giao ảnh bản cứng tận nơi siêu tốc",
-                  "Hoàn tiền nếu ảnh thẻ từ chối"
+                  "Tạo lại miễn phí khi chưa ưng"
                 ].map((item, idx) => (
                   <li key={idx} className="flex items-center gap-3 text-[14.5px] text-[#185392] font-medium z-10 relative group-hover:translate-x-1 group-hover:text-[#0C325E] transition-all duration-300" style={{ transitionDelay: `${idx * 50}ms` }}>
                     <CheckCircle2 className="w-[18px] h-[18px] text-blue-600 fill-blue-600 shrink-0 drop-shadow-sm" stroke="white" strokeWidth={2} />
@@ -245,7 +245,7 @@ export function WhyPixaID() {
                   "Tự động cắt phông, căn chỉnh mặt",
                   "Retouch làm sáng da tự nhiên",
                   "Ghép trang phục công sở đa dạng",
-                  "Kiểm duyệt chuẩn ICAO"
+                  "Kiểm tra 12 tiêu chí"
                 ].map((item, idx) => (
                   <li key={idx} className="flex items-center gap-3 text-[14.5px] text-[#185392] font-medium z-10 relative group-hover:translate-x-1 group-hover:text-[#0C325E] transition-all duration-300" style={{ transitionDelay: `${idx * 50}ms` }}>
                     <CheckCircle2 className="w-[18px] h-[18px] text-blue-600 fill-blue-600 shrink-0 drop-shadow-sm" stroke="white" strokeWidth={2} />

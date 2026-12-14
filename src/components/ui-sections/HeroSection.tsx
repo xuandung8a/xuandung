@@ -31,6 +31,29 @@ export function HeroSection() {
         <div className="absolute -bottom-[5%] -right-[5%] w-[30%] h-[40%] bg-[#1D4ED8]/10 rounded-full blur-[100px]"></div>
       </div>
 
+      {/* Nền studio ở nửa phải của hero. Mép trái và chân ảnh mờ dần từng bước vào nền trắng, không có đường cắt. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-[56%] overflow-hidden lg:block"
+        style={{
+          maskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,.08) 10%, rgba(0,0,0,.25) 22%, rgba(0,0,0,.55) 36%, rgba(0,0,0,.85) 50%, #000 64%), linear-gradient(to bottom, #000 0%, #000 62%, rgba(0,0,0,.6) 80%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,.08) 10%, rgba(0,0,0,.25) 22%, rgba(0,0,0,.55) 36%, rgba(0,0,0,.85) 50%, #000 64%), linear-gradient(to bottom, #000 0%, #000 62%, rgba(0,0,0,.6) 80%, transparent 100%)',
+          maskComposite: 'intersect',
+          WebkitMaskComposite: 'source-in',
+        }}
+      >
+        <img
+          src="/hero-studio.webp"
+          alt=""
+          width={889}
+          height={588}
+          fetchPriority="high"
+          className="h-full w-full object-cover object-right"
+        />
+        {/* làm dịu độ tương phản để ảnh cùng tông với nền trắng */}
+        <div className="absolute inset-0 bg-white/25" />
+      </div>
+
       <div className="max-w-[1600px] w-full mx-auto px-4 lg:px-8 z-10 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
 
         {/* Left Side: Content */}
@@ -172,7 +195,7 @@ function RightSideVisuals() {
     { s: 3, label: "Định Hình Góc", r: 340, angle: 77, icon: <Move3d className="w-5 h-5 text-white" strokeWidth={2.5} />, gradient: "from-indigo-500 to-blue-500" },
     { s: 4, label: "Xóa Phông", r: 340, angle: 129, icon: <Scissors className="w-5 h-5 text-white" strokeWidth={2.5} />, gradient: "from-pink-500 to-rose-400" },
     { s: 5, label: "Chỉnh Sáng", r: 340, angle: 180, icon: <Lightbulb className="w-5 h-5 text-white" strokeWidth={2.5} />, gradient: "from-amber-400 to-orange-500" },
-    { s: 6, label: "Kiểm Tra ICAO", r: 340, angle: 231, icon: <ShieldCheck className="w-5 h-5 text-white" strokeWidth={2.5} />, gradient: "from-emerald-400 to-teal-400" },
+    { s: 6, label: "Kiểm Tra Ảnh", r: 340, angle: 231, icon: <ShieldCheck className="w-5 h-5 text-white" strokeWidth={2.5} />, gradient: "from-emerald-400 to-teal-400" },
     { s: 7, label: "Chuyên Gia Duyệt", r: 340, angle: 283, icon: <UserCheck className="w-5 h-5 text-white" strokeWidth={2.5} />, gradient: "from-slate-600 to-slate-800" }
   ];
 
@@ -517,7 +540,7 @@ function RightSideVisuals() {
                     className="absolute -top-7 w-full text-center text-blue-500 font-black text-sm drop-shadow-md"
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}
                   >
-                    35 mm (ICAO)
+                    35 mm
                   </motion.div>
                   <motion.div
                     className="absolute -right-16 top-1/2 -translate-y-1/2 rotate-90 text-blue-500 font-black text-sm drop-shadow-md"

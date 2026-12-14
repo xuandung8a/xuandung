@@ -10,6 +10,8 @@ interface InstructionStepCardProps {
   visualContent: React.ReactNode;
   isReversed?: boolean;
   disableOverflowHidden?: boolean;
+  /** Dùng trong StepWizard: bỏ khoảng đệm dọc lớn và đường kẻ dưới. */
+  compact?: boolean;
 }
 
 export function InstructionStepCard({
@@ -19,10 +21,11 @@ export function InstructionStepCard({
   conditions,
   visualContent,
   isReversed = false,
-  disableOverflowHidden = false
+  disableOverflowHidden = false,
+  compact = false
 }: InstructionStepCardProps) {
   return (
-    <div className="py-10 md:py-16 border-b border-slate-100 last:border-0 overflow-hidden first:pt-0 md:first:pt-4 relative">
+    <div className={compact ? 'py-8 md:py-10 overflow-hidden relative' : 'py-10 md:py-16 border-b border-slate-100 last:border-0 overflow-hidden first:pt-0 md:first:pt-4 relative'}>
       <div className={`flex flex-col gap-10 lg:gap-16 ${isReversed ? 'md:flex-row-reverse' : 'md:flex-row'} items-center`}>
         
         {/* Text Content (45%) */}

@@ -67,7 +67,7 @@ export function ProfessionalFaceVerification() {
             <span className={`w-1.5 h-1.5 rounded-full ${
               scanStatus === 'scanning' ? 'bg-blue-600 animate-ping' : 'bg-emerald-600'
             }`}></span>
-            <span>{scanStatus === 'scanning' ? 'Đang quét...' : 'Đạt chuẩn 100%'}</span>
+            <span>{scanStatus === 'scanning' ? 'Đang quét...' : 'Đã kiểm tra'}</span>
           </span>
         </div>
 
@@ -192,10 +192,10 @@ export function ProfessionalFaceVerification() {
               </span>
             </div>
             <span className="text-white/25">|</span>
-            <div className="font-mono text-cyan-300 text-[10.5px]">ICAO: PASS</div>
+            <div className="font-mono text-cyan-300 text-[10.5px]">CHECK: OK</div>
             <span className="text-white/25">|</span>
             <div className="font-mono text-[10.5px]">
-              {scanStatus === 'scanning' ? '4D Liveness: 99.9%' : 'Góc nhìn: 90°'}
+              {scanStatus === 'scanning' ? 'Đang phân tích' : 'Góc nhìn: 90°'}
             </div>
           </div>
         </div>

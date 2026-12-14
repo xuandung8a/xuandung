@@ -19,7 +19,7 @@ export function Home() {
       <DocumentTypeGrid />
 
       {/* 7. Testimonials (Customer Reviews & Video Proof) */}
-      <Testimonials />
+      
 
       {/* 9. FAQ Section */}
       <FAQSection />

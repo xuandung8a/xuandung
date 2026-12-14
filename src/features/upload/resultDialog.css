@@ -1,0 +1,96 @@
+/* Bảng nổi kiểm tra ảnh và tạo ảnh. Màu đổi theo data-tone: wait | ok | warn | bad */
+.pxd {
+  font-family: Inter, sans-serif;
+  --c: #1d8fe1;
+  --c2: #4cc3ff;
+  --soft: #e3f1ff;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--soft) 0, #fff 160px) padding-box, linear-gradient(135deg, var(--c), var(--c2)) border-box;
+  animation: pxd-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+.pxd[data-tone='ok'] { --c: #4aaef2; --c2: #93d5ff; --soft: #e3f2ff; }
+.pxd[data-tone='warn'] { --c: #d98a0b; --c2: #fbbf24; --soft: #fdf0d5; }
+.pxd[data-tone='bad'] { --c: #e0352b; --c2: #fb7185; --soft: #fde4e2; }
+.pxd::backdrop { background: rgb(11 19 36 / 0.6); backdrop-filter: blur(4px); }
+
+/* ảnh thẻ chữ nhật nằm giữa */
+/* ảnh thẻ chữ nhật nằm giữa */
+.pxd-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-height: 52vh;
+  background: #fff;
+}
+.pxd-img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+/* quét ảnh: tối nhẹ, vệt sáng có đuôi chạy từ trên xuống, lặp liên tục */
+.pxd-img { overflow: hidden; }
+.pxd[data-tone='wait'] .pxd-img::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(11 19 36 / 0.06);
+}
+.pxd[data-tone='wait'] .pxd-img::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -60px;
+  height: 60px;
+  background: linear-gradient(180deg, transparent, rgb(56 189 248 / 0.16));
+  border-bottom: 1.5px solid rgb(125 211 252 / 0.95);
+  box-shadow: 0 2px 8px rgb(56 189 248 / 0.35);
+  animation: pxd-scan 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+/* đạt thì ảnh loé sáng một nhịp */
+.pxd[data-tone='ok'] .pxd-img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: pxd-flash 0.7s ease-out both;
+  pointer-events: none;
+}
+/* dấu ba chấm chạy sau chữ "Đang kiểm tra" */
+.pxd[data-tone='wait'] .pxd-title::after {
+  content: '';
+  display: inline-block;
+  width: 1.1em;
+  text-align: left;
+  animation: pxd-dots 1.2s steps(1) infinite;
+}
+.pxd[data-tone='bad'] .pxd-photo { animation: pxd-shake 0.45s ease; }
+
+.pxd-title { color: var(--c); animation: pxd-rise 0.4s 0.15s ease both; }
+.pxd[data-tone='wait'] .pxd-title { animation: none; }
+.pxd[data-tone='wait'] .pxd-title,
+.pxd[data-tone='ok'] .pxd-title { color: #15803d; }
+
+/* thanh tiến trình mảnh: lúc kiểm tra chưa biết bao lâu nên chạy liên tục, lúc xử lý thì theo số bước đã xong */
+.pxd-track { height: 3px; margin: 12px 0 0; overflow: hidden; border-radius: 2px; background: #e4ece7; }
+.pxd-indet { display: block; width: 40%; height: 100%; background: linear-gradient(90deg, var(--c), var(--c2)); animation: pxd-slide 1.3s ease-in-out infinite; }
+.pxd-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--c), var(--c2)); transition: width 0.4s ease; }
+.pxd-primary {
+  background: linear-gradient(90deg, #1766d6, #1d8fe1);
+  box-shadow: 0 8px 18px -8px rgb(37 99 235 / 0.7);
+  color: #fff;
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+.pxd-primary:hover { transform: translateY(-1px); filter: brightness(1.07); box-shadow: 0 12px 22px -8px rgb(37 99 235 / 0.75); }
+.pxd-primary:active { transform: translateY(1px); }
+.pxd-bar { background: linear-gradient(90deg, var(--c), var(--c2)); }
+
+@keyframes pxd-in { from { opacity: 0; transform: translateY(14px) scale(0.94); } }
+@keyframes pxd-spin { to { transform: rotate(360deg); } }
+@keyframes pxd-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes pxd-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pxd-scan { to { top: 100%; } }
+@keyframes pxd-flash { from { opacity: 0.75; } to { opacity: 0; } }
+@keyframes pxd-dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+@keyframes pxd-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pxd, .pxd *, .pxd *::before { animation: none !important; transition: none !important; }
+}

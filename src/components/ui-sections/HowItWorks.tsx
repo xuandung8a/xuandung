@@ -7,15 +7,15 @@ export function HowItWorks() {
     { id: '01', title: 'Tải ảnh Selfie', desc: 'Bắt đầu ngay với bất kỳ bức ảnh chụp bằng điện thoại di động. Không cần phòng studio hay đèn chiếu sáng cầu kỳ.', icon: UploadCloud },
     { id: '02', title: 'Phân tích hình học AI', desc: 'Thuật toán thị giác máy tính quét 468 điểm mốc khuôn mặt, định vị chuẩn xác mắt và đường trục đối xứng.', icon: Cpu },
     { id: '03', title: 'Retouch & Thay phông', desc: 'Xóa phông nền cũ đến từng sợi tóc. Loại bỏ bóng đổ trên mặt và cân bằng ánh sáng trắng tự nhiên.', icon: Wand2 },
-    { id: '04', title: 'Kiểm duyệt ICAO Doc 9303', desc: 'Bức ảnh trải qua 30 bước kiểm định tự động theo tiêu chuẩn quốc tế khắt khe nhất cho hộ chiếu & visa.', icon: ShieldCheck },
+    { id: '04', title: 'Kiểm tra ảnh thẻ', desc: 'Ảnh được chấm tự động theo 12 tiêu chí: khuôn mặt, ánh sáng, độ nét, vật che mặt.', icon: ShieldCheck },
     { id: '05', title: 'Tải file & Bản in 300 DPI', desc: 'Nhận ngay file kỹ thuật số độ nét cao và bản in dàn trang khổ 4x6 (10x15cm) sẵn sàng cho mọi máy in ảnh.', icon: Download }
   ];
 
   const features = [
     { title: 'Bảo mật quyền riêng tư', desc: 'Dữ liệu xóa tự động sau khi tải', icon: ShieldCheck },
     { title: 'Tốc độ xử lý tức thì', desc: 'Hoàn tất toàn quy trình < 30 giây', icon: Zap },
-    { title: 'Hỗ trợ 100+ quốc gia', desc: 'Passport, Visa Châu Âu, Mỹ, Nhật...', icon: FileCheck },
-    { title: 'Hỗ trợ chuyên gia 24/7', desc: 'Đội ngũ kỹ thuật hỗ trợ liên tục', icon: Headphones }
+    { title: 'Nhiều khổ ảnh', desc: 'Passport, Visa Châu Âu, Mỹ, Nhật...', icon: FileCheck },
+    { title: 'Riêng tư', desc: 'Ảnh được xử lý trên thiết bị của bạn', icon: Headphones }
   ];
 
   return (
@@ -31,7 +31,7 @@ export function HowItWorks() {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-100/80 mb-6 shadow-sm"
           >
             <Sparkles className="w-4 h-4 text-[#2563EB]" />
-            <span className="text-[13px] font-bold text-[#2563EB] tracking-wide uppercase">Quy trình vận hành AI tự động 100%</span>
+            <span className="text-[13px] font-bold text-[#2563EB] tracking-wide uppercase">Quy trình xử lý ảnh tự động</span>
           </motion.div>
 
           <motion.h2
@@ -42,7 +42,7 @@ export function HowItWorks() {
             className="text-4xl md:text-5xl lg:text-5xl font-black text-[#0F172A] mb-6 tracking-tight leading-[1.15]"
           >
             Cách PixaID biến ảnh chụp <br className="hidden sm:block" />
-            <span className="text-[#2563EB]">thành ảnh thẻ chuẩn ICAO.</span>
+            <span className="text-[#2563EB]">thành ảnh thẻ đúng khổ.</span>
           </motion.h2>
 
           <motion.p

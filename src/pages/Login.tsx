@@ -1,50 +1,61 @@
-import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+﻿import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { backendReady, signIn } from '../lib/backend';
 import { AuthShell, Field, GREEN, SocialRow, submitClass, submitStyle } from '../components/auth/AuthShell';
+import { useLang } from '../lib/i18n';
 
 export function Login() {
+  const { t } = useLang();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const navigate = useNavigate();
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email)) {
-      setMessage('Vui lòng nhập địa chỉ email hợp lệ.');
+      setMessage(t('login.errEmail'));
       return;
     }
     if (password.length < 6) {
-      setMessage('Mật khẩu cần có ít nhất 6 ký tự.');
+      setMessage(t('login.errPassword'));
       return;
     }
-    setMessage('Chức năng đăng nhập chưa được kết nối với máy chủ.');
+    if (!backendReady) return setMessage(t('login.errServer'));
+    setMessage(null);
+    try {
+      const { role } = await signIn(email, password);
+      navigate(role === 'admin' || role === 'super_admin' || role === 'support' ? '/admin' : role === 'staff' ? '/nhan-vien' : '/', { replace: true });
+    } catch (error) {
+      setMessage((error as Error).message);
+    }
   };
 
   return (
     <AuthShell
-      title="Đăng nhập vào tài khoản"
+      title={t('login.title')}
       titleId="login-title"
       footer={
         <>
-          Chưa có tài khoản?{' '}
+          {t('login.noAccount')}{' '}
           <Link to="/dang-ky" className="hover:underline" style={{ color: GREEN }}>
-            Đăng ký ngay
+            {t('login.signup')}
           </Link>
         </>
       }
     >
-      <form onSubmit={onSubmit} noValidate className="mt-6 space-y-3.5">
-        <Field icon="user" label="Địa chỉ email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Field icon="lock" label="Mật khẩu" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+      <form onSubmit={onSubmit} noValidate className="mt-5 space-y-3">
+        <Field icon="user" label={t('login.email')} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field icon="lock" label={t('login.password')} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
 
-        <div className="flex items-center justify-between text-[14px]">
-          <label className="flex cursor-pointer items-center gap-2 text-slate-800">
-            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 rounded border-slate-300 accent-[#2E9E6B]" />
-            Ghi nhớ đăng nhập
+        <div className="flex items-center justify-between pt-1 text-[13px]">
+          <label className="flex cursor-pointer items-center gap-2 text-slate-700">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-3.5 w-3.5 rounded-sm border-slate-300 accent-[#2563EB]" />
+            {t('login.remember')}
           </label>
-          <Link to="/lien-he" className="font-semibold hover:underline" style={{ color: GREEN }}>
-            Quên mật khẩu?
+          <Link to="/quen-mat-khau" className="font-semibold hover:underline" style={{ color: GREEN }}>
+            {t('login.forgot')}
           </Link>
         </div>
 
@@ -55,11 +66,11 @@ export function Login() {
         )}
 
         <button type="submit" className={submitClass} style={submitStyle}>
-          Đăng nhập
+          {t('login.submit')}
         </button>
       </form>
 
-      <SocialRow label="Hoặc đăng nhập với" />
+      <SocialRow label={t('login.social')} />
     </AuthShell>
   );
 }

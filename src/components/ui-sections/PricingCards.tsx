@@ -1,3 +1,4 @@
+import { useSettings } from '../../lib/settings';
 import { useState } from 'react';
 import { Sparkles, Crown, CircleCheck, Check, Settings, Globe, Image as ImageLucide, FileText, Cpu, Maximize, ShieldCheck, Zap, Smile, Percent, Clock, Headphones } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -11,6 +12,9 @@ import {
 import { Link } from 'react-router-dom';
 
 export function PricingCards() {
+  const settings = useSettings();
+  const startupPrice = settings.priceStartup.toLocaleString('vi-VN');
+  const proPrice = settings.pricePro.toLocaleString('vi-VN');
   const [activeTab, setActiveTab] = useState<number>(1);
 
   // 3 tabs tailored specifically for PixaID software solutions (Shortened & Concise)
@@ -19,23 +23,23 @@ export function PricingCards() {
       id: 0,
       name: "Cá nhân & Sinh viên",
       title: "Giá tạo ảnh thẻ AI cho cá nhân & sinh viên",
-      desc: "Tự chụp tại nhà, AI tự động tách nền và căn chỉnh chuẩn hồ sơ xin việc, thẻ sinh viên."
+      desc: "Tự chụp tại nhà, AI tách nền và căn khung cho hồ sơ xin việc, thẻ sinh viên."
     },
     {
       id: 1,
       name: "Hộ chiếu & Dịch vụ Visa",
-      title: "Giá tạo ảnh thẻ, hộ chiếu & visa chuẩn quốc tế",
-      desc: "Tự động kiểm định sinh trắc học, đạt chuẩn nộp hồ sơ trực tuyến."
+      title: "Giá tạo ảnh thẻ hộ chiếu & visa",
+      desc: "Đúng khổ, đúng nền, kiểm tra khuôn mặt ngay khi chụp."
     },
     {
       id: 2,
       name: "Doanh nghiệp & Studio",
       title: "Giá giải pháp cho Studio & Doanh nghiệp",
-      desc: "Dàn trang in ấn Lab tự động và hỗ trợ tích hợp cổng API trực tiếp."
+      desc: "Giải pháp cho studio và doanh nghiệp đang được phát triển."
     }
   ];
 
-  // 3 gói giá: Miễn phí, Start up, Pro
+  // 3 gói giá: chỉ gói Miễn phí đang hoạt động; hai gói trả phí ghi rõ là sắp ra mắt
   const plans = [
     {
       id: 'free',
@@ -44,112 +48,109 @@ export function PricingCards() {
       oldPrice: null as string | null,
       price: "0",
       unit: "/lượt",
-      note: "Trải nghiệm ngay, không cần thẻ",
-      desc: "Phù hợp để thử nhanh công nghệ tách nền và nhận diện khuôn mặt AI.",
-      cta: "Dùng thử",
+      note: "Dùng ngay, không cần thẻ",
+      desc: "Chụp hoặc tải ảnh, app tạo ảnh thẻ ngay trên thiết bị của bạn.",
+      cta: "Tạo ảnh ngay",
       ctaLink: "/upload",
       specs: [
-        { icon: IconPhotoCount, bold: "1 ảnh", rest: "thẻ tiêu chuẩn cơ bản" },
-        { icon: IconResolution, bold: "Chuẩn Web", rest: "(72 DPI)" },
-        { icon: IconBackground, bold: "Nền Xanh, Trắng", rest: "tự động đổi phông" },
+        { icon: IconPhotoCount, bold: "Nhiều khổ", rest: "2×3, 3×4, 4×6, hộ chiếu, visa" },
+        { icon: IconResolution, bold: "300 DPI", rest: "tải về JPG hoặc PNG" },
+        { icon: IconBackground, bold: "Nền trắng, xanh, xám", rest: "tự động đổi phông" },
       ],
-      includes: "Đầy đủ tính năng cơ bản:",
+      includes: "Đang có sẵn:",
       features: [
-        "Tự động nhận diện khuôn mặt AI",
-        "Tách nền và đổi phông Xanh / Trắng",
-        "Xem trước kết quả sắc nét tức thì",
-        "Tải file ảnh JPG chất lượng chuẩn Web",
-        "Kiểm tra căn bản vị trí khuôn mặt"
+        "Kiểm tra 12 tiêu chí ảnh thẻ khi chụp",
+        "Tách nền bằng AI ngay trên máy",
+        "Ghép áo sơ mi trắng nam hoặc nữ",
+        "Khung ảnh đúng kích thước đã chọn",
+        "Chỉ lưu ảnh khi bạn đồng ý"
       ]
     },
     {
       id: 'startup',
       name: "Start up",
       popular: false,
-      oldPrice: "49.000" as string | null,
-      price: "29.000",
+      oldPrice: null as string | null,
+      price: startupPrice,
       unit: "/ảnh",
-      note: "Giá khi mua từ 2 năm",
-      desc: "Phù hợp làm ảnh thẻ chuẩn ICAO nộp hồ sơ xin việc, bằng lái, CCCD.",
-      cta: "Dùng thử",
+      note: "Sắp ra mắt",
+      desc: "Gói trả phí đang được phát triển, hiện chưa mở bán.",
+      cta: "Dùng bản miễn phí",
       ctaLink: "/upload",
       specs: [
-        { icon: IconPhotoCount, bold: "1 ảnh", rest: "chuẩn quốc tế ICAO Doc 9303" },
-        { icon: IconResolution, bold: "300 DPI", rest: "sắc nét, sẵn sàng in" },
-        { icon: IconBackground, bold: "Nền đa sắc", rest: "theo chuẩn từng giấy tờ" },
+        { icon: IconPhotoCount, bold: "Tờ in 10×15 cm", rest: "ghép nhiều ảnh (sắp ra mắt)" },
+        { icon: IconResolution, bold: "Không watermark", rest: "ảnh tải về sạch (sắp ra mắt)" },
+        { icon: IconBackground, bold: "Lưu " + settings.retentionDays + " ngày", rest: "tải lại khi cần" },
       ],
       includes: "Gồm gói Miễn phí, cộng thêm:",
       features: [
-        "Đạt chuẩn 100% nộp Hộ chiếu, Visa, CCCD",
-        "Tự động căn chỉnh tỷ lệ cằm - đỉnh đầu (70% - 80%)",
-        "Xuất file dàn trang khổ 4x6 cm in tại tiệm",
-        "Lưu trữ đám mây vĩnh viễn",
-        "Hotline và chat hỗ trợ 8h-18h"
+        "Kiểm duyệt bởi nhân viên (sắp ra mắt)",
+        "Kiểm tra tiêu chuẩn ảnh nâng cao (sắp ra mắt)",
+        "Lưu trữ và tải lại ảnh trong " + settings.retentionDays + " ngày",
+        "Tải ảnh không watermark (sắp ra mắt)",
+        "Tờ in 10×15 cm ghép nhiều ảnh (sắp ra mắt)",
+        "Điều chỉnh ảnh nếu phát hiện lỗi (sắp ra mắt)",
+        "Xác nhận ảnh đạt tiêu chuẩn trước khi bàn giao (sắp ra mắt)",
+        "Hỗ trợ hoàn tiền nếu không đạt cam kết (sắp ra mắt)"
       ]
     },
     {
       id: 'pro',
       name: "Pro",
       popular: true,
-      oldPrice: "99.000" as string | null,
-      price: "59.000",
+      oldPrice: null as string | null,
+      price: proPrice,
       unit: "/combo",
-      note: "Giá khi mua từ 2 năm",
-      desc: "Phù hợp hồ sơ Visa Mỹ, Schengen, du học, cần thay trang phục và làm đẹp bằng AI.",
-      cta: "Đăng ký ngay",
+      note: "Sắp ra mắt",
+      desc: "Gói trả phí đang được phát triển, hiện chưa mở bán.",
+      cta: "Dùng bản miễn phí",
       ctaLink: "/upload",
       specs: [
-        { icon: IconPhotoCount, bold: "5 ảnh", rest: "đủ kích thước (2x3, 3x4, 4x6, 3.5x4.5, 5x5)" },
-        { icon: IconResolution, bold: "600 DPI", rest: "Ultra-HD" },
-        { icon: IconOutfit, bold: "AI thay trang phục", rest: "vest, sơ mi trắng" },
+        { icon: IconPhotoCount, bold: "Nhiều khổ", rest: "trong cùng một đơn" },
+        { icon: IconResolution, bold: "File in", rest: "dàn trang 10×15 cm" },
+        { icon: IconOutfit, bold: "Thêm trang phục", rest: "vest, sơ mi" },
       ],
-      includes: "Gồm gói Start up, cộng thêm:",
+      includes: "Dự kiến gồm gói Start up, cộng thêm:",
       features: [
-        "Tự động làm mịn da, xóa mụn, dọn tóc con",
-        "File dàn trang in ấn chuẩn Lab 10x15cm (8-16 ảnh)",
-        "Tải file PNG tách nền trong suốt chất lượng gốc"
-      ],
-      perks: [
-        "Chứng nhận đạt chuẩn ICAO",
-        "Hỗ trợ ưu tiên 24/7, hoàn tiền và hỗ trợ nộp lại"
-      ] as string[] | undefined
+        "Chỉnh sửa theo yêu cầu riêng",
+        "File dàn trang in 10×15 cm",
+        "Thêm nhiều mẫu trang phục",
+        "Chuyên viên xem lại ảnh",
+        "Hỗ trợ làm lại khi ảnh chưa đạt"
+      ]
     }
   ] as Array<{
     id: string; name: string; popular: boolean; oldPrice: string | null; price: string; unit: string;
     note: string; desc: string; cta: string; ctaLink: string;
     specs: { icon: typeof IconPhotoCount; bold: string; rest: string }[];
-    includes: string; features: string[]; perks?: string[];
+    includes: string; features: string[];
   }>;
 
   // Comparison Matrix Data
   const comparisonFeatures = [
-    { cat: "Xử lý & Định dạng ảnh", name: "Số lượng ảnh xuất ra", free: "1 ảnh cơ bản", startup: "1 ảnh chuẩn ICAO", pro: "5 ảnh đủ kích thước" },
-    { cat: "Xử lý & Định dạng ảnh", name: "Độ phân giải xuất file", free: "Chuẩn Web (72 DPI)", startup: "Sắc nét 300 DPI", pro: "Siêu nét 600 DPI Ultra-HD" },
-    { cat: "Xử lý & Định dạng ảnh", name: "Tách & đổi phông nền AI", free: "Nền Xanh, Trắng", startup: "Nền đa sắc chuẩn", pro: "Mọi màu nền + PNG trong suốt" },
-    { cat: "Xử lý & Định dạng ảnh", name: "File dàn trang in ấn", free: "Không hỗ trợ", startup: "Khổ 4x6 cm (4 ảnh)", pro: "Khổ Lab 10x15 cm (8-16 ảnh)" },
-    { cat: "Chuẩn Quốc Tế & AI", name: "Kiểm định ICAO Doc 9303", free: "Kiểm tra sơ bộ", startup: "Đạt chuẩn 100%", pro: "Đạt chuẩn 100% + Chứng nhận" },
-    { cat: "Chuẩn Quốc Tế & AI", name: "AI thay trang phục công sở", free: "Không hỗ trợ", startup: "Không hỗ trợ", pro: "Vest & Sơ mi AI cao cấp" },
-    { cat: "Chuẩn Quốc Tế & AI", name: "Làm mịn da & dọn tóc con", free: "Cơ bản", startup: "Tự động", pro: "AI Retouching chuyên nghiệp" },
-    { cat: "Chính Sách & Hỗ Trợ", name: "Cam kết hoàn tiền 100%", free: "Không", startup: "Có (bảo hành đạt chuẩn)", pro: "Có (hoàn tiền + hỗ trợ nộp lại)" },
-    { cat: "Chính Sách & Hỗ Trợ", name: "Thời gian lưu trữ đám mây", free: "24 giờ", startup: "Vĩnh viễn", pro: "Vĩnh viễn + Sao lưu đám mây" },
-    { cat: "Chính Sách & Hỗ Trợ", name: "Hỗ trợ khách hàng", free: "Email giờ hành chính", startup: "Hotline & Chat 8h-18h", pro: "Ưu tiên 24/7 chuyên viên riêng" }
+    { cat: "Xử lý & Định dạng ảnh", name: "Khổ ảnh", free: "Một khổ mỗi lần", startup: "Đủ các khổ trong một đơn", pro: "Đủ các khổ trong một đơn" },
+    { cat: "Xử lý & Định dạng ảnh", name: "Độ phân giải xuất file", free: "300 DPI", startup: "300 DPI (dự kiến)", pro: "300 DPI (dự kiến)" },
+    { cat: "Xử lý & Định dạng ảnh", name: "Tách & đổi phông nền AI", free: "AI trên thiết bị", startup: "AI chuyên nghiệp (dự kiến)", pro: "AI chuyên nghiệp (dự kiến)" },
+    { cat: "Xử lý & Định dạng ảnh", name: "File dàn trang in ấn", free: "Không hỗ trợ", startup: "Khổ 10×15 cm (sắp ra mắt)", pro: "Khổ 10×15 cm (sắp ra mắt)" },
+    { cat: "Kiểm tra & trang phục", name: "Kiểm tra chất lượng ảnh", free: "12 tiêu chí: đạt hoặc chưa đạt", startup: "Báo cáo chi tiết (sắp ra mắt)", pro: "Báo cáo chi tiết + chuyên viên (dự kiến)" },
+    { cat: "Kiểm tra & trang phục", name: "Thay trang phục", free: "Sơ mi trắng", startup: "Sơ mi trắng (dự kiến)", pro: "Thêm vest, sơ mi (dự kiến)" },
+    { cat: "Lưu trữ & Hỗ trợ", name: "Nơi lưu ảnh", free: "Chỉ trên máy bạn", startup: "Lưu " + settings.retentionDays + " ngày để tải lại", pro: "Lưu " + settings.retentionDays + " ngày để tải lại" },
+    { cat: "Lưu trữ & Hỗ trợ", name: "Hỗ trợ khách hàng", free: "Trang liên hệ", startup: "Công bố khi mở bán", pro: "Công bố khi mở bán" }
   ];
 
   const catIcons: Record<string, typeof Settings> = {
     'Xử lý & Định dạng ảnh': ImageLucide,
-    'Chuẩn Quốc Tế & AI': Globe,
-    'Chính Sách & Hỗ Trợ': Settings,
+    'Kiểm tra & trang phục': Globe,
+    'Lưu trữ & Hỗ trợ': Settings,
   };
   const rowIcons: Record<string, typeof Settings> = {
-    'Số lượng ảnh xuất ra': ImageLucide,
+    'Khổ ảnh': ImageLucide,
     'Độ phân giải xuất file': FileText,
     'Tách & đổi phông nền AI': Cpu,
     'File dàn trang in ấn': Maximize,
-    'Kiểm định ICAO Doc 9303': ShieldCheck,
-    'AI thay trang phục công sở': Zap,
-    'Làm mịn da & dọn tóc con': Smile,
-    'Cam kết hoàn tiền 100%': Percent,
-    'Thời gian lưu trữ đám mây': Clock,
+    'Kiểm tra chất lượng ảnh': ShieldCheck,
+    'Thay trang phục': Zap,
+    'Nơi lưu ảnh': Clock,
     'Hỗ trợ khách hàng': Headphones,
   };
 
@@ -319,7 +320,7 @@ export function PricingCards() {
                   {isPro && (
                     <div className="pointer-events-none absolute right-0 top-0 z-10 h-24 w-24 overflow-hidden rounded-tr-xl">
                       <div className="absolute right-[-34px] top-[18px] w-[120px] rotate-45 bg-[#0084FF] py-1 text-center text-[11px] font-bold leading-tight text-white">
-                        Gói<br />phổ biến
+                        Sắp<br />ra mắt
                       </div>
                     </div>
                   )}
@@ -403,7 +404,7 @@ export function PricingCards() {
             So sánh chi tiết các gói
           </h2>
           <p className="mt-2 max-w-2xl text-base text-slate-700">
-            Quyền lợi và thông số kỹ thuật của gói Miễn phí, Start up 29.000đ và Pro 59.000đ.
+            Quyền lợi và thông số kỹ thuật của gói Miễn phí, Start up {startupPrice}đ và Pro {proPrice}đ.
           </p>
 
           {/* Bảng đầy đủ */}
@@ -433,8 +434,8 @@ export function PricingCards() {
                       <span className="mt-0.5 block text-[22px] font-extrabold text-[#0A5BD8]">0đ</span>
                     </th>
                     <th scope="col" className="px-2 py-5 text-center align-middle">
-                      <span className="block text-[17px] font-bold text-slate-950">Start up</span>
-                      <span className="mt-0.5 block text-[22px] font-extrabold text-[#0A5BD8]">29.000đ</span>
+                      <span className="block text-[17px] font-bold text-slate-950">Start up (sắp ra mắt)</span>
+                      <span className="mt-0.5 block text-[22px] font-extrabold text-[#0A5BD8]">{startupPrice}đ</span>
                     </th>
                     <th
                       scope="col"
@@ -443,8 +444,8 @@ export function PricingCards() {
                       <span className="absolute -top-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-white shadow-md">
                         <Crown className="h-4 w-4 text-[#0A5BD8]" aria-hidden />
                       </span>
-                      <span className="mt-1 block text-[16px] font-bold">Pro, nên chọn</span>
-                      <span className="mt-0.5 block text-[22px] font-extrabold">59.000đ</span>
+                      <span className="mt-1 block text-[16px] font-bold">Pro (sắp ra mắt)</span>
+                      <span className="mt-0.5 block text-[22px] font-extrabold">{proPrice}đ</span>
                     </th>
                   </tr>
                 </thead>

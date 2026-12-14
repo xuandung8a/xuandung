@@ -62,7 +62,7 @@ const ICAOIllustration = () => (
   <div className="w-full h-full bg-slate-50/50 rounded-[20px] overflow-hidden flex items-center justify-center p-4">
     <img 
       src="/81.png" 
-      alt="Kiểm tra chuẩn ICAO" 
+      alt="Kiểm tra ảnh thẻ" 
       className="w-full h-full object-contain object-center"
     />
   </div>
@@ -112,23 +112,23 @@ const faqs = [
     illustration: DocumentIllustration
   },
   {
-    question: "Ảnh của tôi có chắc đạt chuẩn ICAO không?",
-    answer: "Có. AI của chúng tôi quét qua 15 điểm kiểm tra ICAO (tỷ lệ khuôn mặt, mắt nhìn thẳng, nền đồng nhất, không bóng đổ) để đảm bảo ảnh của bạn đạt chuẩn 100% khi nộp hồ sơ.",
+    question: "Ảnh của tôi có chắc được chấp nhận không?",
+    answer: "Chúng tôi không thể bảo đảm. App kiểm tra 12 tiêu chí như đầu thẳng, mắt mở, ánh sáng, vật che mặt, và xuất ảnh đúng khổ. Cơ quan tiếp nhận mới là nơi quyết định, nên hãy đối chiếu yêu cầu của nơi nộp.",
     illustration: ICAOIllustration
   },
   {
     question: "Nếu ảnh không đạt thì sao?",
-    answer: "Trường hợp hiếm hoi ảnh bị từ chối, hệ thống sẽ cảnh báo ngay lúc bạn upload. Chúng tôi cũng hỗ trợ chỉnh sửa lại hoàn toàn miễn phí và hoàn tiền 100% cho đến khi bạn hài lòng.",
+    answer: "App cảnh báo ngay khi chụp nếu ảnh chưa đạt. Nếu nơi nộp không nhận, bạn có thể chụp và tạo lại miễn phí với bản hiện tại.",
     illustration: RejectedApprovedIllustration
   },
   {
     question: "PixaID có in ảnh và giao tận nơi không?",
-    answer: "Có. Bạn có thể chọn gói In & Giao hàng. Ảnh được in trên giấy ảnh chuyên dụng cao cấp chống nước, giữ màu trên 10 năm và giao tận cửa trong 1-2 ngày.",
+    answer: "Dịch vụ in và giao hàng chưa mở. Hiện bạn tải tệp 300 DPI về và in tại tiệm ở chế độ kích thước thật.",
     illustration: PrintDeliveryIllustration
   },
   {
     question: "Dữ liệu ảnh của tôi có được bảo mật không?",
-    answer: "Tuyệt đối an toàn. Dữ liệu của bạn được mã hóa 256-bit trong suốt quá trình xử lý và sẽ tự động xóa vĩnh viễn khỏi máy chủ của chúng tôi sau khi bạn tải ảnh về.",
+    answer: "Ảnh được xử lý ngay trên thiết bị của bạn. Ảnh chỉ được lưu lên máy chủ khi bạn đánh dấu đồng ý ở bước cuối, tối đa 14 ngày.",
     illustration: SecurityIllustration
   }
 ];
@@ -155,7 +155,7 @@ export function FAQSection() {
             Giải đáp trước khi bạn tạo ảnh
           </h2>
           <p className="text-[#64748b] text-[13.5px] md:text-[14px] font-normal w-full text-center max-w-[800px]">
-            Tìm hiểu về quy trình xử lý AI, tiêu chuẩn ICAO, in ảnh và chính sách bảo mật của PixaID.
+            Tìm hiểu về quy trình xử lý AI, tiêu chí ảnh thẻ, cách in và quyền riêng tư của PixaID.
           </p>
         </div>
 

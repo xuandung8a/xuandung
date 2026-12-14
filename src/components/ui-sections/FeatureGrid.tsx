@@ -6,7 +6,7 @@ export function FeatureGrid() {
     { 
       icon: ScanFace, 
       title: "Phân tích khuôn mặt 468 điểm", 
-      desc: "Tự động nhận diện mắt, sống mũi, đỉnh đầu và vai với độ chính xác sub-pixel, đảm bảo vị trí khuôn mặt luôn đạt tỷ lệ vàng ICAO.",
+      desc: "Tự động nhận diện mắt, sống mũi, đỉnh đầu và vai với độ chính xác sub-pixel, căn khung theo tỉ lệ của loại ảnh bạn chọn.",
       badge: "Vision AI 4.0"
     },
     { 
@@ -18,8 +18,8 @@ export function FeatureGrid() {
     { 
       icon: Move3d, 
       title: "Đo góc nghiêng 3 chiều", 
-      desc: "Hệ thống định vị 3D kiểm tra chính xác góc xoay đầu (Pitch, Yaw, Roll) để đảm bảo khuôn mặt luôn nhìn thẳng hoàn hảo vào camera.",
-      badge: "ICAO Doc 9303"
+      desc: "Hệ thống định vị 3D kiểm tra chính xác góc xoay đầu (Pitch, Yaw, Roll) để nhắc bạn giữ đầu thẳng, nhìn vào camera.",
+      badge: "12 tiêu chí"
     },
     { 
       icon: ImageMinus, 
@@ -42,19 +42,19 @@ export function FeatureGrid() {
     { 
       icon: Shirt, 
       title: "Thay trang phục công sở AI", 
-      desc: "Kho dữ liệu trang phục đồ sộ với áo sơ mi, vest nam nữ, áo dài truyền thống và đồng phục cơ quan được ghép tự nhiên không tì vết.",
+      desc: "Hiện có áo sơ mi trắng nam và nữ. Vest, áo dài, đồng phục đang được bổ sung.",
       badge: "Tùy chọn AI"
     },
     { 
       icon: FileSpreadsheet, 
       title: "Báo cáo tuân thủ chi tiết", 
       desc: "Chấm điểm từng thông số kỹ thuật (độ nghiêng, nền, ánh sáng) và xuất báo cáo chất lượng minh bạch cho từng bức ảnh được xử lý.",
-      badge: "Bảo hành 100%"
+      badge: "Xem trước"
     },
     { 
       icon: HardDriveDownload, 
       title: "Xuất file đa định dạng", 
-      desc: "Tải ngay file gốc 300/600 DPI, chuẩn 2x3, 3x4, 4x6, 35x45mm, 51x51mm hoặc file dàn trang A4/4x6 sẵn sàng cho máy in ảnh tự động.",
+      desc: "Tải file JPG hoặc PNG 300 DPI, đúng khổ 2x3, 3x4, 4x6, 35x45mm, 51x51mm và nhiều khổ khác.",
       badge: "Siêu nét 300 DPI"
     },
   ];
@@ -93,7 +93,7 @@ export function FeatureGrid() {
             transition={{ delay: 0.2 }}
             className="text-[17px] md:text-[18px] text-[#6B7280] font-normal leading-relaxed"
           >
-            Mọi công cụ cần thiết để tự động hóa 100% quy trình xử lý, kiểm duyệt và xuất bản ảnh thẻ đạt chuẩn quy định quốc tế.
+            Mọi công cụ cần thiết để chụp, kiểm tra và xuất ảnh thẻ đúng kích thước.
           </motion.p>
         </div>
 
@@ -136,7 +136,7 @@ export function FeatureGrid() {
                   {/* Bottom indicator */}
                   <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#2563EB] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <span className="flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4" /> Hoạt động tự động 24/7
+                      <CheckCircle2 className="w-4 h-4" /> Tự động trên trình duyệt
                     </span>
                     <span className="font-mono">→</span>
                   </div>

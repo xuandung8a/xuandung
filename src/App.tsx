@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+﻿import { Routes, Route } from 'react-router-dom';
 
 // Layout
 import { PageWrapper } from './components/layout/PageWrapper';
@@ -32,16 +32,20 @@ import { PhotoTypes } from './pages/PhotoTypes';
 import { Products } from './pages/Products';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
+import { ForgotPassword } from './pages/ForgotPassword';
 import { AuthCallback } from './pages/AuthCallback';
 
 import { FacialDataPolicy } from './pages/FacialDataPolicy';
+import { AdminPage } from './pages/AdminPage';
+import { StaffPage } from './pages/StaffPage';
+
+
 
 // Pages placeholders
 function Checkout() { return <div>Checkout Page</div>; }
 function Tracking() { return <div>Tracking Page</div>; }
 function Dashboard() { return <div>Dashboard Page</div>; }
 function MyPhotos() { return <div>My Photos Page</div>; }
-
 
 function App() {
   return (
@@ -55,6 +59,8 @@ function App() {
         <Route path="/edit" element={<Edit />} />
         <Route path="/export" element={<Export />} />
         <Route path="/pricing" element={<Pricing />} />
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/nhan-vien" element={<StaffPage />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/tracking" element={<Tracking />} />
         <Route path="/dashboard" element={<Dashboard />} />
@@ -63,6 +69,7 @@ function App() {
         <Route path="/enterprise" element={<Business />} />
         <Route path="/login" element={<Login />} />
         <Route path="/dang-ky" element={<Register />} />
+          <Route path="/quen-mat-khau" element={<ForgotPassword />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
         
         {/* About Pages */}

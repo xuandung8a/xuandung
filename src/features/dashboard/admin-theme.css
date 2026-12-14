@@ -1,0 +1,138 @@
+/*
+ * Bảng màu của trang quản trị theo shadcn-admin (slate), sáng và tối.
+ * Chỉ áp trong .pixa-admin nên trang web và trang nhân viên không đổi.
+ */
+.pixa-admin {
+  --ad-bg: #f8fafc;
+  --ad-card: #ffffff;
+  --ad-fg: #0f172a;
+  --ad-fg2: #334155;
+  --ad-fg3: #94a3b8;
+  --ad-muted: #64748b;
+  --ad-border: #e2e8f0;
+  --ad-accent: #f1f5f9;
+  --ad-hover: #f8fafc;
+  /* màu chủ đạo: xanh dương */
+  --ad-primary: #1d8fe1;
+  --ad-primary-hover: #1479c0;
+  --ad-primary-fg: #ffffff;
+  --ad-active-bg: #e3f2fd;
+  --ad-active-fg: #1479c0;
+  --ad-chart: #1d9bf0;
+  --ad-chart2: #4dbdf5;
+  --ad-chart3: #a9dcf8;
+  --ad-ring: rgb(59 130 246 / 0.4);
+  --ad-focus: #3b82f6;
+  background: var(--ad-bg);
+  color: var(--ad-fg);
+}
+
+/* thanh bên xanh hải quân có hai vệt sáng cong, giữ nguyên ở cả hai giao diện */
+.pixa-admin aside {
+  --ad-card: #04164a;
+  --ad-fg: #ffffff;
+  --ad-fg2: #dbe6ff;
+  --ad-fg3: #6f86bd;
+  --ad-muted: #8ea4d6;
+  --ad-border: rgb(140 170 255 / 0.16);
+  --ad-accent: rgb(255 255 255 / 0.08);
+  --ad-active-bg: #1b55e2;
+  --ad-active-fg: #ffffff;
+  color: var(--ad-fg);
+  background-image:
+    radial-gradient(90% 32% at 108% -4%, transparent 55%, rgb(37 99 235 / 0.35) 56%, rgb(37 99 235 / 0.08) 100%),
+    radial-gradient(140% 40% at 100% 0%, rgb(29 100 242 / 0.35), transparent 70%),
+    radial-gradient(120% 35% at 0% 100%, rgb(29 78 216 / 0.28), transparent 70%),
+    linear-gradient(180deg, #072069 0%, #041545 45%, #020c2e 100%);
+}
+
+.pixa-admin.dark {
+  color-scheme: dark;
+  --ad-bg: #020817;
+  --ad-card: #0a1120;
+  --ad-fg: #f8fafc;
+  --ad-fg2: #cbd5e1;
+  --ad-fg3: #64748b;
+  --ad-muted: #94a3b8;
+  --ad-border: rgb(255 255 255 / 0.1);
+  --ad-accent: #1e293b;
+  --ad-hover: #0f172a;
+  --ad-primary: #3b82f6;
+  --ad-primary-hover: #60a5fa;
+  --ad-primary-fg: #ffffff;
+  --ad-active-bg: rgb(59 130 246 / 0.15);
+  --ad-active-fg: #93c5fd;
+  --ad-chart: #38b0f5;
+  --ad-chart2: #4dbdf5;
+  --ad-chart3: #2a6f9c;
+  --ad-ring: rgb(59 130 246 / 0.45);
+  --ad-focus: #3b82f6;
+}
+
+/* các lớp màu Tailwind còn dùng trong trang quản trị */
+.pixa-admin.dark .bg-white {
+  background-color: var(--ad-card);
+}
+.pixa-admin.dark .text-white {
+  color: var(--ad-primary-fg);
+}
+.pixa-admin.dark .text-slate-900,
+.pixa-admin.dark .text-slate-800 {
+  color: var(--ad-fg);
+}
+.pixa-admin.dark .text-slate-700,
+.pixa-admin.dark .text-slate-600 {
+  color: var(--ad-fg2);
+}
+.pixa-admin.dark .text-slate-500,
+.pixa-admin.dark .text-slate-400 {
+  color: var(--ad-muted);
+}
+.pixa-admin.dark .bg-slate-100 {
+  background-color: var(--ad-accent);
+}
+.pixa-admin.dark .border-slate-200 {
+  border-color: var(--ad-border);
+}
+
+.pixa-admin.dark .bg-red-50,
+.pixa-admin.dark .hover\:bg-red-50:hover {
+  background-color: rgb(239 68 68 / 0.15);
+}
+.pixa-admin.dark .text-red-700 {
+  color: #fca5a5;
+}
+.pixa-admin.dark .border-red-200 {
+  border-color: rgb(239 68 68 / 0.35);
+}
+.pixa-admin.dark .bg-emerald-50 {
+  background-color: rgb(16 185 129 / 0.15);
+}
+.pixa-admin.dark .text-emerald-700,
+.pixa-admin.dark .text-emerald-800 {
+  color: #6ee7b7;
+}
+.pixa-admin.dark .bg-amber-50 {
+  background-color: rgb(245 158 11 / 0.15);
+}
+.pixa-admin.dark .text-amber-700,
+.pixa-admin.dark .text-amber-800,
+.pixa-admin.dark .text-amber-900 {
+  color: #fcd34d;
+}
+.pixa-admin.dark .border-amber-200 {
+  border-color: rgb(245 158 11 / 0.35);
+}
+.pixa-admin.dark .bg-blue-50 {
+  background-color: rgb(59 130 246 / 0.15);
+}
+.pixa-admin.dark .text-blue-700 {
+  color: #93c5fd;
+}
+
+/* ô nhập: viền sáng hơn một chút khi tối */
+.pixa-admin.dark input,
+.pixa-admin.dark select,
+.pixa-admin.dark textarea {
+  border-color: rgb(255 255 255 / 0.15);
+}

@@ -1,14 +1,14 @@
 export type MenuLink = { label: string; to: string };
 
 export const services: { title: string; text: string; to: string }[] = [
-  { title: 'Tạo ảnh thẻ online', text: 'Tách nền, chuẩn hóa ICAO, tải file ngay', to: '/upload' },
-  { title: 'In ảnh và giao tận nơi', text: 'In ảnh thẻ chất lượng cao, giao trong ngày', to: '/loai-anh' },
+  { title: 'Tạo ảnh thẻ online', text: 'Tách nền, đúng khổ, tải file ngay', to: '/upload' },
+  { title: 'In ảnh và giao tận nơi', text: 'Dịch vụ in và giao ảnh sắp ra mắt', to: '/loai-anh' },
   { title: 'Giải pháp doanh nghiệp', text: 'API và xử lý ảnh hàng loạt cho trường học, tổ chức', to: '/business' },
 ];
 
 export const tools: MenuLink[] = [
   { label: 'Chỉnh sửa ảnh: đổi nền, cân chỉnh', to: '/edit' },
-  { label: 'Kiểm tra ảnh theo tiêu chuẩn ICAO', to: '/huong-dan-chup-anh' },
+  { label: 'Kiểm tra ảnh thẻ', to: '/huong-dan-chup-anh' },
   { label: 'Tạo ảnh hàng loạt', to: '/business' },
 ];
 

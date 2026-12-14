@@ -22,8 +22,8 @@ export function About() {
                  'Gia nhập đội ngũ PixaID kiến tạo tương lai'}
               </h1>
               <p className="text-xl text-gray-600 leading-relaxed mb-8">
-                {currentPath === '/cong-nghe-ai' ? 'Tại PixaID, chúng tôi sử dụng mạng nơ-ron học sâu (Deep Learning) để tự động hóa hoàn toàn quy trình xử lý ảnh thẻ, đạt độ chính xác lên tới 99.9%.' :
-                 'Chúng tôi đang tìm kiếm những tài năng xuất chúng đam mê công nghệ trí tuệ nhân tạo và xử lý ảnh (Computer Vision) để cùng nhau tạo ra sản phẩm thay đổi hàng triệu người dùng.'}
+                {currentPath === '/cong-nghe-ai' ? 'Tại PixaID, chúng tôi sử dụng mạng nơ-ron học sâu (Deep Learning) để tự động hóa quy trình xử lý ảnh thẻ.' :
+                 'Chúng tôi đang tìm kiếm những tài năng xuất chúng đam mê công nghệ trí tuệ nhân tạo và xử lý ảnh (Computer Vision) để cùng nhau tạo ra sản phẩm phục vụ nhiều người dùng.'}
               </p>
               {currentPath === '/tuyen-dung' && (
                 <a href="#jobs" className="inline-block bg-blue-600 text-white font-bold py-4 px-8 rounded-xl hover:bg-blue-700 transition-colors shadow-lg hover:shadow-xl">
@@ -42,7 +42,7 @@ export function About() {
               <div>
                 <h2 className="text-3xl font-bold text-gray-900 mb-6">Mô hình AI độc quyền</h2>
                 <p className="text-lg text-gray-600 mb-6">
-                  PixaID không sử dụng các API bên thứ ba. Chúng tôi tự phát triển và huấn luyện các mô hình AI chuyên biệt trên hàng triệu bức ảnh chân dung để hiểu rõ các yếu tố ánh sáng, cấu trúc khuôn mặt và chuẩn mực ICAO.
+                  Bản hiện tại dùng các mô hình AI có sẵn, chạy ngay trên trình duyệt của bạn, để nhận diện khuôn mặt, tách nền và căn khung ảnh.
                 </p>
                 <ul className="space-y-4">
                   <li className="flex items-start">
@@ -132,7 +132,7 @@ export function About() {
                 <strong>Thiên thời - Địa lợi - Nhân hòa</strong>, Người ứng với thiên thời thì sáng lập cơ nghiệp. Bắt nguồn từ nhu cầu chuẩn hóa và số hóa quy trình xử lý hình ảnh cá nhân trong công tác hành chính, hồ sơ doanh nghiệp, PixaID ra đời với mong muốn mang lại giải pháp toàn diện và tối ưu nhất.
               </p>
               <p>
-                Được thành lập với mục tiêu phục vụ khối doanh nghiệp, trường học và các tổ chức hành chính, hiện tại PixaID đang cung cấp nền tảng xử lý ảnh hồ sơ, ảnh thẻ tiêu chuẩn ICAO cho hàng trăm nghìn khách hàng. Chúng tôi luôn nỗ lực không ngừng nghỉ để mang đến những sản phẩm công nghệ vững chắc, bảo mật và dễ dàng tích hợp, tạo nền tảng cho những bước tiến bền vững.
+                Được thành lập với mục tiêu phục vụ khối doanh nghiệp, trường học và các tổ chức hành chính, PixaID đang phát triển nền tảng xử lý ảnh hồ sơ và ảnh thẻ. Chúng tôi luôn nỗ lực không ngừng nghỉ để mang đến những sản phẩm công nghệ vững chắc, bảo mật và dễ dàng tích hợp, tạo nền tảng cho những bước tiến bền vững.
               </p>
               <p>
                 Trải qua quá trình phát triển, PixaID đã và đang xây dựng được niềm tin vững chắc từ các đối tác lớn. Không chỉ dừng lại ở việc cung cấp dịch vụ, với phương châm lấy chữ "Tín" làm tôn chỉ, tập thể lãnh đạo và nhân viên PixaID luôn hướng tới việc xây dựng một môi trường hợp tác bền vững.
@@ -184,7 +184,7 @@ export function About() {
                   Với hệ sinh thái giải pháp từ PixaID, doanh nghiệp và các tổ chức có thể vận hành quy trình thu thập, kiểm duyệt và quản lý hình ảnh hồ sơ tại một nơi duy nhất.
                 </p>
                 <p>
-                  Từ việc tự động hóa bóc tách nền, nhận diện khuôn mặt, đối chiếu chuẩn ICAO, cho đến cung cấp API/SDK tích hợp sâu vào hệ thống nội bộ, tất cả đều được vận hành trơn tru và bảo mật tuyệt đối. 
+                  Từ việc tự động hóa bóc tách nền, nhận diện khuôn mặt, kiểm tra tiêu chí ảnh thẻ, đến kế hoạch cung cấp API tích hợp cho các tổ chức. 
                 </p>
                 <p>
                   PixaID giúp giảm thiểu 90% thời gian xử lý thủ công, tối ưu chi phí vận hành từ đó tạo nền tảng cho sự tăng trưởng và nâng cao trải nghiệm người dùng cuối.

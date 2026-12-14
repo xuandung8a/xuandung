@@ -1,14 +1,19 @@
-import { Outlet, useLocation } from 'react-router-dom';
+﻿import { Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { track } from '../../lib/backend';
 
-// Trang chỉ có màn đăng nhập/đăng ký: không hiện header và footer
-const BARE_PATHS = ['/login', '/dang-ky', '/auth/callback'];
+// Màn đăng nhập/đăng ký và trang làm việc có khung riêng: không hiện header và footer
+const BARE_PATHS = ['/login', '/dang-ky', '/quen-mat-khau', '/auth/callback', '/admin', '/nhan-vien'];
 
 export function PageWrapper() {
   const { pathname } = useLocation();
   const bare = BARE_PATHS.includes(pathname);
+  // trang tạo ảnh: giữ header gọn, bỏ footer cho khách tập trung
+  const noFooter = bare || pathname === '/upload';
+
+  useEffect(() => track('visit', true), []);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -20,7 +25,7 @@ export function PageWrapper() {
       <main className="flex-1">
         <Outlet />
       </main>
-      {!bare && <Footer />}
+      {!noFooter && <Footer />}
     </div>
   );
 }

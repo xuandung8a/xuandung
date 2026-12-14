@@ -10,15 +10,15 @@ export function PipelineSection() {
     { icon: UploadCloud, title: "Tải ảnh Selfie", desc: "Bắt đầu với bất kỳ bức ảnh chụp bằng điện thoại nào. Không cần phòng nền hay đèn studio." },
     { icon: Cpu, title: "Phân tích bằng AI", desc: "AI sẽ nhận diện khuôn mặt, mắt và vai để căn lề một cách hoàn hảo." },
     { icon: Wand2, title: "Tự động tinh chỉnh", desc: "Phông nền được thay mới hoàn toàn. Xử lý triệt để bóng đổ và độ sáng khuôn mặt." },
-    { icon: ShieldCheck, title: "Kiểm định ICAO", desc: "Bức ảnh trải qua 30 bước kiểm tra chuẩn ICAO đảm bảo hợp lệ trên toàn cầu." },
+    { icon: ShieldCheck, title: "Kiểm tra ảnh", desc: "Ảnh được kiểm tra tự động theo 12 tiêu chí ảnh thẻ." },
     { icon: Download, title: "Tải về & In ấn", desc: "Nhận file kỹ thuật số 300 DPI độ nét cao hoặc bản in khổ 4x6 dàn trang sẵn ngay lập tức." },
   ];
 
   const features = [
-    { icon: ShieldCheck, title: "Bảo mật tuyệt đối", desc: "Ảnh của bạn được bảo vệ 100%" },
+    { icon: ShieldCheck, title: "Bảo mật tuyệt đối", desc: "Ảnh được xử lý trên thiết bị của bạn" },
     { icon: Zap, title: "Xử lý siêu tốc", desc: "Hoàn tất chỉ trong 30 giây" },
     { icon: Award, title: "Chuẩn mọi loại giấy tờ", desc: "Passport, Visa, CCCD, Thẻ SV,..." },
-    { icon: Headset, title: "Hỗ trợ 24/7", desc: "Đội ngũ luôn sẵn sàng hỗ trợ" },
+    { icon: Headset, title: "Hỗ trợ", desc: "Liên hệ khi bạn cần giúp" },
   ];
 
   return (

@@ -1,9 +1,11 @@
+import { useSettings } from '../lib/settings';
 import { Download, ArrowRight, Printer, CheckCircle2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Link } from 'react-router-dom';
 
 export function Export() {
+  const { pricePro } = useSettings();
   return (
     <div className="container mx-auto px-4 py-12 max-w-4xl">
       <div className="text-center mb-12">
@@ -59,7 +61,7 @@ export function Export() {
           </CardHeader>
           <CardContent className="space-y-6">
             <p className="text-sm text-muted-foreground">
-              Chúng tôi sẽ in ảnh trên giấy ảnh Fujifilm cao cấp, cắt sẵn đúng kích thước và giao tận tay bạn trong 1-2 ngày làm việc.
+              Dịch vụ in và giao ảnh đang được phát triển, hiện chưa mở.
             </p>
             
             <div className="space-y-3">
@@ -73,7 +75,7 @@ export function Export() {
               </div>
               <div className="flex justify-between items-center py-2 text-base font-bold text-primary">
                 <span>Tổng cộng</span>
-                <span>59.000đ</span>
+                <span>{pricePro.toLocaleString('vi-VN')}đ</span>
               </div>
             </div>
 

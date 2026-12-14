@@ -151,3 +151,25 @@ html.dark video,
 html.dark picture {
   filter: invert(1) hue-rotate(180deg);
 }
+
+/* thanh cuộn mảnh cho khung chọn tùy chỉnh ảnh */
+.thin-scroll { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+.thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.thin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+.thin-scroll::-webkit-scrollbar-track { background: transparent; }
+/* vẫn cuộn được bằng chuột, chỉ không vẽ thanh cuộn */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Kim cương nút Nâng cấp: tia sáng nhấp nháy nhẹ và vệt sáng lướt qua */
+.gem-spark { transform-box: fill-box; transform-origin: center; animation: gem-twinkle 2.6s ease-in-out infinite; }
+.gem-spark-b { animation-delay: 1.3s; }
+.gem-shine { animation: gem-sweep 3.4s ease-in-out infinite; }
+@keyframes gem-twinkle { 0%, 100% { transform: scale(.7) rotate(0deg); opacity: .6; } 50% { transform: scale(1.15) rotate(20deg); opacity: 1; } }
+@keyframes gem-sweep { 0%, 55% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(70px) skewX(-20deg); } }
+@media (prefers-reduced-motion: reduce) { .gem-spark, .gem-shine { animation: none; } .gem-shine { display: none; } }
+
+/* Nút Nâng cấp: vệt sáng mảnh lướt ngang mỗi vài giây */
+.upgrade-sheen { background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.85) 50%, transparent 100%); transform: translateX(-140%) skewX(-20deg); animation: upgrade-sheen 4.5s ease-in-out infinite; }
+@keyframes upgrade-sheen { 0%, 60% { transform: translateX(-140%) skewX(-20deg); } 100% { transform: translateX(520%) skewX(-20deg); } }
+@media (prefers-reduced-motion: reduce) { .upgrade-sheen { animation: none; display: none; } }

@@ -116,7 +116,7 @@ export function PhotoStandards() {
           </h4>
           
           <p className="text-[15px] sm:text-[16px] text-[#475569] mb-10 leading-relaxed max-w-[550px]">
-            Hệ thống AI của <strong className="text-[#0F172A] font-semibold">PixaID</strong> sẽ tự động kiểm tra, xử lý ánh sáng và căn chỉnh khuôn mặt của bạn đúng chuẩn ICAO 100% chỉ trong vài giây.
+            Hệ thống AI của <strong className="text-[#0F172A] font-semibold">PixaID</strong> sẽ tự động kiểm tra, xử lý ánh sáng và căn chỉnh khuôn mặt của bạn ngay khi bạn chụp.
           </p>
           
           <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">

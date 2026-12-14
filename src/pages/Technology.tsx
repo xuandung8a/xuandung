@@ -28,7 +28,7 @@ export function Technology() {
               Công nghệ đứng sau PixaID
             </h1>
             <p className="text-[16px] text-slate-600 leading-[1.7] text-left">
-              Sức mạnh cốt lõi của PixaID nằm ở sự kết hợp giữa thuật toán Học sâu (Deep Learning) và công nghệ Thị giác máy tính (Computer Vision). Hệ thống có khả năng phân tích đa điểm theo thời gian thực, tự động chuẩn hóa và đối chiếu ảnh thẻ với các tiêu chuẩn quốc tế (như ICAO) với độ chính xác cao.
+              Sức mạnh cốt lõi của PixaID nằm ở sự kết hợp giữa thuật toán Học sâu (Deep Learning) và công nghệ Thị giác máy tính (Computer Vision). Hệ thống có khả năng phân tích đa điểm theo thời gian thực, căn khung và kiểm tra ảnh thẻ theo bộ tiêu chí tự động.
             </p>
           </motion.div>
 
@@ -218,11 +218,11 @@ export function Technology() {
                 { title: "Kích thước & Tỷ lệ", desc: "Đảm bảo cắt cúp chuẩn xác theo yêu cầu đặc thù.", icon: Maximize, color: "from-blue-500 to-blue-600", iconColor: "text-blue-600" },
                 { title: "Vị trí khuôn mặt", desc: "Định vị khuôn mặt nằm chính giữa, đúng tỷ lệ.", icon: ScanFace, color: "from-indigo-400 to-indigo-500", iconColor: "text-indigo-500" },
                 { title: "Khoảng cách", desc: "Căn chỉnh lề chính xác từ đỉnh đầu đến cằm.", icon: MoveVertical, color: "from-emerald-400 to-emerald-500", iconColor: "text-emerald-500" },
-                { title: "Tiêu chuẩn ICAO", desc: "Khớp nối bộ tiêu chí kỹ thuật chuẩn toàn cầu.", icon: ShieldCheck, color: "from-blue-500 to-blue-600", iconColor: "text-blue-600" },
+                { title: "Tiêu chí ảnh thẻ", desc: "Kiểm tra theo 12 tiêu chí tự động.", icon: ShieldCheck, color: "from-blue-500 to-blue-600", iconColor: "text-blue-600" },
                 { title: "Xử lý phông nền", desc: "Tự động phân tách và tạo phông màu đồng nhất.", icon: ImageIcon, color: "from-blue-500 to-blue-600", iconColor: "text-blue-600" },
                 { title: "Ánh sáng", desc: "Phát hiện ngay vùng cháy sáng hoặc đổ bóng.", icon: Sun, color: "from-emerald-400 to-emerald-500", iconColor: "text-emerald-500" },
                 { title: "Độ sắc nét", desc: "Kiểm tra độ mờ và nhiễu hạt trước khi in ấn.", icon: Aperture, color: "from-indigo-400 to-indigo-500", iconColor: "text-indigo-500" },
-                { title: "ICAO Compliant", desc: "Đảm bảo ảnh được chấp nhận 100% làm Visa.", icon: CheckCircle2, color: "from-blue-500 to-blue-600", iconColor: "text-blue-600" }
+                { title: "Đúng khổ ảnh", desc: "Xuất ảnh đúng kích thước đã chọn.", icon: CheckCircle2, color: "from-blue-500 to-blue-600", iconColor: "text-blue-600" }
               ].map((item, i) => {
                 const Icon = item.icon;
                 return (
@@ -259,7 +259,7 @@ export function Technology() {
                 { title: "Kích thước & Tỷ lệ", desc: "Tự động cắt cúp chuẩn form.", icon: Maximize, color: "from-blue-500 to-blue-600", iconColor: "text-blue-600" },
                 { title: "Vị trí khuôn mặt", desc: "Định vị khuôn mặt chuẩn giữa.", icon: ScanFace, color: "from-indigo-400 to-indigo-500", iconColor: "text-indigo-500" },
                 { title: "Khoảng cách", desc: "Căn chỉnh lề trên và dưới.", icon: MoveVertical, color: "from-emerald-400 to-emerald-500", iconColor: "text-emerald-500" },
-                { title: "Tiêu chuẩn ICAO", desc: "Khớp nối tiêu chí kỹ thuật.", icon: ShieldCheck, color: "from-blue-500 to-blue-600", iconColor: "text-blue-600" },
+                { title: "Tiêu chí ảnh thẻ", desc: "Kiểm tra tự động.", icon: ShieldCheck, color: "from-blue-500 to-blue-600", iconColor: "text-blue-600" },
                 { title: "Xử lý phông nền", desc: "Tách và thay phông đồng nhất.", icon: ImageIcon, color: "from-blue-500 to-blue-600", iconColor: "text-blue-600" },
                 { title: "Ánh sáng", desc: "Cảnh báo chói sáng, đổ bóng.", icon: Sun, color: "from-emerald-400 to-emerald-500", iconColor: "text-emerald-500" },
                 { title: "Độ sắc nét", desc: "Kiểm tra độ mờ, nhiễu hạt.", icon: Aperture, color: "from-indigo-400 to-indigo-500", iconColor: "text-indigo-500" },
@@ -303,7 +303,7 @@ export function Technology() {
               {[
                 { step: "01", title: "Tải ảnh", desc: "Input hình ảnh trực tiếp", icon: UploadCloud, color: "from-blue-500 to-blue-600", iconColor: "text-blue-500" },
                 { step: "02", title: "AI phân tích", desc: "Đọc cấu trúc khuôn mặt", icon: ScanFace, color: "from-emerald-400 to-emerald-500", iconColor: "text-emerald-500" },
-                { step: "03", title: "Kiểm tra", desc: "Đối chiếu ICAO & ISO", icon: ShieldCheck, color: "from-indigo-500 to-indigo-600", iconColor: "text-indigo-500" },
+                { step: "03", title: "Kiểm tra", desc: "Đối chiếu tiêu chí ảnh", icon: ShieldCheck, color: "from-indigo-500 to-indigo-600", iconColor: "text-indigo-500" },
                 { step: "04", title: "Xử lý ảnh", desc: "Căn chỉnh, tách nền tự động", icon: Layers, color: "from-blue-400 to-blue-500", iconColor: "text-blue-500" },
                 { step: "05", title: "Kiểm duyệt", desc: "Verification lớp cuối", icon: CheckSquare, color: "from-violet-500 to-violet-600", iconColor: "text-violet-500" },
                 { step: "06", title: "Hoàn thiện", desc: "Output sẵn sàng in ấn", icon: Printer, color: "from-emerald-400 to-emerald-500", iconColor: "text-emerald-500" }

@@ -151,7 +151,7 @@ export function AIQualityReport() {
             </h2>
 
             <p className="mt-4 max-w-[500px] text-[15px] font-medium leading-[1.75] text-slate-600">
-              Mỗi bức ảnh xử lý bởi PixaID đều phải vượt qua <span className="font-bold text-blue-600">30+</span> bước kiểm tra sinh trắc học. Chúng tôi đối chiếu với tiêu chuẩn ICAO toàn cầu theo thời gian thực, đảm bảo hợp lệ tuyệt đối ngay trước khi bạn tải file.
+              Mỗi bức ảnh xử lý bởi PixaID đều phải vượt qua <span className="font-bold text-blue-600">12</span> tiêu chí kiểm tra ảnh thẻ. Kết quả kiểm tra hiện ngay khi chụp để bạn chỉnh trước khi tải file.
             </p>
 
             <div className="mt-6 space-y-3">
@@ -199,7 +199,7 @@ export function AIQualityReport() {
                   </div>
                   <div className="min-w-0">
                     <h3 className="truncate text-[13px] font-extrabold text-slate-900">
-                      Kiểm định theo tiêu chuẩn ICAO
+                      Kiểm tra theo tiêu chí ảnh thẻ
                     </h3>
                     <p className="truncate text-[9px] font-medium text-slate-500">
                       International Civil Aviation Organization
@@ -250,13 +250,13 @@ export function AIQualityReport() {
                           </span>
                           <span className="mb-1 ml-1 text-[18px] font-black text-blue-600">%</span>
                         </div>
-                        <span className="mt-1 text-[8px] font-extrabold text-slate-500">ICAO COMPLIANT</span>
+                        <span className="mt-1 text-[8px] font-extrabold text-slate-500">PHOTO CHECK</span>
                       </div>
                     </div>
 
                     <div className="mx-auto mt-1 flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-emerald-600">
                       <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2.5} />
-                      <span className="text-[9px] font-extrabold uppercase tracking-[0.08em]">Đạt chuẩn ICAO</span>
+                      <span className="text-[9px] font-extrabold uppercase tracking-[0.08em]">Đã kiểm tra</span>
                     </div>
                   </div>
 
@@ -266,7 +266,7 @@ export function AIQualityReport() {
                       Kết quả kiểm định
                     </h4>
                     <p className="relative mt-2 text-[10px] font-medium leading-5 text-slate-500">
-                      Ảnh của bạn đáp ứng đầy đủ các tiêu chuẩn ICAO quốc tế.
+                      Ảnh của bạn đã qua các mục kiểm tra tự động.
                     </p>
                   </div>
                 </div>

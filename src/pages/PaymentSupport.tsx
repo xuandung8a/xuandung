@@ -20,7 +20,7 @@ const faqs = [
   { q: 'Tôi nhập sai thông tin thanh toán thì phải làm gì?', a: 'Đối với chuyển khoản, nếu nhập sai nội dung, giao dịch cần tra soát thủ công. Hãy liên hệ hỗ trợ ngay lập tức.' },
   { q: 'Tôi bị trừ tiền nhưng chưa nhận được ảnh?', a: 'Vui lòng kiểm tra mục "Đơn hàng của tôi". Nếu trạng thái là "Đã thanh toán" nhưng chưa có ảnh, hệ thống đang xử lý.' },
   { q: 'Mất bao lâu để hệ thống xác nhận thanh toán?', a: 'Thanh toán qua QR Code, Ví điện tử hoặc Thẻ thường được xác nhận ngay lập tức (dưới 1 phút).' },
-  { q: 'Thanh toán có được hoàn tiền không?', a: 'PixaID hỗ trợ hoàn tiền theo Chính sách hoàn tiền đối với các lỗi phát sinh từ hệ thống.' },
+  { q: 'Thanh toán có được hoàn tiền không?', a: 'Thanh toán trực tuyến chưa mở nên hiện chưa phát sinh giao dịch. Điều kiện hoàn tiền sẽ được công bố khi mở bán.' },
 ];
 
 export function PaymentSupport() {

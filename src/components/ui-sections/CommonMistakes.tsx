@@ -35,7 +35,7 @@ const mistakes = [
   },
   {
     title: 'Kích thước và tỷ lệ sai quy chuẩn',
-    description: 'Tỷ lệ khuôn mặt so với khung ảnh quá to hoặc quá nhỏ, không đúng chuẩn ICAO (70-80%).',
+    description: 'Tỷ lệ khuôn mặt so với khung ảnh quá to hoặc quá nhỏ, không đúng tỉ lệ của loại ảnh.',
     icon: ScanFace,
     color: 'text-purple-500',
     bg: 'bg-purple-50',
@@ -68,7 +68,7 @@ export function CommonMistakes() {
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-orange-500">bị từ chối?</span>
           </h2>
           <p className="mt-5 text-[15px] font-medium leading-[1.7] text-slate-600 sm:text-[16px]">
-            Tự chụp ảnh hồ sơ bằng điện thoại rất dễ mắc phải các lỗi sinh trắc học nghiêm ngặt theo chuẩn ICAO. Hệ thống AI của PixaID sinh ra để tự động phát hiện và khắc phục các vấn đề này.
+            Tự chụp ảnh hồ sơ bằng điện thoại rất dễ mắc các lỗi khiến ảnh bị trả lại. Hệ thống AI của PixaID sinh ra để phát hiện các vấn đề này để bạn sửa ngay khi chụp.
           </p>
         </div>
 
