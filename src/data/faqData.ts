@@ -122,7 +122,7 @@ export const faqData: FAQCategory[] = [
       },
       {
         question: "Tôi có được hoàn tiền nếu ảnh không đạt tiêu chuẩn không?",
-        answer: "Các gói trả phí chưa mở bán nên hiện chưa phát sinh thanh toán. Điều kiện hoàn tiền sẽ được công bố khi mở bán."
+        answer: "Gói trả phí thanh toán bằng chuyển khoản và được nhân viên xác nhận thủ công. Nếu cần hoàn tiền, hãy liên hệ hỗ trợ kèm mã đơn hàng."
       }
     ]
   },

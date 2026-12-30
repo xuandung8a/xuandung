@@ -37,20 +37,20 @@ export function FAQ() {
             </h1>
 
             {/* Metadata */}
-            <div className="flex flex-wrap items-center text-[13.5px] text-[#475569] font-medium mb-6">
-              <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap max-md:flex-nowrap max-md:whitespace-nowrap max-md:justify-between items-center text-[13.5px] max-md:text-[11.5px] text-[#475569] font-medium mb-6">
+              <div className="flex items-center gap-1.5 max-md:gap-1">
                 <Clock size={15} strokeWidth={2.5} className="text-[#1b8c90]" />
-                <span>Cập nhật: 18/08/2026</span>
+                <span><span className="max-md:hidden">Cập nhật: </span>18/08/2026</span>
               </div>
-              <span className="text-slate-300 mx-3.5">|</span>
-              <div className="flex items-center gap-1.5">
+              <span className="text-slate-300 mx-3.5 max-md:mx-1">|</span>
+              <div className="flex items-center gap-1.5 max-md:gap-1">
                 <User size={15} fill="currentColor" strokeWidth={1.5} className="text-[#1b8c90]" />
                 <span className="text-[#475569] hover:text-[#1b8c90] cursor-pointer transition-colors">Ban Quản Trị</span>
               </div>
-              <span className="text-slate-300 mx-3.5">|</span>
-              <div className="flex items-center gap-1.5">
+              <span className="text-slate-300 mx-3.5 max-md:mx-1">|</span>
+              <div className="flex items-center gap-1.5 max-md:gap-1">
                 <Eye size={16} strokeWidth={2.5} className="text-[#1b8c90]" />
-                <span>24,152 lượt xem</span>
+                <span>24,152<span className="max-md:hidden"> lượt xem</span></span>
               </div>
             </div>
           </div>

@@ -9,6 +9,7 @@ import path from 'node:path';
 import type pg from 'pg';
 import { asUser, checkPassword, hashPassword } from './db.ts';
 import { cleanContact } from '../src/features/upload/contact.ts';
+import { AI_STYLES, AiError, aiConfigured, dressShirt } from './ai.ts';
 import type { SendMail } from './mail.ts';
 
 type Role = 'user' | 'staff' | 'support' | 'admin' | 'super_admin';
@@ -34,6 +35,7 @@ const COOKIE = 'pixaid_session';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const FILES = ['original', 'cutout', 'result', 'edited'];
 const MB = 1024 * 1024;
+const SHIRT_ID = /^s[a-z0-9]{1,12}$/;
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const text = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -200,7 +202,7 @@ async function report(client: pg.PoolClient, from: string, to: string, plan: str
   return { from, to, series, docs, split, people, totals, byDelivery };
 }
 
-const SETTINGS = `select price_startup as "priceStartup", price_pro as "pricePro", print_fee as "printFee", ship_fee as "shipFee", retention_days as "retentionDays",
+const SETTINGS = `select price_startup as "priceStartup", price_pro as "pricePro", print_fee as "printFee", price_ai as "priceAi", ship_fee as "shipFee", retention_days as "retentionDays",
   bank_id as "bankId", bank_name as "bankName", bank_account as "bankAccount", bank_holder as "bankHolder" from app_settings`;
 
 /** Chỉ nhận đúng các trường và giá trị hợp lệ; màu nền đi thẳng vào canvas của khách. */
@@ -219,12 +221,39 @@ function catalog(input: any) {
     return v;
   };
   const names = (v: unknown) => list(v, 60).map((x) => str(x, /^.{1,60}$/));
+  const num = (v: unknown) => {
+    if (typeof v !== 'number' || !Number.isFinite(v) || Math.abs(v) > 20000) throw bad();
+    return Math.round(v);
+  };
+  const point = (v: any): [number, number] => {
+    if (!Array.isArray(v) || v.length !== 2) throw bad();
+    return [num(v[0]), num(v[1])];
+  };
+  // thông số đặt áo do trình duyệt của admin đo; chỉ nhận đúng dạng và số hữu hạn vì khách dùng chúng để vẽ
+  const shirt = (x: any) => ({
+    id: str(x?.id, /^s[a-z0-9]{1,12}$/),
+    label: str(x?.label, /^.{1,40}$/),
+    gender: x?.gender === 'female' ? 'female' : 'male',
+    w: num(x?.w),
+    h: num(x?.h),
+    cx: num(x?.cx),
+    chin: num(x?.chin),
+    faceW: num(x?.faceW),
+    neck: list(x?.neck, 6).map(point),
+    u: { ur: point(x?.u?.ur), c1: point(x?.u?.c1), bot: point(x?.u?.bot), c2: point(x?.u?.c2), ul: point(x?.u?.ul) },
+    thumb: list(x?.thumb, 4).map(num),
+  });
   return {
     sizes: list(input?.sizes, 20).map((s) => ({ label: str(s?.label, /^.{1,40}$/), wMm: mm(s?.wMm), hMm: mm(s?.hMm) })),
     hiddenSizes: names(input.hiddenSizes),
     backgrounds: list(input.backgrounds, 12).map((x) => ({ id: str(x?.id, /^c[a-z0-9]{1,12}$/), label: str(x?.label, /^.{1,30}$/), color: str(x?.color, /^#[0-9a-fA-F]{6}$/) })),
     hiddenBackgrounds: names(input.hiddenBackgrounds),
     hiddenOutfits: names(input.hiddenOutfits),
+    shirts: list(input.shirts ?? [], 12).map((x) => {
+      const v = shirt(x);
+      if (v.neck.length !== 6 || v.thumb.length !== 4) throw bad();
+      return v;
+    }),
   };
 }
 
@@ -239,6 +268,18 @@ function paging(params: URLSearchParams) {
   const size = Math.min(100, Math.max(5, Number(params.get('size')) || 20));
   const page = Math.max(1, Math.floor(Number(params.get('page')) || 1));
   return { page, size, offset: (page - 1) * size };
+}
+
+/** Đơn chờ chuyển khoản được giữ bấy nhiêu phút; quá hạn thì tự hủy. Nhân viên vẫn đổi lại thành đã thanh toán được nếu khách chuyển muộn. */
+export const ORDER_HOLD_MINUTES = 15;
+
+/** Hủy đơn chờ thanh toán đã quá hạn giữ; trả về số đơn vừa hủy. */
+export async function cancelUnpaid(pool: pg.Pool, code?: string) {
+  const { rowCount } = await pool.query(
+    `update orders set status = 'cancelled' where status = 'pending' and payment = 'bank' and created_at < now() - make_interval(mins => $1) and ($2::text is null or code = $2)`,
+    [ORDER_HOLD_MINUTES, code ?? null],
+  );
+  return rowCount ?? 0;
 }
 
 /**
@@ -261,15 +302,61 @@ export async function purgeExpired(pool: pg.Pool, uploads: string) {
   }
 }
 
-export function createApp({ pool, uploads, secureCookie = false, sendMail, siteUrl = 'http://localhost:5173' }: { pool: pg.Pool; uploads: string; secureCookie?: boolean; sendMail?: SendMail; siteUrl?: string }) {
+export function createApp({ pool, uploads, secureCookie = false, sendMail, siteUrl = 'http://localhost:5173', dress = dressShirt }: { pool: pg.Pool; uploads: string; secureCookie?: boolean; sendMail?: SendMail; siteUrl?: string; dress?: typeof dressShirt }) {
   const loginLimit = limiter(8, 15 * 60_000);
   const publicLimit = limiter(120, 60_000);
+  // mỗi lần gọi AI ghép áo tốn tiền: mỗi địa chỉ chỉ vài lần mỗi giờ
+  // mỗi địa chỉ IP tối đa AI_HOURLY_LIMIT lượt AI mỗi giờ (mặc định 5); khi thử nghiệm có thể nâng lên trong .env
+  const aiLimit = limiter(Number(process.env.AI_HOURLY_LIMIT) || 5, 3600_000);
   const folder = (id: string) => path.join(uploads, id);
+  // lượt thử miễn phí tính theo người (cookie hoặc tài khoản); trần theo địa chỉ để xóa cookie không thử mãi được
+  const freePerIp = Number(process.env.AI_FREE_PER_IP) || 9;
+  const freeTries = 3;
+  /** giữ trước một lượt AI; trả về mã lượt và lượt đó đã trả tiền chưa. Hết lượt thử mà chưa trả tiền thì 402. */
+  const takeAiUse = async (req: IncomingMessage, res: ServerResponse, userId: string | null, ip: string) => {
+    let visitor = /(?:^|;\s*)pixaid_try=([0-9a-f]{32})/.exec(req.headers.cookie ?? '')?.[1];
+    if (!visitor) {
+      visitor = randomBytes(16).toString('hex');
+      res.setHeader('Set-Cookie', `pixaid_try=${visitor}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${365 * 86400}${secureCookie ? '; Secure' : ''}`);
+    }
+    const code = req.headers['x-order-code'];
+    if (code !== undefined) {
+      await ownsCode(code, req.headers['x-order-key']);
+      // đơn đã nhận tiền và chưa dùng; cột order_code không trùng nên hai yêu cầu cùng lúc chỉ một cái được
+      const used = await pool.query(
+        `insert into ai_uses (visitor, user_id, ip, order_code) select $1, $2, $3, code from orders where code = $4 and ai_credit and status in ('paid', 'done')
+         on conflict do nothing returning id`,
+        [visitor, userId, ip, code],
+      );
+      if (used.rows[0]) return { id: used.rows[0].id as string, paid: true };
+    }
+    // lượt đã dùng tính theo cả cookie lẫn tài khoản; free_no không trùng nên bấm cùng lúc không lấy quá
+    const free = await pool.query(
+      `insert into ai_uses (visitor, user_id, ip, free_no)
+       select $1, $2::uuid, $3, used.n + 1
+       from (select count(*)::int as n from ai_uses where order_code is null and (visitor = $1 or user_id = $2::uuid)) used
+       where used.n < $5
+         and (select count(*) from ai_uses where order_code is null and ip = $3 and created_at > now() - interval '1 day') < $4
+       on conflict do nothing returning id`,
+      [visitor, userId, ip, freePerIp, freeTries],
+    );
+    if (!free.rows[0]) throw new Fail(402, 'Bạn đã dùng hết 3 lượt thử miễn phí. Thanh toán để AI thay trang phục tiếp.');
+    return { id: free.rows[0].id as string, paid: false };
+  };
   /** chỉ người được cấp mã đơn mới giữ khóa đi kèm */
   const ownsCode = async (code: unknown, key: unknown) => {
     const hit = typeof code === 'string' && typeof key === 'string' && (await pool.query('select 1 from order_keys where code = $1 and key_hash = $2', [code, sha(key)])).rowCount;
     if (!hit) throw new Fail(403, 'Mã đơn này không phải do bạn tạo.');
   };
+  /** số tiền thay trang phục đã trả còn trừ được cho một đơn Trọn gói; 0 nếu đơn chưa trả hoặc đã trừ rồi */
+  const outfitCredit = async (code: string) =>
+    (
+      await pool.query(
+        `select total from orders o where code = $1 and plan = 'startup' and delivery = 'digital' and (ai_credit or ai_outfit) and status in ('paid', 'done')
+         and not exists (select 1 from orders where paid_from = o.code and status in ('pending', 'paid', 'done'))`,
+        [code],
+      )
+    ).rows[0]?.total ?? 0;
   /** bản khách nhận: bản nhân viên đã sửa nếu có, không thì bản khách tạo */
   const delivered = async (id: string) => (await readFile(path.join(folder(id), 'edited')).catch(() => null)) ?? (await readFile(path.join(folder(id), 'result')).catch(() => null));
 
@@ -450,8 +537,29 @@ export function createApp({ pool, uploads, secureCookie = false, sendMail, siteU
       publicLimit(`orders:${ip}`);
       const o = await json(req);
       await ownsCode(o.code, o.key);
-      if (o.delivery === 'print' && text(o.address).trim().length < 8) throw new Fail(400, 'Đơn in cần địa chỉ nhận hàng.');
-      await rows('insert into orders (code, owner, doc_name, size_label, plan, qty, delivery, address, notes) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [
+      // in lại từ ảnh của đơn đã trả tiền: chỉ tính tiền in và giao, đơn gốc dùng được một lần
+      const reprintOf = typeof o.reprintOf === 'string' ? o.reprintOf : null;
+      if (reprintOf) {
+        await ownsCode(reprintOf, o.reprintKey);
+        if (o.plan !== 'pro' || o.delivery !== 'print') throw new Fail(400, 'Đơn in lại phải là gói Trọn gói giao tận nhà.');
+        const src = (await pool.query("select status, delivery from orders where code = $1", [reprintOf])).rows[0];
+        if (!src || !['paid', 'done'].includes(src.status) || src.delivery === 'print') throw new Fail(400, 'Đơn gốc chưa đủ điều kiện để in lại.');
+        if ((await pool.query("select 1 from orders where reprint_of = $1 and status in ('pending', 'paid', 'done')", [reprintOf])).rowCount) throw new Fail(400, 'Đơn gốc đã được dùng để in rồi.');
+      }
+      if (o.delivery === 'print' && o.plan !== 'pro' && text(o.address).trim().length < 8) throw new Fail(400, 'Đơn in cần địa chỉ nhận hàng.');
+      // đã trả tiền thay trang phục thì đơn Trọn gói chỉ thu phần còn lại
+      const paidFrom = typeof o.outfitCode === 'string' && !reprintOf ? o.outfitCode : null;
+      let deduct = 0;
+      if (paidFrom) {
+        await ownsCode(paidFrom, o.outfitKey);
+        if (o.plan !== 'pro') throw new Fail(400, 'Chỉ đơn Trọn gói được trừ tiền thay trang phục.');
+        await cancelUnpaid(pool);
+        deduct = await outfitCredit(paidFrom);
+        if (!deduct) throw new Fail(400, 'Đơn thay trang phục này chưa trả tiền hoặc đã được trừ rồi.');
+      }
+      const aiCredit = o.aiCredit === true;
+      if (aiCredit && (o.plan !== 'startup' || o.qty !== 1 || o.delivery !== 'digital' || reprintOf)) throw new Fail(400, 'Đơn ảnh AI không hợp lệ.');
+      await rows('insert into orders (code, owner, doc_name, size_label, plan, qty, delivery, address, notes, payment, ai_credit, ai_outfit) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)', [
         o.code,
         me?.id ?? null,
         o.docName,
@@ -459,24 +567,99 @@ export function createApp({ pool, uploads, secureCookie = false, sendMail, siteU
         o.plan,
         o.qty,
         o.delivery,
-        o.address ?? null,
+        text(o.address).trim() || null,
         o.notes || null,
+        // tiền mặt chỉ dành cho đơn in giao tận nơi
+        o.payment === 'cod' && o.delivery === 'print' ? 'cod' : 'bank',
+        aiCredit,
+        o.aiOutfit === true && o.plan === 'startup' && !aiCredit,
       ]);
+      if (reprintOf) await pool.query('update orders set reprint_of = $2, total = total - (select price_pro from app_settings) * qty where code = $1', [o.code, reprintOf]);
+      if (paidFrom) await pool.query('update orders set paid_from = $2, total = greatest(total - $3::int, 0) where code = $1', [o.code, paidFrom, deduct]);
       return {};
+    }
+
+    // còn được trừ bao nhiêu tiền thay trang phục đã trả
+    if (method === 'POST' && a === 'orders' && b && c === 'credit') {
+      publicLimit(`credit:${ip}`);
+      const input = await json(req);
+      await ownsCode(b, input.key);
+      await cancelUnpaid(pool);
+      return { amount: await outfitCredit(b) };
+    }
+
+    // gói Pro: khách bổ sung địa chỉ nhận ảnh in sau khi đặt đơn; chỉ người giữ khóa của mã đơn mới sửa được
+    if (method === 'POST' && a === 'orders' && b && c === 'address') {
+      publicLimit(`address:${ip}`);
+      const input = await json(req);
+      await ownsCode(b, input.key);
+      const address = text(input.address).trim();
+      if (address.length < 8) throw new Fail(400, 'Địa chỉ cần ít nhất 8 ký tự.');
+      await pool.query("update orders set address = $1 where code = $2 and delivery = 'print'", [address.slice(0, 300), b]);
+      return { ok: true };
     }
 
     // khách (kể cả chưa đăng nhập) hỏi đơn của mình đã được xác nhận chưa: chỉ trả trạng thái và số tiền
     if (method === 'GET' && a === 'orders' && b && c === 'status') {
       publicLimit(`status:${ip}`);
-      const { rows: found } = await pool.query('select status, total from orders where code = $1', [b]);
+      await cancelUnpaid(pool, b);
+      const { rows: found } = await pool.query(
+        `select status, total, payment, fulfillment, greatest(0, extract(epoch from (created_at + make_interval(mins => $2) - now())))::int as "secondsLeft" from orders where code = $1`,
+        [b, ORDER_HOLD_MINUTES],
+      );
       if (!found[0]) throw new Fail(404, 'Không có đơn này.');
       return found[0];
+    }
+
+    // đơn của tài khoản đang đăng nhập, để vào giỏ hàng ở máy nào cũng thấy; mã ảnh chỉ trả cho chủ đơn
+    if (method === 'GET' && a === 'my-orders' && !b) {
+      if (!me) throw new Fail(401, 'Bạn cần đăng nhập.');
+      await cancelUnpaid(pool);
+      const { rows: mine } = await pool.query(
+        `select o.code, o.doc_name as "docName", o.size_label as "sizeLabel", o.plan, o.qty, o.total, o.delivery, o.payment, o.status, o.address, o.notes, o.fulfillment, o.created_at as "createdAt",
+           greatest(0, extract(epoch from (o.created_at + make_interval(mins => $2) - now())))::int as "secondsLeft",
+           (select p.id from photos p where p.order_code = o.code and p.expires_at > now() order by p.created_at limit 1) as "photoId"
+         from orders o where o.owner = $1 order by o.created_at desc limit 50`,
+        [me.id, ORDER_HOLD_MINUTES],
+      );
+      return mine;
     }
 
     // công khai: giá và tài khoản nhận tiền khách phải thấy
     if (method === 'GET' && a === 'settings' && !b) return (await pool.query(SETTINGS)).rows[0];
 
     if (method === 'GET' && a === 'catalog' && !b) return (await pool.query('select catalog from app_settings')).rows[0].catalog;
+
+    // AI ghép áo (OpenAI): ảnh gửi nguyên bytes, trả về ảnh PNG đã thay áo. Chưa cấu hình khóa thì báo 503.
+    if (method === 'GET' && a === 'ai' && b === 'status') return { ready: aiConfigured(), styles: Object.keys(AI_STYLES) };
+    if (method === 'POST' && a === 'ai' && b === 'outfit' && !c) {
+      aiLimit(`outfit:${ip}`);
+      const image = await body(req, 8 * MB);
+      const type = imageType(image);
+      if (!type) throw new Fail(400, 'Tệp phải là ảnh JPEG, PNG hoặc WebP dưới 8 MB.');
+      const use = await takeAiUse(req, res, me?.id ?? null, ip);
+      try {
+        const style = url.searchParams.get('style') ?? 'shirt-white';
+        const out = await dress(image, type, style);
+        res.writeHead(200, { 'X-Ai-Paid': use.paid ? '1' : '0', 'Content-Type': 'image/png', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+        res.end(out);
+        return undefined;
+      } catch (error) {
+        // AI lỗi thì không tính lượt
+        await pool.query('delete from ai_uses where id = $1', [use.id]);
+        if (error instanceof AiError) throw new Fail(error.status, error.message);
+        throw error;
+      }
+    }
+
+    // ảnh áo mẫu do admin tải lên: khách cần thấy để ghép lên ảnh của mình
+    if (method === 'GET' && a === 'shirts' && b && SHIRT_ID.test(b)) {
+      const data = await readFile(path.join(uploads, '_shirts', b)).catch(() => null);
+      if (!data) throw new Fail(404, 'Không có áo này.');
+      res.writeHead(200, { 'Content-Type': imageType(data) ?? 'application/octet-stream', 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' });
+      res.end(data);
+      return undefined;
+    }
 
     if (method === 'POST' && a === 'order-codes' && !b) {
       publicLimit(`codes:${ip}`);
@@ -514,6 +697,10 @@ export function createApp({ pool, uploads, secureCookie = false, sendMail, siteU
             meta.settings,
             contact,
           ]);
+          // đơn in lại dùng ảnh đã được nhân viên duyệt ở đơn gốc: không cần duyệt lần nữa
+          if (meta.orderCode && (await pool.query('select 1 from orders where code = $1 and reprint_of is not null', [meta.orderCode])).rowCount) {
+            await pool.query("insert into photo_reviews (photo_id, verdict, note) values ($1, 'approved', 'Ảnh đã được duyệt ở đơn gốc')", [id]);
+          }
         } catch (error) {
           await rm(folder(id), { recursive: true, force: true });
           throw error;
@@ -528,6 +715,22 @@ export function createApp({ pool, uploads, secureCookie = false, sendMail, siteU
           from photos p
           left join lateral (select verdict, reason, note, created_at from photo_reviews r where r.photo_id = p.id order by r.created_at desc, r.id desc limit 1) l on true
           order by p.created_at desc limit 500`);
+      }
+      // khách bổ sung email hoặc Zalo sau khi ghi nhận đơn; chỉ người giữ khóa của mã đơn mới sửa được
+      if (method === 'POST' && b === 'contact' && !c) {
+        publicLimit(`contact:${ip}`);
+        const input = await json(req);
+        await ownsCode(input.orderCode, input.orderKey);
+        const mail = cleanContact(text(input.email));
+        const rawPhone = text(input.phone).trim();
+        const phone = rawPhone === '' ? null : cleanContact(rawPhone);
+        if (!mail || !mail.includes('@')) throw new Fail(400, 'Email không hợp lệ.');
+        if (rawPhone !== '' && (!phone || phone.includes('@'))) throw new Fail(400, 'Số Zalo không hợp lệ.');
+        const note = text(input.notes).trim().slice(0, 500);
+        // email để gửi ảnh; số điện thoại/Zalo và ghi chú đi cùng đơn để nhân viên thấy
+        await pool.query('update photos set contact = $1 where order_code = $2', [mail, input.orderCode]);
+        await pool.query('update orders set notes = $1 where code = $2', [[note, phone ? `SĐT/Zalo: ${phone}` : ''].filter(Boolean).join(' | ') || null, input.orderCode]);
+        return { ok: true };
       }
       if (b && !UUID.test(b)) throw new Fail(404, 'Không có ảnh này.');
       // khách xem kết quả kiểm tra ảnh của mình. Mã ảnh là chuỗi ngẫu nhiên chỉ người tải ảnh lên nhận được;
@@ -610,6 +813,7 @@ export function createApp({ pool, uploads, secureCookie = false, sendMail, siteU
         const before = (await pool.query(SETTINGS)).rows[0];
         const next: Record<string, unknown> = {
           priceStartup: whole(i.priceStartup),
+          priceAi: whole(i.priceAi ?? before.priceAi),
           pricePro: whole(i.pricePro),
           printFee: whole(i.printFee),
           shipFee: whole(i.shipFee),
@@ -624,9 +828,9 @@ export function createApp({ pool, uploads, secureCookie = false, sendMail, siteU
         // ràng buộc trong bảng chặn giá trị ngoài khoảng cho phép
         await pool.query(
           `with saved as (update app_settings set price_startup = $1, price_pro = $2, print_fee = $3, ship_fee = $4, retention_days = $5,
-             bank_id = $6, bank_name = $7, bank_account = $8, bank_holder = $9, updated_at = now() returning 1)
+             bank_id = $6, bank_name = $7, bank_account = $8, bank_holder = $9, price_ai = $12, updated_at = now() returning 1)
            insert into audit_log (actor, action, target) select $10, 'settings:update', $11 from saved`,
-          [...Object.values(next), me.id, changes.join('; ')],
+          [next.priceStartup, next.pricePro, next.printFee, next.shipFee, next.retentionDays, next.bankId, next.bankName, next.bankAccount, next.bankHolder, me.id, changes.join('; '), next.priceAi],
         );
         return {};
       }
@@ -638,6 +842,21 @@ export function createApp({ pool, uploads, secureCookie = false, sendMail, siteU
           JSON.stringify(next),
           me.id,
         ]);
+        return {};
+      }
+      // ảnh áo mẫu: Admin tải lên hoặc xóa; thông số đặt áo nằm trong danh mục
+      if (b === 'shirts' && c && SHIRT_ID.test(c) && (method === 'PUT' || method === 'DELETE')) {
+        if (!me) throw new Fail(401, 'Bạn chưa đăng nhập.');
+        if (!TOP.includes(me.role)) throw new Fail(403, 'Chỉ Admin được đổi trang phục.');
+        const file = path.join(uploads, '_shirts', c);
+        if (method === 'DELETE') {
+          await rm(file, { force: true });
+          return {};
+        }
+        const data = await body(req, 4 * MB);
+        if (!imageType(data)) throw new Fail(400, 'Tệp phải là ảnh PNG, JPEG hoặc WebP dưới 4 MB.');
+        await mkdir(path.dirname(file), { recursive: true });
+        await writeFile(file, data);
         return {};
       }
       if (method === 'GET' && b === 'report') {
@@ -779,14 +998,17 @@ export function createApp({ pool, uploads, secureCookie = false, sendMail, siteU
           const latest = `select distinct on (photo_id) photo_id, verdict, reason, note, reviewer, created_at from photo_reviews order by photo_id, created_at desc, id desc`;
           const where = `(case when $1 = 'all' then true when $1 = 'pending' then l.verdict is null and p.expires_at > now() else l.verdict = $1 end)
             and ($2::text is null or u.email ilike $2 or p.order_code ilike $2 or p.id::text ilike $2 or p.doc_name ilike $2 or p.contact ilike $2)
-            and ($3::date is null or ${LOCAL('p.created_at')} >= $3) and ($4::date is null or ${LOCAL('p.created_at')} <= $4)`;
+            and ($3::date is null or ${LOCAL('p.created_at')} >= $3) and ($4::date is null or ${LOCAL('p.created_at')} <= $4)
+            and p.order_code = any($5::text[])`;
+          // chỉ ảnh của đơn đã thanh toán (hoặc đơn tiền mặt thu khi giao) mới vào hàng kiểm duyệt; đọc mã đơn ngoài RLS vì nhân viên kiểm duyệt có thể không có quyền xem đơn
+          const paidCodes = (await pool.query("select code from orders where status in ('paid', 'done') or (payment = 'cod' and status = 'pending')")).rows.map((r) => r.code as string);
           // ảnh chưa đạt mà nhân viên đã sửa sau lần duyệt đó thì coi như chờ duyệt lại
           const current = `l.photo_id = p.id and (l.verdict = 'approved' or p.edited_at is null or p.edited_at <= l.created_at)`;
           const from = `from photos p left join users u on u.id = p.owner left join (${latest}) l on ${current} left join users r on r.id = l.reviewer where ${where}`;
           const from_ = sp.get('from') || null;
           const to = sp.get('to') || null;
           if ([from_, to].some((d) => d && (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d))))) throw new Fail(400, 'Ngày không hợp lệ.');
-          const args = [status, like(sp.get('q')), from_, to];
+          const args = [status, like(sp.get('q')), from_, to, paidCodes];
           const [{ n }] = await rows(`select count(*)::int as n ${from}`, args);
           const items = await rows(
             `select p.id, p.order_code, p.doc_name, p.size_label, p.created_at, p.edited_at, p.expires_at, p.contact, u.email as owner_email,
@@ -802,7 +1024,8 @@ export function createApp({ pool, uploads, secureCookie = false, sendMail, siteU
                count(*) filter (where l.verdict = 'redo')::int as redo,
                (select coalesce(round((avg(extract(epoch from (f.first - ph.created_at))) / 3600)::numeric, 1), 0)::float8
                 from (select photo_id, min(created_at) as first from photo_reviews group by 1) f join photos ph on ph.id = f.photo_id) as avg_wait_hours
-             from photos p left join (${latest}) l on ${current}`,
+             from photos p left join (${latest}) l on ${current} where p.order_code = any($1::text[])`,
+            [paidCodes],
           );
           return { items, total: n, page, size, summary: stats };
         }
@@ -874,15 +1097,17 @@ export function createApp({ pool, uploads, secureCookie = false, sendMail, siteU
           const status = sp.get('status') || null;
           const delivery = sp.get('delivery') || null;
           if ((status && !ORDER_STATUSES.includes(status)) || (delivery && !['digital', 'print'].includes(delivery))) throw new Fail(400, 'Bộ lọc không hợp lệ.');
+          const fulfillment = sp.get('fulfillment') || null;
+          if (fulfillment && !['new', 'printed', 'shipping', 'delivered'].includes(fulfillment)) throw new Fail(400, 'Bộ lọc không hợp lệ.');
           const from = sp.get('from') || null;
           const to = sp.get('to') || null;
           if ([from, to].some((d) => d && (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d))))) throw new Fail(400, 'Ngày không hợp lệ.');
           const { page, size, offset } = paging(sp);
           const all = sp.get('all') === '1';
-          const where = `($4::date is null or ${LOCAL('o.created_at')} >= $4) and ($5::date is null or ${LOCAL('o.created_at')} <= $5)
+          const where = `($6::text is null or (case when $6 = 'new' then o.fulfillment is null and o.status in ('pending', 'paid') else o.fulfillment = $6 end)) and ($4::date is null or ${LOCAL('o.created_at')} >= $4) and ($5::date is null or ${LOCAL('o.created_at')} <= $5)
             and ($1::text is null or o.status = $1) and ($2::text is null or o.delivery = $2)
             and ($3::text is null or o.code ilike $3 or o.doc_name ilike $3 or u.email ilike $3 or u.full_name ilike $3)`;
-          const args = [status, delivery, like(sp.get('q')), from, to];
+          const args = [status, delivery, like(sp.get('q')), from, to, fulfillment];
           const [{ n }] = await rows(`select count(*)::int as n from orders o left join users u on u.id = o.owner where ${where}`, args);
           const items = await rows(
             `select o.*, u.email as customer_email, u.full_name as customer_name,
@@ -898,6 +1123,17 @@ export function createApp({ pool, uploads, secureCookie = false, sendMail, siteU
         if (method === 'PATCH' && c) {
           const input = await json(req);
           allow(me, input.status === 'refunded' ? 'orders.refund' : 'orders.update');
+          // tiến độ đơn in: đã in, đang giao, giao xong; giao xong thì đơn hoàn tất (đơn tiền mặt được ghi nhận đã thu tiền ở bước này)
+          if (input.fulfillment !== undefined) {
+            if (!['printed', 'shipping', 'delivered'].includes(input.fulfillment)) throw new Fail(400, 'Tiến độ không hợp lệ.');
+            await as(async (q) => {
+              const r = await q.query("update orders set fulfillment = $2, status = case when $2 = 'delivered' and (status = 'paid' or (status = 'pending' and payment = 'cod')) then 'done' else status end where code = $1 and delivery = 'print'", [c, input.fulfillment]);
+              if (!r.rowCount) throw new Fail(404, 'Không có đơn in này.');
+            });
+            // đơn tiền mặt: giao xong mới thu tiền, lúc này ảnh số mới được mở
+            if (input.fulfillment === 'delivered') void mailApproved('p.order_code', c);
+            return {};
+          }
           await as(async (q) => {
             if (!(await q.query('update orders set status = $2 where code = $1', [c, input.status])).rowCount) throw new Fail(404, 'Không có đơn này.');
           });

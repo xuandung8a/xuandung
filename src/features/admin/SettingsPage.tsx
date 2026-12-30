@@ -49,7 +49,7 @@ function Form({ saved, editable, save, error }: { saved: Settings; editable: boo
     setDraft({ ...draft, [key]: value });
     setDone(false);
   };
-  const money = (key: 'priceStartup' | 'pricePro' | 'printFee' | 'shipFee', label: string, hint: string) => (
+  const money = (key: 'priceStartup' | 'priceAi' | 'pricePro' | 'printFee' | 'shipFee', label: string, hint: string) => (
     <Row label={label} hint={hint}>
       <span className={box}>
         <input
@@ -87,8 +87,9 @@ function Form({ saved, editable, save, error }: { saved: Settings; editable: boo
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <div className="space-y-4">
           <Section icon={Tag} title="Giá bán" note="Áp dụng cho đơn đặt sau khi lưu, đơn cũ giữ nguyên giá">
-            {money('priceStartup', 'Gói Start up', 'Giá mỗi ảnh')}
-            {money('pricePro', 'Gói Pro', 'Giá mỗi combo')}
+            {money('priceAi', 'Thay trang phục', 'Giá mỗi ảnh')}
+            {money('priceStartup', 'Thêm kiểm duyệt', 'Cộng thêm mỗi ảnh')}
+            {money('pricePro', 'Gói Trọn gói', 'Giá mỗi combo')}
             {money('printFee', 'Tiền in', 'Mỗi đơn in')}
             {money('shipFee', 'Phí giao', 'Mỗi đơn in')}
           </Section>

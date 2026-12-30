@@ -1,6 +1,6 @@
 /** Chạy backend: npm run server. Mặc định chỉ nghe trên máy này (127.0.0.1:8787). */
 import { fileURLToPath } from 'node:url';
-import { createApp, purgeExpired } from './app.ts';
+import { cancelUnpaid, createApp, purgeExpired } from './app.ts';
 import { makePool, pendingMigrations } from './db.ts';
 import { smtpMailer } from './mail.ts';
 
@@ -27,6 +27,8 @@ const purge = () =>
     .catch((error: Error) => console.error(`Không dọn được ảnh quá hạn: ${error.message}`));
 await purge();
 setInterval(purge, 60 * 60_000);
+// hủy đơn chờ chuyển khoản quá 15 phút, mỗi phút một lần
+setInterval(() => cancelUnpaid(pool).catch((error: Error) => console.error(`Không hủy được đơn quá hạn: ${error.message}`)), 60_000);
 
 const sendMail = smtpMailer();
 if (!sendMail) console.log('Chưa cấu hình SMTP trong .env nên không gửi email cho khách.');

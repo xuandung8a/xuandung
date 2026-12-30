@@ -131,6 +131,7 @@ export function ExplainerVideo() {
         
         {/* Main Video Container */}
         <div 
+          id="demo-video-frame"
           ref={containerRef}
           onClick={togglePause}
           className={`relative w-full h-[640px] md:h-[700px] bg-white rounded-2xl overflow-hidden shadow-[0_20px_60px_rgba(37,99,235,0.12)] border-2 border-slate-300 cursor-pointer group/video`}
@@ -321,7 +322,7 @@ function Scene1() {
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.2 }}
-        className="absolute top-10 md:top-14 w-full flex flex-col items-center text-center z-30 px-4"
+        className="absolute top-[3.75rem] md:top-14 w-full flex flex-col items-center text-center z-30 px-4"
       >
         <h2 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2">Chụp hoặc tải ảnh lên</h2>
         <div className="w-10 h-[2px] bg-[#fbbf24] mb-3"></div>
@@ -665,7 +666,7 @@ function Scene2() {
         transition={{ delay: 0.3, duration: 0.8 }}
         className="absolute top-12 md:top-16 text-center z-50 w-full px-4 flex flex-col items-center"
       >
-        <h2 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2">
+        <h2 className="text-[#111827] text-[24px] md:text-[32px] font-medium leading-[1.25] mb-2 max-md:[text-wrap:balance]">
           Phân tích <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-400">sinh trắc học</span>
         </h2>
         <div className="w-10 h-[2px] bg-[#fbbf24] mb-3"></div>
@@ -914,7 +915,7 @@ function Scene3() {
         transition={{ delay: 0.2 }}
         className="absolute top-16 md:top-20 text-center z-50 w-full px-4 flex flex-col items-center"
       >
-        <h2 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2">
+        <h2 className="text-[#111827] text-[24px] md:text-[32px] font-medium leading-[1.25] mb-2 max-md:[text-wrap:balance]">
           Xóa nền <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-400">trong vài giây</span>
         </h2>
         <div className="w-10 h-[2px] bg-[#fbbf24] mb-3"></div>
@@ -986,7 +987,7 @@ function Scene4() {
         transition={{ delay: 0.2 }}
         className="absolute top-16 md:top-20 text-center z-50 w-full px-4 flex flex-col items-center"
       >
-        <h2 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2">Tự động thay trang phục</h2>
+        <h2 className="text-[#111827] text-[24px] md:text-[32px] font-medium leading-[1.25] mb-2 max-md:[text-wrap:balance]">Tự động thay trang phục</h2>
         <div className="w-10 h-[2px] bg-[#fbbf24] mb-3"></div>
         <p className="text-[#64748b] text-[13.5px] md:text-[14px] font-normal max-w-full">Phù hợp từng loại giấy tờ.</p>
       </motion.div>
@@ -1049,7 +1050,7 @@ function Scene5() {
         transition={{ delay: 0.2 }}
         className="absolute top-16 md:top-20 text-center z-50 w-full px-4 flex flex-col items-center"
       >
-        <h2 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2">Căn Chỉnh Theo Tiêu Chuẩn Quốc Tế</h2>
+        <h2 className="text-[#111827] text-[24px] md:text-[32px] font-medium leading-[1.25] mb-2 max-md:[text-wrap:balance]">Căn Chỉnh Theo Tiêu Chuẩn Quốc Tế</h2>
         <div className="w-10 h-[2px] bg-[#fbbf24] mb-3"></div>
         <p className="text-[#64748b] text-[13.5px] md:text-[14px] font-normal max-w-2xl mx-auto leading-relaxed">Tự động căn chỉnh tỷ lệ khuôn mặt và bố cục ảnh theo tiêu chuẩn quốc tế.</p>
       </motion.div>
@@ -1212,7 +1213,7 @@ function Scene6() {
         transition={{ delay: 0.2 }}
         className="absolute top-16 md:top-20 text-center z-50 w-full px-4 flex flex-col items-center"
       >
-        <h2 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2">Kiểm Duyệt Bởi Chuyên Gia</h2>
+        <h2 className="text-[#111827] text-[24px] md:text-[32px] font-medium leading-[1.25] mb-2 max-md:[text-wrap:balance]">Kiểm Duyệt Bởi Chuyên Gia</h2>
         <div className="w-10 h-[2px] bg-[#fbbf24] mb-3"></div>
         <p className="text-[#64748b] text-[13.5px] md:text-[14px] font-normal max-w-2xl mx-auto leading-relaxed">Chuyên gia PixaID xác minh thủ công từng bức ảnh trước khi bàn giao</p>
       </motion.div>

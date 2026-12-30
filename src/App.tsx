@@ -1,4 +1,4 @@
-﻿import { Routes, Route } from 'react-router-dom';
+﻿import { Routes, Route, Navigate } from 'react-router-dom';
 
 // Layout
 import { PageWrapper } from './components/layout/PageWrapper';
@@ -12,6 +12,7 @@ import { Edit } from './pages/Edit';
 import { Export } from './pages/Export';
 import { Pricing } from './pages/Pricing';
 import { Business } from './pages/Business';
+import { Orders } from './pages/Orders';
 
 import { PolicyCenter } from './pages/PolicyCenter';
 import { HelpCenter } from './pages/HelpCenter';
@@ -43,7 +44,6 @@ import { StaffPage } from './pages/StaffPage';
 
 // Pages placeholders
 function Checkout() { return <div>Checkout Page</div>; }
-function Tracking() { return <div>Tracking Page</div>; }
 function Dashboard() { return <div>Dashboard Page</div>; }
 function MyPhotos() { return <div>My Photos Page</div>; }
 
@@ -62,7 +62,8 @@ function App() {
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/nhan-vien" element={<StaffPage />} />
         <Route path="/checkout" element={<Checkout />} />
-        <Route path="/tracking" element={<Tracking />} />
+        <Route path="/don-hang" element={<Orders />} />
+        <Route path="/tracking" element={<Navigate to="/don-hang" replace />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/dashboard/photos" element={<MyPhotos />} />
         <Route path="/business" element={<Business />} />

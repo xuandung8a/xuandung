@@ -6,7 +6,7 @@ import { services, tools } from '../components/layout/productsData';
 
 const INK = '#1B1B1F';
 const NAVY = '#0A1B2B';
-const YELLOW = '#F7B500';
+const YELLOW = 'var(--px-accent)';
 const BODY = '#3F4650';
 const FONT = "'Montserrat', Inter, ui-sans-serif, system-ui, sans-serif";
 
@@ -30,9 +30,9 @@ const o = { stroke: INK, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin:
 function DoodleTarget({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden>
-      <circle cx="22" cy="27" r="15" fill={YELLOW} {...o} />
+      <circle cx="22" cy="27" r="15" style={{ fill: YELLOW }} {...o} />
       <circle cx="22" cy="27" r="9" fill="#fff" {...o} />
-      <circle cx="22" cy="27" r="3.5" fill={YELLOW} {...o} />
+      <circle cx="22" cy="27" r="3.5" style={{ fill: YELLOW }} {...o} />
       <path d="M24 25 41 9M35 6l7 1-1 7" fill="none" {...o} />
     </svg>
   );
@@ -41,7 +41,7 @@ function DoodleTarget({ className = '' }: { className?: string }) {
 function DoodleBubble({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 52 48" className={className} aria-hidden>
-      <path d="M6 8h38a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H28l-9 8v-8H6a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4Z" fill={YELLOW} {...o} />
+      <path d="M6 8h38a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H28l-9 8v-8H6a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4Z" style={{ fill: YELLOW }} {...o} />
       <path d="M26 30c-8-5-9-9-6-11 2-1 4 0 6 3 2-3 4-4 6-3 3 2 2 6-6 11Z" fill="#fff" {...o} strokeWidth={1.6} />
     </svg>
   );
@@ -50,7 +50,7 @@ function DoodleBubble({ className = '' }: { className?: string }) {
 function DoodleFlash({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 56" className={className} aria-hidden>
-      <rect x="10" y="16" width="38" height="30" rx="7" fill={YELLOW} {...o} />
+      <rect x="10" y="16" width="38" height="30" rx="7" style={{ fill: YELLOW }} {...o} />
       <path d="M20 16l4-7h12l4 7" fill="none" {...o} />
       <circle cx="29" cy="31" r="9" fill="#fff" {...o} />
       <circle cx="29" cy="31" r="3.5" fill={INK} />
@@ -66,7 +66,7 @@ const pipeline = [
   { title: 'Chọn loại giấy tờ', text: 'Chọn giấy tờ hoặc kích thước cần dùng. PixaID tự đặt khung cắt đúng quy định.', img: '/step-1-giay-to.png' },
   { title: 'Chuẩn bị ảnh', text: 'Sau khi chụp bằng điện thoại, hệ thống tách nền và căn khuôn mặt theo từng loại giấy tờ.', img: '/step-2-chuan-bi.png' },
   { title: 'Kiểm tra bằng AI', text: 'Xem kết quả kiểm tra phông nền, ánh sáng, vị trí khuôn mặt theo loại ảnh đã chọn.', img: '/step-3-kiem-tra.png' },
-  { title: 'Tải ảnh về', text: 'Tải ảnh để nộp trực tuyến hoặc mang đi in. Dịch vụ giao ảnh in sắp ra mắt.', img: '/step-4-tai-ve.png' },
+  { title: 'Tải ảnh về', text: 'Tải ảnh để nộp trực tuyến hoặc mang đi in.', img: '/step-4-tai-ve.png' },
 ];
 
 const stats = [
@@ -89,7 +89,7 @@ export function Products() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="bg-white pt-[72px]" style={{ fontFamily: FONT, color: INK }}>
+      <main className="bg-white pt-[72px] [--px-accent:#F7B500] max-md:[--px-accent:#1646E8]" style={{ fontFamily: FONT, color: INK }}>
         <style>{`@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');`}</style>
         <script
           type="application/ld+json"
@@ -122,7 +122,7 @@ export function Products() {
               </p>
               <Link
                 to="/upload"
-                className="mt-8 flex h-[52px] items-center justify-center rounded-full px-10 text-[16px] font-bold text-black transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900"
+                className="mt-8 flex h-[52px] items-center justify-center rounded-full px-10 text-[16px] font-bold text-black max-md:text-white transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900"
                 style={{ backgroundColor: YELLOW }}
               >
                 Tạo ảnh thẻ ngay

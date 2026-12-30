@@ -9,6 +9,7 @@
     "db:setup": "node --env-file-if-exists=.env server/setup.ts",
     "db:admin": "node --env-file-if-exists=.env server/create-admin.ts",
     "mail:test": "node --env-file-if-exists=.env server/test-mail.ts",
+    "ai:test": "node --env-file-if-exists=.env server/test-ai.ts",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",

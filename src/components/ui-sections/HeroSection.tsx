@@ -1,4 +1,5 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ShieldCheck, ScanFace, Sparkles, Move3d, Scissors, Lightbulb, UserCheck } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -19,11 +20,41 @@ export function HeroSection() {
     return count;
   }, []);
 
+  // điện thoại: cuộn qua nút chính thì hiện thanh "Tạo ảnh miễn phí" cố định ở đáy màn hình
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const [pastCta, setPastCta] = useState(false);
+  const [footerInView, setFooterInView] = useState(false);
+  // Thanh cố định chỉ hiện khi đã cuộn qua nút chính, và ẩn khi chân trang xuất hiện để không che chữ
+  const showBar = pastCta && !footerInView;
+  // báo cho nút "Liên hệ" nổi biết thanh cố định đang hiện để nó nâng lên, tránh che thanh
+  useEffect(() => {
+    const root = document.documentElement;
+    if (showBar) root.setAttribute('data-sticky-cta', '');
+    else root.removeAttribute('data-sticky-cta');
+    return () => root.removeAttribute('data-sticky-cta');
+  }, [showBar]);
+  useEffect(() => {
+    const el = ctaRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setPastCta(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    io.observe(el);
+    const footer = document.querySelector('footer');
+    let fio: IntersectionObserver | undefined;
+    if (footer) {
+      fio = new IntersectionObserver(([e]) => setFooterInView(e.isIntersecting), { threshold: 0 });
+      fio.observe(footer);
+    }
+    return () => {
+      io.disconnect();
+      fio?.disconnect();
+    };
+  }, []);
+
   const formattedCountText = userCount.toLocaleString('vi-VN') + '+';
   const shortCountText = Math.floor(userCount / 1000) + 'k+';
 
   return (
-    <section className="relative pt-20 lg:pt-24 pb-16 overflow-hidden bg-transparent">
+    <section className="relative pt-24 lg:pt-24 pb-16 overflow-hidden bg-transparent">
       {/* Professional SaaS Background Layer */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
         {/* Only a subtle blue glow at the bottom right corner, exactly like Ladipage */}
@@ -57,58 +88,73 @@ export function HeroSection() {
       <div className="max-w-[1600px] w-full mx-auto px-4 lg:px-8 z-10 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
 
         {/* Left Side: Content */}
-        <div className="lg:col-span-7 flex flex-col relative z-20 lg:mt-4 xl:mt-6">
+        <div className="lg:col-span-7 flex flex-col items-center text-center relative z-20 lg:mt-4 lg:items-start lg:text-left xl:mt-6">
+          <div className="max-sm:flex max-sm:w-full max-sm:flex-col max-sm:items-center sm:contents">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           >
-            <h1 className="text-[44px] md:text-5xl lg:text-[64px] font-normal leading-[1.15] text-slate-900 max-w-[650px] [text-wrap:balance]">
+            <h1 className="mx-auto max-w-[650px] text-[40px] max-sm:text-[clamp(32px,9.2vw,38px)] max-sm:font-medium max-sm:leading-[1.14] font-normal leading-[1.18] text-slate-900 [text-wrap:balance] sm:text-[44px] md:text-5xl lg:mx-0 lg:text-[64px] lg:leading-[1.15]">
               Công cụ tạo ảnh thẻ chuẩn quốc tế
             </h1>
-            <div className="w-16 h-[2px] bg-amber-400 mt-6 mb-8"></div>
+            <div className="mx-auto mb-5 mt-4 max-sm:mb-[18px] max-sm:mt-5 max-sm:h-[2px] max-sm:w-[60px] h-[2px] w-14 bg-amber-400 max-sm:bg-[#1646E8] lg:mx-0 lg:mb-8 lg:mt-6 lg:w-16"></div>
           </motion.div>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="text-lg md:text-[22px] text-slate-800 mb-10 leading-[1.6] font-light max-w-[700px] xl:max-w-[800px] pr-4 lg:pr-0"
+            className="mb-7 max-sm:mb-5 w-full max-w-[360px] max-sm:max-w-none text-[15px] max-sm:px-1.5 max-sm:text-[15.5px] max-sm:leading-[1.75] max-sm:[text-wrap:balance] sm:text-[16px] font-normal leading-[1.7] text-slate-800 [text-wrap:balance] max-sm:[text-wrap:balance] md:max-w-[700px] md:text-[22px] md:leading-[1.6] md:[text-wrap:wrap] lg:mb-10 lg:pr-0 lg:font-light xl:max-w-[800px]"
           >
-            Chỉ cần một tấm selfie. PixaID tạo ảnh thẻ <br className="hidden md:block" /> chuẩn quốc tế trong 30 giây và kiểm duyệt trước khi gửi đến bạn.
+            <span className="sm:hidden">Chỉ cần một tấm selfie. PixaID giúp bạn tạo ảnh thẻ chuyên nghiệp trong 30 giây, với quy trình kiểm duyệt trước khi bàn giao.</span>
+            <span className="max-sm:hidden">Chỉ cần một tấm selfie. PixaID tạo ảnh thẻ<br /> chuẩn quốc tế trong 30 giây và nhân viên<br className="md:hidden" /> kiểm duyệt trước khi gửi đến bạn.</span>
           </motion.div>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col sm:flex-row gap-4 mb-6"
+            className="mb-6 max-sm:mb-0 grid w-full grid-cols-1 gap-3 max-sm:gap-0.5 sm:flex sm:w-auto sm:flex-row sm:gap-4"
           >
-            <div className="relative group w-full sm:w-auto">
-              <Button size="lg" className="relative w-full sm:w-auto rounded-full h-[64px] px-8 text-left bg-slate-900 text-white shadow-xl shadow-slate-900/20 hover:bg-indigo-600 hover:shadow-indigo-500/30 hover:scale-[1.02] transition-all duration-300" asChild>
-                <Link to="/upload" className="flex items-center justify-between gap-6">
-                  <div className="flex flex-col py-1">
-                    <span className="text-[17px] font-bold leading-tight">Tạo ảnh miễn phí</span>
-                    <span className="text-[13px] font-medium text-slate-400 group-hover:text-indigo-200 transition-colors">Không cần đăng ký</span>
+            <div ref={ctaRef} className="relative group min-w-0 flex-1 max-sm:w-full max-sm:flex-none sm:w-auto sm:flex-none">
+              <Button size="lg" className="relative h-[56px] sm:h-[64px] max-sm:active:scale-[0.98] max-sm:active:bg-slate-800 w-full rounded-full px-3 max-sm:pl-6 max-sm:pr-6 sm:px-8 text-left sm:h-[64px] sm:w-auto sm:px-8 bg-slate-900 text-white shadow-xl shadow-slate-900/20 hover:bg-indigo-600 hover:shadow-indigo-500/30 hover:scale-[1.02] transition-all duration-300" asChild>
+                <Link to="/upload" className="flex items-center justify-center gap-4 max-sm:w-full max-sm:justify-between sm:justify-between sm:gap-6">
+                  <div className="flex flex-col items-center py-1 max-sm:flex-1 sm:items-start">
+                    <span className="whitespace-nowrap text-[15px] font-bold leading-tight sm:text-[17px]">Tạo ảnh miễn phí</span>
+                    <span className="hidden sm:block text-[13px] font-medium text-slate-400 group-hover:text-indigo-200 transition-colors">Không cần đăng ký</span>
                   </div>
-                  <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white/20 transition-colors">
-                    <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform text-white" />
+                  <div className="flex max-sm:hidden h-[34px] w-[34px] sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white sm:bg-white/10 transition-colors sm:group-hover:bg-white/20">
+                    <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform text-slate-900 sm:text-white" />
                   </div>
                 </Link>
               </Button>
             </div>
 
-            <Button size="lg" variant="outline" className="rounded-full h-[64px] px-8 text-[17px] font-bold bg-white border-2 border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400 shadow-sm transition-all duration-300 hover:scale-[1.03] hover:shadow-md flex items-center justify-center" asChild>
-              <a href="#demo-video">Cách Hoạt Động</a>
+            <Button size="lg" variant="outline" className="h-[44px] min-w-0 whitespace-nowrap rounded-full px-3 text-[15px] max-sm:text-[13px] font-bold max-sm:border-0 max-sm:bg-transparent max-sm:shadow-none max-sm:underline max-sm:underline-offset-4 sm:flex-none sm:px-8 sm:h-[64px] sm:w-auto sm:text-[17px] bg-white border-2 border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400 shadow-sm transition-all duration-300 hover:scale-[1.03] hover:shadow-md flex items-center justify-center" asChild>
+              <a
+                href="#demo-video"
+                onClick={(e) => {
+                  // Điện thoại: cuộn để thấy trọn khung video (bỏ qua phần tiêu đề phía trên)
+                  const frame = document.getElementById('demo-video-frame');
+                  if (frame && window.matchMedia('(max-width: 767px)').matches) {
+                    e.preventDefault();
+                    const top = frame.getBoundingClientRect().top + window.scrollY - 76;
+                    window.scrollTo({ top, behavior: 'smooth' });
+                  }
+                }}
+              >Cách Hoạt Động</a>
             </Button>
           </motion.div>
+
+          </div>
 
           {/* Social Proof */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1, delay: 0.5 }}
-            className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mt-2"
+            className="mt-2 max-sm:mt-[clamp(24px,8vw,32px)] flex flex-col items-center gap-3 sm:flex-row sm:gap-4"
           >
             {/* Avatar Group */}
             <div className="flex -space-x-3">
@@ -118,32 +164,32 @@ export function HeroSection() {
                 "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=64&h=64",
                 "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=64&h=64",
               ].map((src, i) => (
-                <div key={i} className="w-10 h-10 rounded-full border-2 border-white overflow-hidden bg-slate-100 shadow-sm">
+                <div key={i} className="w-12 h-12 sm:w-10 sm:h-10 rounded-full border-2 border-white overflow-hidden bg-slate-100 shadow-sm">
                   <img src={src} alt="User" className="w-full h-full object-cover" />
                 </div>
               ))}
-              <div className="w-10 h-10 rounded-full border-2 border-white bg-slate-50 flex items-center justify-center text-[11px] font-bold text-slate-600 shadow-sm z-10">
+              <div className="w-12 h-12 sm:w-10 sm:h-10 rounded-full border-2 border-white bg-slate-50 flex items-center justify-center text-[11px] font-bold text-slate-600 shadow-sm z-10">
                 {shortCountText}
               </div>
             </div>
             
             {/* Text & Rating */}
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1 text-amber-400 text-[14px]">
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                <span className="text-slate-800 font-bold ml-1">4.9/5</span>
+            <div className="flex flex-col items-center sm:items-start">
+              <div className="flex items-center gap-1 text-amber-400 max-sm:text-[#1646E8] text-[14px]">
+                <svg className="h-[18px] w-[18px] fill-current sm:h-4 sm:w-4" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <svg className="h-[18px] w-[18px] fill-current sm:h-4 sm:w-4" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <svg className="h-[18px] w-[18px] fill-current sm:h-4 sm:w-4" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <svg className="h-[18px] w-[18px] fill-current sm:h-4 sm:w-4" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <svg className="h-[18px] w-[18px] fill-current sm:h-4 sm:w-4" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <span className="text-slate-800 font-bold ml-1 max-sm:text-[18px]">4.9/5</span>
               </div>
-              <p className="text-[14px] text-slate-600 mt-0.5 font-medium">Được tin dùng bởi <span className="font-bold text-slate-900">{formattedCountText}</span> khách hàng</p>
+              <p className="mt-0.5 max-sm:mt-1.5 text-[15px] max-sm:text-[13px] font-medium text-slate-600 sm:text-[14px]">Được tin dùng bởi <span className="font-bold text-slate-900">{formattedCountText}</span> khách hàng</p>
             </div>
           </motion.div>
         </div>
 
         {/* Right Side: Visualizer */}
-        <div className="lg:col-span-5 relative z-20 hidden lg:flex items-start justify-center self-center pt-4 lg:pt-8 xl:pt-10 lg:ml-2 xl:-ml-4 perspective-[1200px]">
+        <div className="lg:col-span-5 relative z-20 flex items-start justify-center self-center pt-2 lg:pt-8 xl:pt-10 lg:ml-2 xl:-ml-4 perspective-[1200px]">
           
           {/* BACKGROUND DECORATIONS (HUD & GRID) */}
           <div className="absolute inset-0 pointer-events-none z-0">
@@ -158,13 +204,24 @@ export function HeroSection() {
             />
           </div>
 
-          <div className="w-[350px] h-[350px] xl:w-[450px] xl:h-[450px] flex items-center justify-center relative z-10">
-            <div className="scale-[0.6] lg:scale-[0.6] xl:scale-[0.7] flex items-center justify-center transform origin-center">
+          <div className="w-[330px] h-[330px] sm:w-[350px] sm:h-[350px] xl:w-[450px] xl:h-[450px] flex items-center justify-center relative z-10">
+            <div className="scale-[0.46] sm:scale-[0.6] lg:scale-[0.6] xl:scale-[0.7] flex items-center justify-center transform origin-center">
               <RightSideVisuals />
             </div>
           </div>
         </div>
       </div>
+      {createPortal(
+        <div
+          aria-hidden={!showBar}
+          className={`fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.18)] backdrop-blur transition-transform duration-300 md:hidden ${showBar ? 'translate-y-0' : 'pointer-events-none translate-y-full'}`}
+        >
+          <Link to="/upload" tabIndex={showBar ? 0 : -1} className="flex h-[58px] w-full items-center justify-center rounded-full bg-slate-900 text-[16px] font-bold text-white shadow-md shadow-slate-900/20 transition-colors active:bg-indigo-600">
+            Tạo ảnh miễn phí
+          </Link>
+        </div>,
+        document.body,
+      )}
     </section>
   );
 }

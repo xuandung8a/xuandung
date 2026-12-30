@@ -151,7 +151,7 @@ export function FAQSection() {
         
         {/* Header */}
         <div className="text-center max-w-4xl mx-auto mb-6 md:mb-8 flex flex-col items-center">
-          <h2 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2 whitespace-normal sm:whitespace-nowrap">
+          <h2 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2 whitespace-nowrap max-md:text-[22px]">
             Giải đáp trước khi bạn tạo ảnh
           </h2>
           <p className="text-[#64748b] text-[13.5px] md:text-[14px] font-normal w-full text-center max-w-[800px]">

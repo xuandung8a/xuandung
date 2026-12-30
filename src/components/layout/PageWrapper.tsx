@@ -2,6 +2,8 @@
 import { useEffect } from 'react';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { TrustBar } from './TrustBar';
+import { FloatingContactButton } from './FloatingContactButton';
 import { track } from '../../lib/backend';
 
 // Màn đăng nhập/đăng ký và trang làm việc có khung riêng: không hiện header và footer
@@ -22,10 +24,12 @@ export function PageWrapper() {
   return (
     <div className="flex min-h-screen flex-col bg-background selection:bg-primary/20 selection:text-primary">
       {!bare && <Header />}
-      <main className="flex-1">
+      {pathname === '/' && <TrustBar />}
+      <main className={`flex-1 ${pathname === '/' ? 'pt-9' : ''}`}>
         <Outlet />
       </main>
       {!noFooter && <Footer />}
+      {!noFooter && <FloatingContactButton />}
     </div>
   );
 }

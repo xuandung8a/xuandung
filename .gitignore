@@ -28,3 +28,6 @@ dist-ssr
 
 # ảnh khách đã đồng ý lưu
 server/data
+
+# thử AI ghép áo (ảnh cá nhân)
+ai-test/

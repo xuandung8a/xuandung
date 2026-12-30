@@ -2,7 +2,7 @@ export type MenuLink = { label: string; to: string };
 
 export const services: { title: string; text: string; to: string }[] = [
   { title: 'Tạo ảnh thẻ online', text: 'Tách nền, đúng khổ, tải file ngay', to: '/upload' },
-  { title: 'In ảnh và giao tận nơi', text: 'Dịch vụ in và giao ảnh sắp ra mắt', to: '/loai-anh' },
+  { title: 'In ảnh và giao tận nơi', text: 'Dịch vụ in và giao ảnh tận nơi', to: '/loai-anh' },
   { title: 'Giải pháp doanh nghiệp', text: 'API và xử lý ảnh hàng loạt cho trường học, tổ chức', to: '/business' },
 ];
 

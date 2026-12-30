@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { Info } from 'lucide-react';
 import { useWizard, type CheckItem } from '../wizard';
 import { measure, straighten } from '../imageTools';
 import { AUTO_STRAIGHTEN } from '../rotate';
 import '../resultDialog.css';
+import { StatusGuide, type StatusGuideHandle } from '../StatusGuide';
 import { analyzeFace, isStrictDoc, RULES, type QualityReport } from '../faceQuality';
+
+// thứ tự quan trọng khi chỉ hiện 2 mục: lỗi ảnh hưởng chất lượng và việc cơ quan nhận ảnh đứng trước
+const IMPORTANT = ['one', 'eyes', 'clear', 'light', 'straight', 'sharp', 'mouth', 'head', 'position', 'glasses', 'ears', 'brows'];
 
 const BASE: CheckItem[] = [
   ...RULES.map(([id, label]) => ({ id, label, status: 'pending' as const })),
@@ -17,6 +22,7 @@ const SPIN_MS = 1500;
 const LEAVE_MS = 1200;
 
 export function StepCheck() {
+  const guide = useRef<StatusGuideHandle>(null);
   const W = useWizard();
   const { checks, checksDone, setChecks, setChecksDone, work, image, doc, size, clearImage, go, bump, jump, next } = W;
   const started = useRef(false);
@@ -74,6 +80,14 @@ export function StepCheck() {
         else patch(id, { status: 'fail', hint: rule.message });
       }
 
+      // nhắc lại các lưu ý vàng ở bước xem trước
+      work.current.notes = report
+        ? report.rules
+            .filter((r) => r.warning && r.ok !== false)
+            .sort((a, b) => IMPORTANT.indexOf(a.id) - IMPORTANT.indexOf(b.id))
+            .map((r) => r.warning as string)
+        : [];
+
       patch('overall', !report
         ? { status: 'warn', detail: 'Hãy tự đối chiếu ảnh với tiêu chuẩn.' }
         : report.passed
@@ -111,7 +125,15 @@ export function StepCheck() {
   const overall = list.find((c) => c.id === 'overall');
   const leaving = ready && !!image && !autoDone.has('check:' + image.url) && overall?.status === 'pass';
   // chỉ nêu mục cần sửa; có mục không đạt thì chỉ nêu các mục đó
-  const issues = list.filter((c) => c.id !== 'overall' && (hasFail ? c.status === 'fail' : c.status === 'warn'));
+  // chỉ hiện tối đa 2 mục quan trọng nhất để hộp gọn
+  const rank = (id: string) => {
+    const i = IMPORTANT.indexOf(id);
+    return i < 0 ? IMPORTANT.length : i;
+  };
+  const issues = list
+    .filter((c) => c.id !== 'overall' && (hasFail ? c.status === 'fail' : c.status === 'warn'))
+    .sort((a, b) => rank(a.id) - rank(b.id))
+    .slice(0, 2);
   const unchecked = ready && !hasFail && !work.current.faceSupported;
 
   const pickAnother = () => {
@@ -119,8 +141,14 @@ export function StepCheck() {
     go(1);
   };
 
-  const title = !ready ? 'Đang kiểm tra' : hasFail ? 'Chưa đạt yêu cầu' : unchecked ? 'Chưa kiểm tra được' : 'Đạt yêu cầu';
-  const tone = !ready ? 'wait' : hasFail ? 'bad' : unchecked ? 'warn' : 'ok';
+  // có cảnh báo vàng: ảnh dùng được nhưng chưa chuẩn, hỏi khách có muốn tiếp tục không
+  const warned = ready && !hasFail && !unchecked && issues.length > 0;
+  // ảnh phủ kín khung; khi phải cắt bớt thì giữ khuôn mặt ở trong khung
+  const faceBox = work.current.face?.box;
+  const origH = work.current.original?.height;
+  const photoY = faceBox && origH ? Math.round(Math.min(0.85, Math.max(0.15, (faceBox.y + faceBox.h / 2) / origH)) * 100) : 25;
+  const title = !ready ? 'Đang kiểm tra' : hasFail ? 'Chưa đạt yêu cầu' : unchecked ? 'Chưa kiểm tra được' : warned ? 'Ảnh chưa chuẩn, vẫn tiếp tục?' : 'Đạt yêu cầu';
+  const tone = !ready ? 'wait' : hasFail ? 'bad' : unchecked || warned ? 'warn' : 'ok';
 
   return (
     <dialog
@@ -133,8 +161,8 @@ export function StepCheck() {
       <div className="px-5 pb-4 pt-5">
         <div className="pxd-photo -mx-5 -mt-5">
           {image && (
-            <span className="pxd-img" style={{ aspectRatio: size ? `${size.wMm} / ${size.hMm}` : '3 / 4' }}>
-              <img src={image.url} alt="Ảnh của bạn" />
+            <span className="pxd-img" style={{ aspectRatio: size ? `${size.wMm} / ${size.hMm}` : '3 / 4', maxHeight: '46vh' }}>
+              <img src={image.url} alt="Ảnh của bạn" style={{ objectFit: 'cover', objectPosition: `50% ${photoY}%` }} />
             </span>
           )}
         </div>
@@ -143,7 +171,11 @@ export function StepCheck() {
             {title}
           </h2>
         </div>
-        {ready && <p className="mt-1 text-[13px] text-[#4f8a66]">{[doc?.name.replace(/^Ảnh (.)/, (_, c: string) => c.toUpperCase()), size?.label].filter(Boolean).join(' · ')}</p>}
+        {ready && !(hasFail || warned) && (
+          <p className="mt-1 text-[13px] text-[#4f8a66]">
+            {[doc?.name.replace(/^Ảnh (.)/, (_, c: string) => c.toUpperCase()), size?.label].filter(Boolean).join(' · ')}
+          </p>
+        )}
 
         {!ready && (
           <>
@@ -158,12 +190,18 @@ export function StepCheck() {
         {ready && !unchecked && issues.length > 0 && (
           <ul className="mt-4 max-h-[30vh] overflow-y-auto border-t border-[#e3e8ef] text-left">
             {issues.map((c) => (
-              <li key={c.id} className="border-b border-[#e3e8ef] py-2 text-[12.5px] leading-snug text-[#5B6B7F]">
-                <b className="font-semibold text-[#0F1B26]">{c.label}.</b> {c.hint ?? c.detail}
+              <li key={c.id} className="border-b border-[#e3e8ef] py-2 text-[10.5px] leading-snug text-[#5B6B7F]">
+                <b className="font-semibold text-[#0F1B26]">{c.label}.</b>{' '}
+                <span className={c.status === 'warn' ? 'font-medium text-[#B7791F]' : undefined}>{c.hint ?? c.detail}</span>
+                <button type="button" onClick={() => guide.current?.open()} aria-label="Ý nghĩa các màu kiểm tra" className="ml-0.5 inline-flex rounded-full align-[-2px] text-[#1646E8] hover:bg-[#EEF4FF] focus-visible:outline-2 focus-visible:outline-[#1646E8]">
+                  <Info className="h-3.5 w-3.5" aria-hidden />
+                </button>
               </li>
             ))}
           </ul>
         )}
+
+        <StatusGuide ref={guide} />
 
         {ready && !leaving && (
           <div className="mt-4 flex flex-col gap-2">

@@ -2,7 +2,7 @@ import { Droplet, Pipette, Thermometer, Triangle } from 'lucide-react';
 import type { Light } from '../skinLight';
 import { DialRuler } from './DialRuler';
 
-type Key = Exclude<keyof Light, 'smooth' | 'even' | 'whiten' | 'matte' | 'rosy'>;
+type Key = Exclude<keyof Light, 'smooth' | 'even' | 'whiten' | 'matte' | 'rosy' | 'retouch'>;
 // ba mục lưu dạng hệ số (1 = gốc), còn lại lưu độ lệch (0 = gốc)
 const FACTOR: Key[] = ['brightness', 'contrast', 'saturate'];
 
@@ -67,7 +67,7 @@ export function LightPanel({ value, onChange }: { value: Light | null; onChange:
   const set = (key: Key, v: number) => {
     const next = { ...pct, [key]: v };
     // giữ các mức làm đẹp đang đặt ở mục Làm đẹp
-    const beauty = { smooth: value?.smooth, even: value?.even, whiten: value?.whiten, matte: value?.matte, rosy: value?.rosy };
+    const beauty = { smooth: value?.smooth, even: value?.even, whiten: value?.whiten, matte: value?.matte, rosy: value?.rosy, retouch: value?.retouch };
     if (ITEMS.every(([id]) => next[id] === 0) && !Object.values(beauty).some(Boolean)) return onChange(null);
     onChange({ ...(Object.fromEntries(ITEMS.map(([id]) => [id, (FACTOR.includes(id) ? 1 : 0) + next[id] / 100])) as unknown as Light), ...beauty });
   };

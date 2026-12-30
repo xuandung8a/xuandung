@@ -1,4 +1,4 @@
-import { ensureSkinMask, skinLit } from '../skinLight';
+import { ensureSkinMask, skinLit, type Light } from '../skinLight';
 import { useEffect, useRef, useState } from 'react';
 import { SHIRTS } from '../outfits';
 import '../resultDialog.css';
@@ -7,7 +7,7 @@ import { useWizard, type ProcItem } from '../wizard';
 import { personCutout } from '../../segmentation/cutout';
 import { personMasks } from '../cutoutRefine';
 import { isStrictDoc } from '../faceQuality';
-import { autoCrop, headRatio, estimateFaceFromCutout, faceLuma, whiteShirt, makeCutout, measure, renderPhoto } from '../imageTools';
+import { autoCrop, headTarget, estimateFaceFromCutout, faceLuma, faceSide, whiteShirt, makeCutout, measure, renderPhoto, faceAxis } from '../imageTools';
 import { exposureFor } from '../quality';
 import { PRINT_DPI } from '../../print/sizes.ts';
 import { reportAiRun, track } from '../../../lib/backend';
@@ -60,7 +60,7 @@ export function StepProcess() {
         patch('crop', { status: 'running' });
         await frame();
         const face = work.current.face;
-        const auto = autoCrop(orig.width, orig.height, aspect, face?.box ?? null, headRatio(isStrictDoc(doc.id)));
+        const auto = autoCrop(orig.width, orig.height, aspect, face?.box ?? null, headTarget(size.wMm, size.hMm, isStrictDoc(doc.id)), faceAxis(face));
         work.current.auto = auto;
         patch('crop', { status: 'done', detail: face ? 'Căn theo vị trí khuôn mặt đã dò được.' : 'Cắt ở giữa ảnh. Bạn có thể chỉnh lại ở bước xem trước.' });
         await sleep(120);
@@ -80,7 +80,7 @@ export function StepProcess() {
         const dressed: typeof work.current.dressed = {};
         if (shirtBox)
           for (const s of SHIRTS) {
-            const made = await whiteShirt(cut.canvas, shirtBox, s.kind, masks?.[s.kind] ?? null, s.tint);
+            const made = await whiteShirt(cut.canvas, shirtBox, s.kind, masks?.[s.kind] ?? null, s.tint, s.tpl);
             // không tải được ảnh áo thì để trống để ô chọn bị khóa
             if (made !== cut.canvas) dressed[s.id] = made;
           }
@@ -103,10 +103,14 @@ export function StepProcess() {
         const m = work.current.metrics ?? measure(orig);
         work.current.metrics = m;
         // tính theo má, mũi của mặt: ảnh có tường sáng phía sau thì trung bình cả ảnh che mất việc mặt đang tối
-        const enhance = exposureFor(m.meanLuma, m.stdLuma, face?.box ? faceLuma(orig, face.box) : null);
-        work.current.enhance = enhance;
+        const lift = exposureFor(m.meanLuma, m.stdLuma, face?.box ? faceLuma(orig, face.box) : null);
+        // mặt tối một bên (ngồi cạnh cửa sổ, đèn lệch): cân bằng hai bên thay vì bắt chụp lại
+        const side = face?.box ? faceSide(orig, face.box) : 0;
+        const enhance: Light | null = side ? { ...(lift ?? { brightness: 1, contrast: 1 }), side } : lift;
+        // chăm da bật sẵn; hộ chiếu, visa dễ bị trả nếu ảnh chỉnh nhiều nên để mức nhẹ
+        work.current.enhance = { ...(enhance ?? { brightness: 1, contrast: 1 }), retouch: isStrictDoc(doc.id) ? 'light' : 'natural' };
         work.current.faceBox = face?.box ?? shirtBox ?? null;
-        patch('enhance', { status: enhance ? 'done' : 'skipped', detail: enhance ? `Điều chỉnh nhẹ: độ sáng ${enhance.brightness >= 1 ? '+' : ''}${Math.round((enhance.brightness - 1) * 100)}%.` : 'Độ sáng đã ổn, không cần chỉnh.' });
+        patch('enhance', { status: enhance ? 'done' : 'skipped', detail: enhance ? `Đã cân bằng ánh sáng${Math.abs(enhance.brightness - 1) > 0.03 ? `: độ sáng ${enhance.brightness >= 1 ? '+' : ''}${Math.round((enhance.brightness - 1) * 100)}%` : ''}${enhance.side ? ', hai bên mặt đã đều hơn' : ''}.` : 'Độ sáng đã ổn, không cần chỉnh.' });
         await sleep(120);
         if (cancelled) return;
 

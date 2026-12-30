@@ -208,27 +208,27 @@ export function DocumentTypeGrid() {
       <div className="max-w-[960px] mx-auto px-5 lg:px-8">
         
         {/* 1. Hero Search Banner */}
-        <div className="relative mb-10 lg:mb-12 pt-0 pb-2 flex flex-col lg:flex-row items-center gap-10 lg:gap-12 xl:gap-20">
+        <div className="relative mb-10 lg:mb-12 pt-0 pb-2 flex flex-col lg:flex-row items-center gap-10 max-md:gap-2 lg:gap-12 xl:gap-20">
           
           {/* Gentle background glow */}
           <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[800px] h-[600px] bg-blue-50/50 blur-[120px] rounded-full pointer-events-none -z-10"></div>
 
           {/* Left Content */}
-          <div className="flex-1 relative z-10 w-full lg:pr-6 xl:pr-12">
-            <h1 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2 whitespace-normal sm:whitespace-nowrap">
-              Bạn cần ảnh thẻ cho giấy tờ nào?
+          <div className="flex-1 relative z-10 w-full lg:pr-6 xl:pr-12 max-md:pt-6">
+            <h1 className="text-[#111827] text-[28px] md:text-[32px] font-medium leading-[1.25] mb-2 whitespace-normal sm:whitespace-nowrap max-md:mb-8 max-md:text-center max-md:text-[26px] max-md:leading-[1.25] max-md:[text-wrap:balance]">
+              Bạn cần ảnh thẻ cho<br className="md:hidden" /> giấy tờ nào?
             </h1>
             
-            <p className="text-slate-600 text-[13.5px] md:text-[14px] font-normal mb-8 xl:mb-10 w-full text-center">
+            <p className="text-slate-600 text-[13.5px] md:text-[14px] font-normal mb-8 xl:mb-10 w-full text-center max-md:hidden max-md:mx-auto max-md:mb-6 max-md:max-w-[300px] max-md:text-[16px] max-md:leading-[1.6] max-md:text-[#4b5563] max-md:[text-wrap:balance]">
               Tìm kiếm hơn 120+ loại ảnh thẻ theo đúng quy định
             </p>
             
             {/* Animated Search Bar */}
-            <div className="relative w-full max-w-[640px] mx-auto lg:mx-0 mb-8 group">
+            <div className="relative w-full max-w-[640px] mx-auto lg:mx-0 mb-8 max-md:mb-0 group">
               {/* Animated Glow Behind */}
-              <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 via-indigo-400 to-cyan-400 rounded-[22px] opacity-20 blur-md group-hover:opacity-40 transition-opacity duration-500 animate-pulse pointer-events-none"></div>
+              <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 via-indigo-400 to-cyan-400 rounded-[22px] opacity-20 blur-md group-hover:opacity-40 transition-opacity duration-500 animate-pulse pointer-events-none max-md:hidden"></div>
               
-              <div className="relative bg-white rounded-[16px] p-1.5 pl-4 md:pl-5 flex items-center shadow-[0_8px_24px_rgba(0,0,0,0.04)] border border-slate-100 transition-all focus-within:shadow-[0_0_25px_rgba(59,130,246,0.15)]">
+              <div className="relative bg-white rounded-[16px] p-1.5 pl-4 md:pl-5 flex items-center shadow-[0_8px_24px_rgba(0,0,0,0.04)] border border-slate-100 max-md:rounded-[14px] max-md:border-slate-200 max-md:shadow-[0_2px_10px_rgba(15,23,42,0.06)] transition-all focus-within:shadow-[0_0_25px_rgba(59,130,246,0.15)]">
                 <Search className="w-[18px] h-[18px] text-slate-600 shrink-0 group-focus-within:text-blue-500 transition-colors" strokeWidth={1.5} />
                 
                 <input 
@@ -236,12 +236,12 @@ export function DocumentTypeGrid() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={placeholderText} 
-                  className="flex-1 bg-transparent border-none h-[36px] text-[13.5px] lg:text-[14px] text-slate-700 placeholder:text-slate-600 focus:outline-none focus:ring-0 px-2 md:px-3 min-w-[100px]"
+                  className="flex-1 bg-transparent border-none h-[36px] max-md:h-[40px] max-md:text-[15px] text-[13.5px] lg:text-[14px] text-slate-700 placeholder:text-slate-600 focus:outline-none focus:ring-0 px-2 md:px-3 min-w-[100px]"
                 />
                 
                 <div className="w-[1px] h-4 bg-slate-200 mx-1 md:mx-2 hidden sm:block shrink-0"></div>
                 
-                <button className="relative overflow-hidden bg-[#4b5563] text-white w-[36px] h-[36px] rounded-lg hover:bg-[#374151] transition-colors shrink-0 ml-1 flex items-center justify-center shadow-sm">
+                <button className="relative overflow-hidden bg-[#4b5563] text-white w-[36px] h-[36px] max-md:h-[40px] max-md:w-[40px] max-md:rounded-[10px] rounded-lg hover:bg-[#374151] transition-colors shrink-0 ml-1 flex items-center justify-center shadow-sm">
                   <Search className="w-4 h-4 relative z-10" strokeWidth={2.5} /> 
                 </button>
               </div>
@@ -250,7 +250,7 @@ export function DocumentTypeGrid() {
           </div>
           
           {/* Right Side Graphics */}
-          <div className="w-full lg:w-[380px] xl:w-[460px] shrink-0 relative h-[310px] lg:h-[260px] xl:h-[330px] flex items-center justify-center z-10 mt-6 lg:mt-0">
+          <div className="w-full lg:w-[380px] xl:w-[460px] shrink-0 relative h-[310px] lg:h-[260px] xl:h-[330px] flex items-center justify-center z-10 mt-6 max-md:mt-2 lg:mt-0">
             {/* Abstract Background Elements (Matching Reference) */}
             <div className="absolute inset-0 -z-20">
               {/* Left Purple/Lilac Solid Blob */}
@@ -303,11 +303,11 @@ export function DocumentTypeGrid() {
           <div 
             ref={scrollContainerRef}
             onScroll={handleScroll}
-            className="flex justify-between w-full overflow-x-auto pb-0 scrollbar-hide items-center relative z-0 -mb-[1px]"
+            className="flex justify-between max-md:justify-start max-md:gap-7 w-full overflow-x-auto pb-0 scrollbar-hide items-center relative z-0 -mb-[1px]"
           >
             <button 
-              onClick={() => { setActiveFilter('all'); setSearchQuery(''); }}
-              className={`whitespace-nowrap py-3.5 text-base tracking-tight transition-colors duration-300 border-b-2 ${
+              onClick={(e) => { setActiveFilter('all'); setSearchQuery(''); { const b = e.currentTarget; const c = b.parentElement as HTMLElement; c.scrollTo({ left: c.scrollLeft + b.getBoundingClientRect().left - c.getBoundingClientRect().left - (c.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } }}
+              className={`whitespace-nowrap shrink-0 py-3.5 text-base max-md:text-[15px] tracking-tight transition-colors duration-300 border-b-2 ${
                 activeFilter === 'all' && !searchQuery
                   ? 'text-slate-900 font-semibold border-[#ffb800]' 
                   : 'text-slate-600 font-medium border-transparent hover:text-slate-900 hover:border-slate-300'
@@ -320,8 +320,8 @@ export function DocumentTypeGrid() {
               return (
                 <button 
                   key={cat.id} 
-                  onClick={() => { setActiveFilter(cat.id); setSearchQuery(''); }}
-                  className={`whitespace-nowrap py-3.5 text-base tracking-tight transition-colors duration-300 border-b-2 ${
+                  onClick={(e) => { setActiveFilter(cat.id); setSearchQuery(''); { const b = e.currentTarget; const c = b.parentElement as HTMLElement; c.scrollTo({ left: c.scrollLeft + b.getBoundingClientRect().left - c.getBoundingClientRect().left - (c.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } }}
+                  className={`whitespace-nowrap shrink-0 py-3.5 text-base max-md:text-[15px] tracking-tight transition-colors duration-300 border-b-2 ${
                     isActive 
                       ? 'text-slate-900 font-semibold border-[#ffb800]' 
                       : 'text-slate-600 font-medium border-transparent hover:text-slate-900 hover:border-slate-300'
@@ -373,7 +373,7 @@ export function DocumentTypeGrid() {
                     <p className="text-slate-600">Không tìm thấy kết quả phù hợp cho "{searchQuery}"</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-4 gap-4 lg:gap-5">
+                  <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
                     {itemsToDisplay.map((item, idx) => {
                       const Icon = (item as any).icon || fallbackIcon;
                       return (
@@ -381,12 +381,12 @@ export function DocumentTypeGrid() {
                           variants={cardVariants}
                           key={idx} 
                           onClick={() => navigate('/upload')}
-                          className="relative overflow-hidden group bg-white border border-slate-100 rounded-[24px] hover:border-blue-200 hover:shadow-[0_20px_40px_-10px_rgba(37,99,235,0.12)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer flex flex-col items-center p-4 md:p-5"
+                          className="relative overflow-hidden group bg-white border border-slate-100 rounded-[24px] hover:border-blue-200 hover:shadow-[0_20px_40px_-10px_rgba(37,99,235,0.12)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer flex flex-col items-center p-2 sm:p-4 md:p-5 max-md:rounded-[16px]"
                         >
                           {/* Shine Effect */}
                           <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white to-transparent opacity-0 group-hover:opacity-60 group-hover:translate-x-full transition-all duration-1000 z-10 pointer-events-none"></div>
 
-                          <div className="w-full h-[110px] sm:h-[130px] md:h-[150px] flex items-center justify-center mb-3 md:mb-4">
+                          <div className="w-full h-[84px] sm:h-[130px] md:h-[150px] flex items-center justify-center mb-2 sm:mb-3 md:mb-4">
                             {item.image ? (
                               <img 
                                 src={item.image} 
@@ -402,8 +402,8 @@ export function DocumentTypeGrid() {
                             )}
                           </div>
                           
-                          <div className="relative z-10 w-full text-center mt-auto px-2">
-                            <h3 className="font-semibold text-slate-900 text-[15px] lg:text-[16px] leading-tight group-hover:text-[#2563eb] transition-colors line-clamp-2">
+                          <div className="relative z-10 w-full text-center mt-auto px-0.5 sm:px-2">
+                            <h3 className="font-semibold text-slate-900 text-[12.5px] sm:text-[15px] lg:text-[16px] leading-tight group-hover:text-[#2563eb] transition-colors line-clamp-2">
                               {item.name}
                             </h3>
                           </div>

@@ -4,6 +4,8 @@
  */
 
 import { rotateRgba } from './rotate.ts';
+import { measureNeck, type NeckGeometry, type NeckLandmarks, type NeckModel } from './neckFit.ts';
+import { openCollarData, type ShirtTpl } from './shirtTemplate.ts';
 
 export interface Box {
   x: number;
@@ -135,6 +137,33 @@ export function faceLuma(src: HTMLCanvasElement, box: Box): number | null {
   let sum = 0;
   for (let i = 0; i < d.length; i += 4) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
   return sum / (d.length / 4);
+}
+
+/**
+ * Độ sáng trung bình của nửa trái và nửa phải khuôn mặt (vùng giữa mắt và miệng, bỏ viền), để cân bằng mặt bị tối một bên.
+ * Trả về hệ số cân bằng trong [-1.5, 1.5]: dương là nửa trái tối hơn, âm là nửa phải tối hơn, 0 là đã đều.
+ */
+export function faceSide(src: HTMLCanvasElement, box: Box): number {
+  const x = Math.max(0, Math.round(box.x + 0.08 * box.w));
+  const y = Math.max(0, Math.round(box.y + 0.3 * box.h));
+  const w = Math.min(src.width - x, Math.round(0.84 * box.w));
+  const h = Math.min(src.height - y, Math.round(0.5 * box.h));
+  if (w < 8 || h < 4) return 0;
+  const d = src.getContext('2d', { willReadFrequently: true })?.getImageData(x, y, w, h).data;
+  if (!d) return 0;
+  let l = 0, r = 0, nl = 0, nr = 0;
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      const k = (j * w + i) * 4;
+      const v = 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
+      if (i < w / 2) { l += v; nl++; } else { r += v; nr++; }
+    }
+  }
+  l /= nl || 1;
+  r /= nr || 1;
+  const m = (l + r) / 2;
+  if (m < 20 || Math.abs(l - r) / m < 0.12) return 0;
+  return Math.max(-1.5, Math.min(1.5, 2 * (m / l - m / r)));
 }
 
 /* ---------- Tách nền cho ảnh có nền tương đối đồng nhất ---------- */
@@ -272,15 +301,59 @@ export interface CropState {
 /** Tỉ lệ đầu (đỉnh tóc đến cằm) trên chiều cao ảnh: hộ chiếu, visa cần đầu to; ảnh thẻ thường chừa thêm vai. */
 export const headRatio = (strict: boolean) => (strict ? 0.74 : 0.65);
 
-export function autoCrop(sw: number, sh: number, aspect: number, face?: Box | null, ratio = 0.74): Auto {
+/**
+ * Khổ visa, hộ chiếu có quy định riêng về đầu: khoảng cách đỉnh đầu đến cằm tính bằng mm.
+ * Mỹ 25–35, châu Âu (35×45) 32–36, Trung Quốc (33×48) 28–33, Canada (50×70) 31–36.
+ */
+const HEAD_MM: Record<string, { min: number; max: number }> = {
+  '50.8x50.8': { min: 25, max: 35 },
+  '51x51': { min: 25, max: 35 },
+  '35x45': { min: 32, max: 36 },
+  '33x48': { min: 28, max: 33 },
+  '50x70': { min: 31, max: 36 },
+};
+export const headRule = (wMm: number, hMm: number) => HEAD_MM[`${wMm}x${hMm}`] ?? null;
+
+/** Tỉ lệ đầu dùng để căn khung: theo quy định của khổ nếu có, không thì theo loại giấy tờ. */
+export const headTarget = (wMm: number, hMm: number, strict: boolean) => {
+  const rule = headRule(wMm, hMm);
+  return rule ? (rule.min + rule.max) / 2 / hMm : headRatio(strict);
+};
+
+/** Chiều cao đầu ước lượng (mm) trên ảnh in, từ khung mặt dò được và khung cắt. */
+export const headMm = (faceH: number, cropH: number, hMm: number) => ((faceH * 1.45) / cropH) * hMm;
+
+/**
+ * Đường giữa để đặt người vào khung: giữa hai bên khuôn mặt, để hai phía đầu và vai cách mép ảnh bằng nhau.
+ * Không lấy mũi hay mắt vì đầu hơi quay là chúng lệch khỏi giữa; đoán vai thì không ổn định khi vai sát mép ảnh.
+ */
+export function faceAxis(face?: FaceInfo | null): number | undefined {
+  return face ? face.box.x + face.box.w / 2 : undefined;
+}
+
+/** `axis`: hoành độ trục giữa mặt (xem faceAxis); chính xác hơn tâm khung mặt khi đầu hơi xoay */
+export function autoCrop(sw: number, sh: number, aspect: number, face?: Box | null, ratio = 0.74, axis?: number): Auto {
   if (face) {
     const hc = (face.h * 1.45) / ratio;
     const hairTop = face.y - face.h * 0.45;
     // ảnh gốc thiếu phần vai thì thu khung lại (đầu to thêm, tối đa 80%) để đáy ảnh không bị trống
     const smallest = (face.h * 1.45) / 0.8;
-    const fit = Math.min(hc, Math.max(smallest, (sh - hairTop) / 0.91));
+    let fit = Math.min(hc, Math.max(smallest, (sh - hairTop) / 0.91));
+    // mặt lệch sang một bên thì khung chạy ra ngoài mép ảnh và bị tô trắng, vai cụt: thu khung cho vừa bề ngang
+    // (đầu to thêm, tối đa 80%), rồi dịch khung vào trong ảnh, mặt chỉ lệch khỏi giữa khung một chút
+    if (fit * aspect > sw) fit = Math.max(smallest, sw / aspect);
+    const faceCx = axis ?? face.x + face.w / 2;
+    if (axis !== undefined) {
+      // biết trục mặt: giữ đầu đúng chính giữa khung. Mặt lệch thì thu khung lại (đầu to thêm, tối đa 80%) cho hai bên
+      // cách trục bằng nhau mà vẫn nằm trong ảnh; nếu vẫn thiếu thì phần ngoài ảnh được tô nền.
+      const room = 2 * Math.min(axis, sw - axis);
+      if (fit * aspect > room) fit = Math.max(smallest, room / aspect);
+      return { cx: axis, cy: hairTop - 0.09 * fit + fit / 2, h: fit };
+    }
+    const w = fit * aspect;
+    const cx = w <= sw ? Math.min(Math.max(faceCx, w / 2), sw - w / 2) : faceCx;
     // chừa khoảng 9% phía trên đỉnh tóc
-    return { cx: face.x + face.w / 2, cy: hairTop - 0.09 * fit + fit / 2, h: fit };
+    return { cx, cy: hairTop - 0.09 * fit + fit / 2, h: fit };
   }
   const hc = Math.min(sh, sw / aspect);
   return { cx: sw / 2, cy: sh / 2, h: hc };
@@ -323,6 +396,78 @@ export function bgCss(color: string) {
   return m ? `linear-gradient(${m[1]}, ${m[2]})` : color;
 }
 
+/**
+ * Làm mượt đường viền (alpha) của một lớp: làm nhoè mặt nạ rồi cắt lại quanh ngưỡng 50%, nên đường thẳng giữ nguyên,
+ * chỉ răng cưa và góc gấp khúc nhỏ bị bo thành đường cong liên tục (không làm tròn cả cổ, không làm mờ ảnh).
+ * Chỉ tác động từ hàng y0 trở xuống, hiệu lực tăng dần trong đoạn ramp để không lộ đường nối.
+ */
+function smoothEdge(c: HTMLCanvasElement, radius: number, y0: number, ramp: number) {
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (!ctx || !('filter' in ctx)) return;
+  const top = Math.max(0, Math.floor(y0));
+  const rows = c.height - top;
+  if (rows <= 0) return;
+  const blur = document.createElement('canvas');
+  blur.width = c.width;
+  blur.height = c.height;
+  const bctx = blur.getContext('2d', { willReadFrequently: true });
+  if (!bctx) return;
+  bctx.filter = `blur(${radius}px)`;
+  bctx.drawImage(c, 0, 0);
+  const a = ctx.getImageData(0, top, c.width, rows);
+  const b = bctx.getImageData(0, top, c.width, rows).data;
+  const d = a.data;
+  for (let y = 0; y < rows; y++) {
+    const k = ramp > 0 ? Math.min(1, (y + top - y0) / ramp) : 1;
+    const wgt = k * k * (3 - 2 * k);
+    if (wgt <= 0) continue;
+    for (let x = 0; x < c.width; x++) {
+      const i = (y * c.width + x) * 4;
+      const a0 = d[i + 3] / 255;
+      const smooth = Math.max(0, Math.min(1, ((b[i + 3] / 255) - 0.5) * 6 + 0.5));
+      const na = a0 * (1 - wgt) + smooth * wgt;
+      if (a0 < 0.9 && na > 0) {
+        d[i] = b[i];
+        d[i + 1] = b[i + 1];
+        d[i + 2] = b[i + 2];
+      }
+      d[i + 3] = Math.round(na * 255);
+    }
+  }
+  ctx.putImageData(a, 0, top);
+}
+
+/**
+ * Làm nét kiểu unsharp mask ở bước xuất ảnh: viền tóc, tai, mắt và nếp áo rõ hơn mà không đổi màu da.
+ * Chỉ tác động lên chênh lệch độ sáng (không làm lệch màu); điểm có chênh lệch quá nhỏ được bỏ qua để không nổi hạt.
+ */
+function sharpen(c: HTMLCanvasElement, amount: number) {
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (!ctx || !('filter' in ctx)) return;
+  const radius = Math.max(0.7, Math.min(2.2, c.width / 900));
+  const blur = document.createElement('canvas');
+  blur.width = c.width;
+  blur.height = c.height;
+  const bctx = blur.getContext('2d', { willReadFrequently: true });
+  if (!bctx) return;
+  bctx.filter = `blur(${radius}px)`;
+  bctx.drawImage(c, 0, 0);
+  bctx.filter = 'none';
+  const a = ctx.getImageData(0, 0, c.width, c.height);
+  const b = bctx.getImageData(0, 0, c.width, c.height).data;
+  const d = a.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const diff = 0.299 * (d[i] - b[i]) + 0.587 * (d[i + 1] - b[i + 1]) + 0.114 * (d[i + 2] - b[i + 2]);
+    if (Math.abs(diff) < 3) continue;
+    // giới hạn mức tăng để viền tóc trên nền trắng không bị quầng sáng
+    const add = Math.max(-28, Math.min(28, diff * amount));
+    d[i] += add;
+    d[i + 1] += add;
+    d[i + 2] += add;
+  }
+  ctx.putImageData(a, 0, 0);
+}
+
 export function renderPhoto(o: RenderOpts): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = o.outW;
@@ -344,6 +489,7 @@ export function renderPhoto(o: RenderOpts): HTMLCanvasElement {
     ctx.restore();
   } else ctx.drawImage(o.source, r.x, r.y, r.w, r.h, 0, 0, o.outW, o.outH);
   ctx.filter = 'none';
+  sharpen(c, 0.65);
   if (o.watermark) drawWatermark(ctx, o.outW, o.outH);
   return c;
 }
@@ -577,13 +723,13 @@ function tintCanvas(c: HTMLCanvasElement, tint: Tint) {
 }
 
 /** Ảnh nhỏ chỉ có phần áo (đã tách nền), dùng cho ô chọn trang phục. */
-export async function shirtThumb(kind: 'female' | 'male', tint: Tint | null = null): Promise<string | undefined> {
-  const shirt = await (kind === 'male' ? loadMaleShirt() : loadShirt());
+export async function shirtThumb(kind: 'female' | 'male', tint: Tint | null = null, tpl?: ShirtTpl): Promise<string | undefined> {
+  const shirt = await (tpl ? loadShirtImage(tpl.url, tpl.autoOpen) : kind === 'male' ? loadMaleShirt() : loadShirt());
   if (!shirt) return undefined;
   const c = document.createElement('canvas');
   c.width = 200;
   c.height = 176;
-  const [x, y, w, h] = kind === 'male' ? [112, 400, 800, 704] : [0, 180, 1086, 956];
+  const [x, y, w, h] = tpl ? tpl.thumb : kind === 'male' ? MALE_TPL.thumb : [0, 180, 1086, 956];
   c.getContext('2d')?.drawImage(shirt, x, y, w, h, 0, 0, 200, 176);
   if (tint) tintCanvas(c, tint);
   return c.toDataURL('image/png');
@@ -673,14 +819,40 @@ const SHIRT_H = 1448;
 // phần hở của cổ áo, nơi cổ và ngực người lộ ra
 const SHIRT_HOLE: [number, number][] = [[392, 222], [700, 222], [700, 262], [562, 484], [547, 490], [532, 484], [392, 262]];
 
+/** Số đo cổ và cách đặt cổ áo của lần ghép gần nhất, để kiểm thử và báo cáo. */
+export interface CollarFit {
+  neck: NeckGeometry | null;
+  /** cổ dựng từ điểm mốc (nếu có) */
+  model: NeckModel | null;
+  /** đã dùng phương án dự phòng (không co, không xoay, không dịch cổ áo) và lý do */
+  fallback: boolean;
+  reasons: string[];
+  /** tỉ lệ co ngang vùng cổ áo, độ xoay (độ), dịch dọc (điểm ảnh) */
+  collarScale: number;
+  rotationDeg: number;
+  shiftY: number;
+  /** bề rộng miệng cổ áo sau khi đặt, ở hàng dưới cằm 0.16 chiều cao mặt */
+  openingW: number;
+  ms: number;
+  /** mức xử lý: high = co, xoay và dịch theo số đo; medium = chỉ canh tâm và co (thận trọng); low = phương án dự phòng cũ */
+  level: 'high' | 'medium' | 'low';
+}
+export let lastCollarFit: CollarFit | null = null;
+/** tắt `adaptive` để so sánh với cách cũ (chỉ co dãn nhẹ theo bề rộng cổ, không xoay, không dịch) */
+export const collarOptions = { adaptive: true, landmarks: true, /** cổ hẹp hơn cổ áo mẫu nhưng đo sạch thì co cổ áo thận trọng (tối thiểu narrowFloor), để cổ áo ôm cổ thay vì để khe thừa */ conservative: true, narrowFloor: 0.85, /** hạ cánh cổ cả ở ảnh dự phòng: thử trên 101, 089, 027, 041 thấy gần như không đổi nên để tắt */ lowerWings: false, /** cánh cổ nhô cao hơn cằm quá ngưỡng này (theo chiều cao mặt) thì hạ */ wingTrigger: 0.12, /** độ cao đích của đỉnh cánh so với cằm */ wingTop: 0.08, /** cắt bỏ phần cổ sau thừa: phần cánh cổ nhô cao hơn (cằm - wingCut) bị cắt vát chéo thay vì giữ; 0 = tắt */ wingCut: 0.005, /** chỉ cắt khi cánh nhô cao hơn cằm quá ngưỡng này (theo chiều cao mặt) */ wingCutTrigger: 0.05, };
+
 /**
  * Mặc áo sơ mi trắng mẫu cho người đã tách nền: giữ đầu và cổ, bỏ quần áo cũ,
  * đặt áo mẫu sao cho cổ áo ôm đúng cổ theo vị trí cằm và bề rộng khuôn mặt.
  */
-export async function whiteShirt(cut: HTMLCanvasElement, face: Box, kind: 'female' | 'male' = 'female', masks: { head: HTMLCanvasElement; front: HTMLCanvasElement; skin: HTMLCanvasElement } | null = null, tint: Tint | null = null): Promise<HTMLCanvasElement> {
-  const male = kind === 'male';
-  const shirt = await (male ? loadMaleShirt() : loadShirt());
+export async function whiteShirt(cut: HTMLCanvasElement, face: Box, kind: 'female' | 'male' = 'female', masks: { head: HTMLCanvasElement; front: HTMLCanvasElement; skin: HTMLCanvasElement; neck?: { model: NeckModel; lm: NeckLandmarks } | null } | null = null, tint: Tint | null = null, tpl?: ShirtTpl): Promise<HTMLCanvasElement> {
+  const male = kind === 'male' || !!tpl;
+  const T = tpl ?? MALE_TPL;
+  const shirt = await (male ? loadShirtImage(T.url, T.autoOpen) : loadShirt());
   if (!shirt) return male ? cut : drawnShirt(cut, face);
+  // áo chụp phẳng giữ cổ sau: `shirt` là ảnh nguyên vẹn (lớp sau), `front` là bản đã khoét miệng cổ (lớp trước)
+  const flat = male && !!T.flat;
+  const front = flat ? ((await loadShirtImage(T.url, true)) ?? shirt) : shirt;
   const w = cut.width;
   const h = cut.height;
   const s = face.w;
@@ -689,11 +861,101 @@ export async function whiteShirt(cut: HTMLCanvasElement, face: Box, kind: 'femal
   const t = face.y + face.h; // cằm
 
   // tỉ lệ và vị trí đặt áo mẫu lên ảnh người; áo nam đặt khớp theo cằm và bề rộng mặt của ảnh mẫu
-  const k = male ? s / MALE.faceW : (2.7 * s) / 1010;
-  const ox = cx - (male ? MALE.cx : SHIRT_CX) * k;
-  const oy = male ? t - MALE.chin * k : t - 0.04 * u - SHIRT_TOP * k;
-  const neckLine = male ? MALE_NECK : SHIRT_HOLE;
-  const pt = ([x, y]: [number, number]): [number, number] => [ox + x * k, oy + y * k];
+  const k = male ? s / T.faceW : (2.7 * s) / 1010;
+  const t0 = performance.now();
+  const cxT = male ? T.cx : SHIRT_CX;
+  // vùng cổ áo co dãn riêng theo từng người (kc), xoay theo trục cổ (ang), dịch dọc (dy); thân áo giữ nguyên tỉ lệ
+  let kc = 1;
+  let ang = 0;
+  let dy = 0;
+  let pivotX = cx;
+  // hạ riêng từng cánh cổ (trái, phải của ảnh) khi nó nhô lên quá cằm mà không có mặt hay tóc che; 1 là giữ nguyên
+  let svL = 1;
+  let svR = 1;
+  let ox = cx - cxT * k;
+  const oy0 = male ? t - T.chin * k : t - 0.04 * u - SHIRT_TOP * k;
+  const oy = () => oy0 + dy;
+  const neckLine = male ? T.neck : SHIRT_HOLE;
+  const collarEnd = male ? T.neck[2][1] : 0;
+  const blend = male ? 1.2 * (T.neck[3][1] - T.neck[2][1]) + 40 : 1;
+  /** hệ số co ngang tại hàng y của ảnh áo: kc ở cổ áo, mượt dần về 1 ở thân */
+  const kxAt = (y: number) => {
+    if (!male || kc === 1 || y <= collarEnd) return kc;
+    const f = Math.min(1, (y - collarEnd) / blend);
+    return kc + (1 - kc) * f * f * (3 - 2 * f);
+  };
+  const rot = (x: number, y: number): [number, number] => {
+    if (!ang) return [x, y];
+    const py = t;
+    const c = Math.cos(ang);
+    const sn = Math.sin(ang);
+    return [pivotX + (x - pivotX) * c - (y - py) * sn, py + (x - pivotX) * sn + (y - py) * c];
+  };
+  /** hàng y của ảnh áo sau khi hạ riêng từng cánh cổ: phần cao hơn chân cổ co lại về phía chân cổ */
+  const yv = (y: number, left: boolean) => {
+    const sv = left ? svL : svR;
+    return !male || sv === 1 || y >= collarEnd ? y : collarEnd - sv * (collarEnd - y);
+  };
+  const pt = ([x, y]: [number, number]): [number, number] => rot(ox + (cxT + (x - cxT) * kxAt(y)) * k, oy() + yv(y, x < cxT) * k);
+  /** áo đã co dãn theo cổ, xoay, kéo dài vạt xuống hết khung: vẽ một lần ra khung ảnh rồi dùng lại */
+  let frontMemo: HTMLCanvasElement | null = null;
+  /** các đường cắt cổ sau thừa: phần áo phía trên đường nối (inner, y) và (outer, y + slope) bị xoá */
+  let wingCuts: { inner: number; outer: number; far: number; y: number; yo: number; yf: number }[] = [];
+  const cutWings = (c: HTMLCanvasElement) => {
+    const g = c.getContext('2d');
+    if (!g || !wingCuts.length) return c;
+    g.save();
+    g.globalCompositeOperation = 'destination-out';
+    for (const wg of wingCuts) {
+      g.beginPath();
+      const top = Math.min(wg.y, wg.yo, wg.yf) - 0.6 * u;
+      g.moveTo(wg.inner, wg.y);
+      g.lineTo(wg.outer, wg.yo);
+      g.lineTo(wg.far, wg.yf);
+      g.lineTo(wg.far, top);
+      g.lineTo(wg.inner, top);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
+    return c;
+  };
+  const warpedFront = () => (frontMemo ??= cutWings(warp(front)));
+  const warp = (img: HTMLCanvasElement) => {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d');
+    if (!g) return c;
+    g.imageSmoothingQuality = 'high';
+    if (ang) {
+      g.translate(pivotX, t);
+      g.rotate(ang);
+      g.translate(-pivotX, -t);
+    }
+    const top = oy();
+    const edge = Math.min(img.height, collarEnd + blend);
+    if (kc === 1 && svL === 1 && svR === 1) g.drawImage(img, ox, top, img.width * k, img.height * k);
+    else {
+      const band = 2;
+      for (let y = 0; y < edge; y += band) {
+        const kk = kxAt(y);
+        const rows = Math.min(band, edge - y);
+        // nửa trái và nửa phải vẽ riêng để mỗi cánh cổ hạ độc lập
+        const yl = yv(y, true);
+        const yl2 = yv(y + rows, true);
+        const yr = yv(y, false);
+        const yr2 = yv(y + rows, false);
+        g.drawImage(img, 0, y, cxT, rows, ox + (cxT - cxT * kk) * k, top + yl * k, cxT * kk * k + 0.6, (yl2 - yl) * k + 0.6);
+        g.drawImage(img, cxT, y, img.width - cxT, rows, ox + cxT * k - 0.3, top + yr * k, (img.width - cxT) * kk * k + 0.3, (yr2 - yr) * k + 0.6);
+      }
+      g.drawImage(img, 0, edge, img.width, img.height - edge, ox, top + edge * k, img.width * k, (img.height - edge) * k);
+    }
+    // ảnh khách cao hơn áo mẫu thì kéo dài vạt áo xuống hết khung
+    const end = top + img.height * k;
+    if (end < h + 60) g.drawImage(img, 0, img.height - 3, img.width, 2, ox, end - 1, img.width * k, h + 60 - end);
+    return c;
+  };
 
   const out = document.createElement('canvas');
   out.width = w;
@@ -736,7 +998,14 @@ export async function whiteShirt(cut: HTMLCanvasElement, face: Box, kind: 'femal
   }
   samples.sort((p, q) => p[0] + p[1] + p[2] - (q[0] + q[1] + q[2]));
   const skin = samples[Math.floor(samples.length / 2)] ?? [226, 184, 160];
+  const cheek = [...skin];
   let neck: HTMLCanvasElement | null = null;
+  let neckGeo: NeckGeometry | null = null;
+  let fitModel: NeckModel | null = null;
+  let fitFallback = false;
+  let fitReasons: string[] = [];
+  let hiddenNeck = false;
+  let bareChest = false;
   if (masks) {
     neck = document.createElement('canvas');
     neck.width = w;
@@ -762,15 +1031,310 @@ export async function whiteShirt(cut: HTMLCanvasElement, face: Box, kind: 'femal
         for (let c = 0; c < 3; c++) sum[c] += patch[i + c];
         count++;
       }
-      if (count > 20) for (let c = 0; c < 3; c++) skin[c] = Math.round(sum[c] / count);
+      // trộn với màu má để cổ không tối hơn mặt (dưới cằm thường bị bóng)
+      if (count > 20) for (let c = 0; c < 3; c++) skin[c] = Math.round((sum[c] / count) * 0.35 + cheek[c] * 0.65);
+    }
+  }
+  if (male && neck) {
+    // đo bề rộng cổ thật ở vài hàng dưới cằm, so với miệng cổ áo mẫu ở cùng độ cao rồi co dãn áo cho vừa
+    const N = neck.getContext('2d', { willReadFrequently: true });
+    const SC = front.getContext('2d', { willReadFrequently: true });
+    const run = (d: Uint8ClampedArray, W: number, y: number, x0: number, solid: boolean) => {
+      const ok = (x: number) => (d[(y * W + x) * 4 + 3] > 128) === solid;
+      if (x0 < 0 || x0 >= W || !ok(x0)) return 0;
+      let a = x0;
+      let b = x0;
+      while (a > 0 && ok(a - 1)) a--;
+      while (b < W - 1 && ok(b + 1)) b++;
+      return b - a + 1;
+    };
+    if (N && SC) {
+      const nd = N.getImageData(0, 0, w, h);
+      const sd = SC.getImageData(0, 0, front.width, front.height);
+      const ratios: number[] = [];
+      for (const f of [0.1, 0.16, 0.22]) {
+        const y = Math.round(t + f * u);
+        const yt = Math.round(T.chin + (y - t) / k);
+        if (y < 0 || y >= h || yt < 0 || yt >= front.height) continue;
+        const nw = run(nd.data, w, y, Math.round(cx), true);
+        const hw = run(sd.data, front.width, yt, Math.round(T.cx), false);
+        if (nw > 0.25 * s && hw > 20) ratios.push((nw * 1.08) / (hw * k));
+      }
+      let handled = false;
+      const nm = collarOptions.adaptive && collarOptions.landmarks ? (masks?.neck?.model ?? null) : null;
+      if (nm && masks?.neck) {
+        // cổ dựng từ điểm mốc hàm, vai và mặt nạ da: dùng số đo thật; thiếu tin cậy thì dự phòng và ghi lý do
+        const reasons = [...nm.reasons];
+        let usable = !nm.fallback;
+        // so bề rộng cổ thật (quy về hệ toạ độ mẫu) với cửa sổ cổ của mẫu ở hàng ngay dưới cằm, cả hai lấy từ hình học thật, không có hằng số
+        const winW = (T.neck[2][0] - T.neck[5][0]) * k;
+        const occluded = nm.occludedL || nm.occludedR;
+        let ratio = winW > 20 && nm.width > 0 ? (nm.width * 1.08) / winW : 0;
+        // mép cổ bị tóc che thì bề rộng đo chỉ là cận dưới: không được thu hẹp cổ áo theo số đo đó
+        if (occluded && ratio > 0) ratio = Math.max(ratio, 1);
+        // mức tin cậy trung bình: cổ hẹp hơn cổ áo mẫu nhưng đo sạch (vùng cổ tin cậy cao, mép không bị tóc che) thì co thận trọng, không co sát số đo
+        if (collarOptions.conservative && usable && !occluded && nm.segConfidence >= 0.7 && ratio >= 0.5 && ratio < 0.7) {
+          reasons.push(`conservative-scaling-narrow-neck-measured-${ratio.toFixed(2)}-applied-${collarOptions.narrowFloor}`);
+          ratio = collarOptions.narrowFloor;
+        }
+        if (usable && !(ratio >= 0.7 && ratio <= 1.3)) {
+          // cổ quá hẹp hoặc quá rộng so với cổ áo mẫu: không ép co dãn mạnh, dùng phương án an toàn
+          usable = false;
+          reasons.push(ratio ? `neck-to-collar-ratio-${ratio.toFixed(2)}-outside-0.70-1.30` : 'no-collar-window');
+        }
+        fitModel = nm;
+        fitReasons = reasons;
+        fitFallback = !usable;
+        if (usable) {
+          handled = true;
+          // da cổ chỉ giữ trong hai bờ cổ đã đo và đến chân cổ đã đo (không kéo da ngực, vai vào miệng cổ áo); mép làm mềm
+          const m = document.createElement('canvas');
+          m.width = w;
+          m.height = h;
+          const M = m.getContext('2d');
+          if (M) {
+            const ya = t - 0.08 * u;
+            const yb = Math.min(t + 0.8 * u, Math.max(nm.yBase + 0.06 * u, t + 0.25 * u));
+            const marL = (nm.occludedL ? 0.14 : 0.03) * s;
+            const marR = (nm.occludedR ? 0.14 : 0.03) * s;
+            const xl = (y: number) => nm.left.a + nm.left.b * y - marL;
+            const xr = (y: number) => nm.right.a + nm.right.b * y + marR;
+            M.filter = `blur(${Math.max(1.5, 0.03 * s)}px)`;
+            M.fillStyle = '#000';
+            M.beginPath();
+            M.moveTo(xl(ya), ya);
+            M.lineTo(xr(ya), ya);
+            M.lineTo(xr(yb), yb);
+            M.lineTo(xl(yb), yb);
+            M.closePath();
+            M.fill();
+            N.globalCompositeOperation = 'destination-in';
+            N.drawImage(m, 0, 0);
+            N.globalCompositeOperation = 'source-over';
+          }
+          kc = ratio;
+          pivotX = nm.cx;
+          ox = nm.cx - cxT * k;
+          // xoay và dịch dọc chỉ khi đo rất chắc và nghiêng nhỏ; ngoài ra chỉ canh tâm và co theo bề rộng cổ
+          if (nm.confidence >= 0.8 && Math.abs(nm.tilt) <= 0.12 && !occluded) {
+            ang = -nm.tilt;
+            // đưa đáy miệng cổ áo về gần chân cổ thật, nhích nhẹ (giới hạn an toàn) và không để cổ áo lên chạm cằm
+            const base = oy0 + T.u.bot[1] * k;
+            dy = Math.max(-0.02 * u, Math.min(0.05 * u, 0.5 * nm.confidence * (nm.yBase - base)));
+          } else fitReasons = [...fitReasons, 'rotation-and-shift-withheld'];
+        }
+      }
+      // phương án an toàn (cách ghép cũ, không co/xoay/dịch cổ áo theo số đo) khi chưa dựng được cổ đủ tin cậy
+      if (!handled) {
+      // đo cổ thật của người này: bề rộng, trục, độ nghiêng, chiều cao cổ lộ ra
+      const geo = measureNeck({ data: nd.data, w, h, cx, chin: t, faceW: s, faceH: u });
+      const good = collarOptions.adaptive && !nm && !!geo && geo.quality >= 0.45;
+      neckGeo = geo;
+      if (good && geo && N) {
+        // da cổ chỉ giữ trong bề ngang cổ đã đo (cộng lề), mép làm mềm: thay cho khung chữ nhật cố định gây cạnh dọc thẳng cạnh hàm
+        const m = document.createElement('canvas');
+        m.width = w;
+        m.height = h;
+        const M = m.getContext('2d');
+        if (M) {
+          const slope = Math.tan(geo.tilt);
+          const half = 0.5 * geo.width + 0.12 * s;
+          const ya = t - 0.08 * u;
+          const yb = t + 0.8 * u;
+          const cAt = (y: number) => geo.cx + slope * (y - (t + 0.1 * u));
+          M.filter = `blur(${Math.max(1.5, 0.035 * s)}px)`;
+          M.fillStyle = '#000';
+          M.beginPath();
+          M.moveTo(cAt(ya) - half, ya);
+          M.lineTo(cAt(ya) + half, ya);
+          M.lineTo(cAt(yb) + half, yb);
+          M.lineTo(cAt(yb) - half, yb);
+          M.closePath();
+          M.fill();
+          N.globalCompositeOperation = 'destination-in';
+          N.drawImage(m, 0, 0);
+          N.globalCompositeOperation = 'source-over';
+        }
+      }
+      if (ratios.length || good) {
+        ratios.sort((p, q) => p - q);
+        // đo chắc thì co dãn miệng cổ rộng hơn một chút (0.8 đến 1.15); bề rộng cổ đo từ mặt nạ da còn hay phồng (lẫn hàm, vai) nên không mở rộng hơn
+        const sureW = good && !!geo && geo.quality >= 0.6;
+        const lo = sureW ? 0.8 : 0.85;
+        const hi = sureW ? 1.15 : 1.1;
+        if (ratios.length) kc = Math.max(lo, Math.min(hi, ratios[Math.floor(ratios.length / 2)]));
+        if (good && geo) {
+          pivotX = geo.cx;
+          ox = geo.cx - cxT * k;
+          // xoay và dịch dọc chỉ khi số đo chắc chắn: độ nghiêng chạm trần (8 độ) thường là mặt nạ da lẫn tóc, tay, vai
+          const sure = geo.quality >= 0.6 && Math.abs(geo.tilt) < 0.135;
+          if (sure) {
+            ang = -geo.tilt;
+            // cổ lộ ra ngắn hay dài: đưa đáy miệng cổ áo về gần chân cổ thật, nhích nhẹ và không để cổ áo lên chạm cằm
+            const base = oy0 + T.u.bot[1] * k;
+            dy = Math.max(-0.02 * u, Math.min(0.05 * u, 0.5 * geo.quality * (t + geo.height - base)));
+          }
+        } else ox = cx - cxT * k;
+      }
+      }
+      if (collarOptions.adaptive) {
+        // cổ bị tóc hoặc áo tối che: dưới cằm gần như không có da
+        const rx = Math.max(0, Math.round(cx - 0.2 * s));
+        const ry = Math.max(0, Math.min(h - 1, Math.round(t + 0.05 * u)));
+        const rw = Math.min(w - rx, Math.round(0.4 * s));
+        const rh = Math.min(h - ry, Math.round(0.15 * u));
+        if (rw > 0 && rh > 0) {
+          const d = N.getImageData(rx, ry, rw, rh).data;
+          let c = 0;
+          for (let i = 3; i < d.length; i += 4) if (d[i] > 128) c++;
+          if (c / (rw * rh) < 0.35) {
+            hiddenNeck = true;
+            fitReasons = [...fitReasons, 'neck-hidden-by-hair-or-clothing'];
+          }
+        }
+        // người cởi trần: mặt nạ da tràn xuống ngực. Chỉ giữ da ngay dưới cằm, phần dưới là mặt trong cổ áo, không phải ngực
+        if (!hiddenNeck && fitModel?.reasons.includes('skin-mask-overflows-jaw')) {
+          N.save();
+          N.globalCompositeOperation = 'destination-out';
+          bareChest = true;
+          const fade = N.createLinearGradient(0, t + 0.08 * u, 0, t + 0.17 * u);
+          fade.addColorStop(0, 'rgba(0,0,0,0)');
+          fade.addColorStop(1, 'rgba(0,0,0,1)');
+          N.fillStyle = fade;
+          N.fillRect(0, t + 0.08 * u, w, h);
+          N.restore();
+          fitReasons = [...fitReasons, 'bare-chest-skin-limited'];
+        }
+        // cánh cổ nhô cao hơn cằm mà không có mặt hay tóc che thì hạ riêng cánh đó, thân áo giữ nguyên
+        if ((handled || collarOptions.lowerWings) && masks) {
+          const x0 = Math.max(0, Math.round(cx - s));
+          const x1 = Math.min(w, Math.round(cx + s));
+          const y0 = Math.max(0, Math.round(t - 0.35 * u));
+          const y1 = Math.min(h, Math.round(t + 0.02 * u));
+          const wc = warp(front).getContext('2d', { willReadFrequently: true });
+          const fc = masks.front.getContext('2d', { willReadFrequently: true });
+          if (x1 > x0 && y1 > y0 && wc && fc) {
+            const wd = wc.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+            const fd = fc.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+            const topExp = [Infinity, Infinity];
+            for (let y = 0; y < y1 - y0; y++) {
+              for (let x = 0; x < x1 - x0; x++) {
+                const side = x0 + x < cx ? 0 : 1;
+                if (topExp[side] !== Infinity) continue;
+                const a = (y * (x1 - x0) + x) * 4 + 3;
+                if (wd[a] > 128 && fd[a] < 128) topExp[side] = y0 + y;
+              }
+            }
+            const yRc = oy() + collarEnd * k;
+            const target = t - collarOptions.wingTop * u;
+            const calc = (top: number) => (t - top > collarOptions.wingTrigger * u && yRc > top ? Math.max(0.35, Math.min(1, (yRc - target) / (yRc - top))) : 1);
+            svL = collarOptions.wingCut > 0 ? 1 : calc(topExp[0]);
+            svR = collarOptions.wingCut > 0 ? 1 : calc(topExp[1]);
+            wingCuts = [];
+            if (collarOptions.wingCut > 0) {
+              const yCut = t - collarOptions.wingCut * u;
+              for (const side of [0, 1]) {
+                const top = topExp[side];
+                if (top === Infinity || t - top <= collarOptions.wingCutTrigger * u) continue;
+                let xa = Infinity;
+                let xb = -Infinity;
+                const rowEnd = Math.min(y1 - y0 - 1, Math.round(yCut + 0.1 * u - y0));
+                for (let row = top - y0; row <= rowEnd; row++) {
+                  for (let x = 0; x < x1 - x0; x++) {
+                    if ((x0 + x < cx ? 0 : 1) !== side) continue;
+                    const a = (row * (x1 - x0) + x) * 4 + 3;
+                    if (wd[a] > 128 && fd[a] < 128) {
+                      xa = Math.min(xa, x0 + x);
+                      xb = Math.max(xb, x0 + x);
+                    }
+                  }
+                }
+                if (xb - xa < 0.01 * s) continue;
+                const yd = yCut + 0.1 * u;
+                wingCuts.push(side === 0 ? { inner: xb + 0.15 * s, outer: xa - 0.04 * s, far: xa - 0.16 * s, y: yCut, yo: yd, yf: yd } : { inner: xa - 0.15 * s, outer: xb + 0.04 * s, far: xb + 0.16 * s, y: yCut, yo: yd, yf: yd });
+                fitReasons = [...fitReasons, side === 0 ? 'left-rear-collar-trimmed' : 'right-rear-collar-trimmed'];
+              }
+              if (wingCuts.length) frontMemo = null;
+            }
+            if (svL !== 1 || svR !== 1) {
+              frontMemo = null;
+              fitReasons = [...fitReasons, ...(svL !== 1 ? ['left-collar-wing-lowered'] : []), ...(svR !== 1 ? ['right-collar-wing-lowered'] : [])];
+            }
+          }
+        }
+      }
     }
   }
   const g = O.createLinearGradient(0, t, 0, pt(neckLine[male ? 3 : 4])[1]);
   g.addColorStop(0, `rgb(${skin[0]},${skin[1]},${skin[2]})`);
-  g.addColorStop(1, `rgb(${Math.round(skin[0] * 0.93)},${Math.round(skin[1] * 0.92)},${Math.round(skin[2] * 0.92)})`);
-  O.fillStyle = g;
-  holePath(O);
-  O.fill();
+  g.addColorStop(1, `rgb(${Math.round(skin[0] * 0.96)},${Math.round(skin[1] * 0.95)},${Math.round(skin[2] * 0.95)})`);
+  // cổ bị che hoặc người cởi trần: không tô da lên khối phẳng dưới cằm; lớp này đổ bóng dưới cằm và mờ dần ở mép trên
+  const shadowFill = hiddenNeck || bareChest;
+  // cằm thật thấp hơn ước lượng (hộp mặt lệch): lấy hàng thấp nhất của mặt, tóc ở giữa khung làm gốc mờ dần
+  let tEff = t;
+  if (shadowFill && masks) {
+    const fx0 = Math.max(0, Math.round(cx - 0.1 * s));
+    const fw = Math.min(w - fx0, Math.round(0.2 * s));
+    const fy1 = Math.min(h, Math.round(t + 0.6 * u));
+    const fh = fy1 - Math.round(t);
+    const fcx = masks.front.getContext('2d', { willReadFrequently: true });
+    if (fcx && fw > 0 && fh > 0) {
+      const fd = fcx.getImageData(fx0, Math.round(t), fw, fh).data;
+      let last = -1;
+      for (let y = 0; y < fh; y++) {
+        let hit = 0;
+        for (let x = 0; x < fw; x++) if (fd[(y * fw + x) * 4 + 3] > 128) hit++;
+        if (hit > 0.5 * fw) last = y;
+        else if (last >= 0 && y - last > 0.04 * u) break;
+      }
+      if (last > 0) tEff = t + last;
+    }
+  }
+  const backLayer = shadowFill ? document.createElement('canvas') : null;
+  if (backLayer) {
+    backLayer.width = w;
+    backLayer.height = h;
+  }
+  const B = (backLayer?.getContext('2d') ?? O) as CanvasRenderingContext2D;
+  if (flat && neck) {
+    // chỗ cổ thật không phủ tới thì thấy mặt trong áo, không tô màu da
+    const lining = B.createLinearGradient(0, t, 0, pt(neckLine[3])[1]);
+    if (shadowFill) {
+      // cổ bị che: dưới cằm là bóng da, dần về mặt trong cổ áo ở đáy miệng cổ (không để khối xám phẳng dưới cằm)
+      lining.addColorStop(0, 'rgb(168,164,168)');
+      lining.addColorStop(0.45, 'rgb(204,204,210)');
+    } else lining.addColorStop(0, 'rgb(214,214,220)');
+    lining.addColorStop(1, 'rgb(232,234,240)');
+    B.fillStyle = lining;
+  } else B.fillStyle = g;
+  holePath(B);
+  B.fill();
+  if (flat && neck) {
+    // cổ sau: phần trong cổ áo lộ qua miệng cổ, nằm sau cổ người (không phủ da kín miệng cổ); bỏ phần cao hơn cằm để không chạm mặt, hàm
+    B.save();
+    holePath(B);
+    B.clip();
+    B.beginPath();
+    const backTop = t - (collarOptions.wingCut > 0 ? collarOptions.wingCut : 0.04) * u;
+    B.rect(0, backTop, w, (T.backTo !== undefined ? pt([cxT, T.backTo])[1] : h) - backTop);
+    B.clip();
+    B.drawImage(warp(shirt), 0, 0);
+    B.restore();
+  }
+
+  if (backLayer) {
+    const Bc = backLayer.getContext('2d');
+    if (Bc) {
+      const ramp = Bc.createLinearGradient(0, tEff - 0.04 * u, 0, tEff + 0.07 * u);
+      ramp.addColorStop(0, 'rgba(0,0,0,1)');
+      ramp.addColorStop(1, 'rgba(0,0,0,0)');
+      Bc.globalCompositeOperation = 'destination-out';
+      Bc.fillStyle = ramp;
+      Bc.fillRect(0, 0, w, tEff + 0.07 * u);
+      Bc.fillStyle = 'rgba(0,0,0,0)';
+    }
+    O.drawImage(backLayer, 0, 0);
+  }
 
   // 2. đầu và cổ thật: mọi thứ từ cằm trở lên, và đoạn cổ ngay dưới cằm; bỏ áo cũ
   const head = document.createElement('canvas');
@@ -814,8 +1378,78 @@ export async function whiteShirt(cut: HTMLCanvasElement, face: Box, kind: 'femal
     fade.addColorStop(1, 'rgba(0,0,0,1)');
     H.fillStyle = fade;
     H.fillRect(0, t + 0.16 * u, w, 0.2 * u);
+    // làm mượt đường biên cổ ở chỗ giáp cổ áo: bỏ răng cưa, góc gấp của mặt nạ; chỉ tác động từ cằm trở xuống
+    const edge = Math.max(1.5, 0.03 * s);
+    smoothEdge(head, edge, t - 0.02 * u, 0.08 * u);
+    if (neck) smoothEdge(neck, edge, 0, 0);
     O.drawImage(head, 0, 0);
-    if (neck) O.drawImage(neck, 0, 0);
+    if (neck) {
+      // cổ thật ngay dưới cằm thường bị bóng, kéo sáng nhẹ cho gần màu mặt
+      O.filter = male ? 'brightness(1.1) contrast(0.96)' : 'none';
+      O.drawImage(neck, 0, 0);
+      O.filter = 'none';
+    }
+    if (male) {
+      // đáy cổ: da kết thúc ở đường cong tròn nông; phần chữ V sâu bên dưới là mặt trong cổ áo, không phải da
+      const P = (x: number, y: number) => pt([x, y]);
+      const q = (c: CanvasRenderingContext2D, cx: number, cy: number, x: number, y: number) => c.quadraticCurveTo(...P(cx, cy), ...P(x, y));
+      const inner = O.createLinearGradient(0, P(...T.u.ur)[1], 0, P(...T.neck[3])[1]);
+      inner.addColorStop(0, shadowFill ? 'rgb(172,168,172)' : 'rgb(205,205,211)');
+      inner.addColorStop(1, 'rgb(232,234,240)');
+      // khi cổ bị che hoặc cởi trần: vẽ ra lớp riêng để mờ mép trên, không còn khối phẳng dưới cằm
+      const innerLayer = shadowFill ? document.createElement('canvas') : null;
+      if (innerLayer) {
+        innerLayer.width = w;
+        innerLayer.height = h;
+      }
+      const I = (innerLayer?.getContext('2d') ?? O) as CanvasRenderingContext2D;
+      I.save();
+      // mặt trong cổ áo không nhô lên cao hơn đường cắt cổ sau, nếu không thành mảnh vải dựng đứng cạnh hàm
+      if (collarOptions.wingCut > 0) {
+        I.beginPath();
+        I.rect(0, t - collarOptions.wingCut * u, w, h);
+        I.clip();
+      }
+      I.filter = `blur(${Math.max(0.6, 1.6 * k)}px)`;
+      I.fillStyle = inner;
+      I.beginPath();
+      neckLine.forEach((p, i) => {
+        const [x, y] = pt(p);
+        if (i) I.lineTo(x, y);
+        else I.moveTo(x, y);
+      });
+      I.closePath();
+      I.moveTo(...P(...T.neck[0]));
+      I.lineTo(...P(...T.neck[1]));
+      I.lineTo(...P(...T.neck[2]));
+      I.lineTo(...P(...T.u.ur));
+      q(I, ...T.u.c1, ...T.u.bot);
+      q(I, ...T.u.c2, ...T.u.ul);
+      I.lineTo(...P(...T.neck[5]));
+      I.closePath();
+      I.fill('evenodd');
+      I.restore();
+      if (innerLayer) {
+        I.globalCompositeOperation = 'destination-out';
+        const ramp = I.createLinearGradient(0, tEff - 0.02 * u, 0, tEff + 0.1 * u);
+        ramp.addColorStop(0, 'rgba(0,0,0,1)');
+        ramp.addColorStop(1, 'rgba(0,0,0,0)');
+        I.fillStyle = ramp;
+        I.fillRect(0, 0, w, tEff + 0.1 * u);
+        O.drawImage(innerLayer, 0, 0);
+      }
+    }
+  }
+
+  // bóng mềm do cổ áo đổ lên cổ: chỉ vẽ trong phần cổ hở, nên cổ áo ôm tự nhiên thay vì dán đè
+  if (male) {
+    O.save();
+    holePath(O);
+    O.clip();
+    O.shadowColor = 'rgba(70, 40, 30, 0.26)';
+    O.shadowBlur = 16 * k;
+    O.drawImage(warpedFront(), 0, 0);
+    O.restore();
   }
 
   // 3. áo mẫu, khoét phần cổ hở
@@ -826,22 +1460,24 @@ export async function whiteShirt(cut: HTMLCanvasElement, face: Box, kind: 'femal
   if (!L) return cut;
   L.imageSmoothingQuality = 'high';
   if (male) {
-    L.drawImage(shirt, ox, oy, shirt.width * k, shirt.height * k);
-    // ảnh khách cao hơn áo mẫu thì kéo dài vạt áo xuống hết khung
-    const end = oy + shirt.height * k;
-    if (end < h) L.drawImage(shirt, 0, shirt.height - 3, shirt.width, 2, ox, end - 1, shirt.width * k, h - end + 1);
+    L.drawImage(warpedFront(), 0, 0);
     if (tint) tintCanvas(layer, tint);
     O.drawImage(layer, 0, 0);
     drawFront();
+    if (neckGeo || fitModel || flat) {
+      const [lx] = pt([T.neck[0][0], T.neck[0][1] + (T.neck[2][1] - T.neck[0][1]) * 0.5]);
+      const [rx] = pt([T.neck[1][0], T.neck[1][1] + (T.neck[2][1] - T.neck[0][1]) * 0.5]);
+      lastCollarFit = { neck: neckGeo, model: fitModel, fallback: fitFallback, reasons: fitReasons, collarScale: kc, rotationDeg: (ang * 180) / Math.PI, shiftY: dy, openingW: Math.abs(rx - lx), ms: performance.now() - t0, level: fitFallback || !fitModel ? 'low' : ang !== 0 || dy !== 0 ? 'high' : 'medium' };
+    }
     return out;
   }
-  L.drawImage(shirt, ox, oy, SHIRT_W * k, SHIRT_H * k);
+  L.drawImage(shirt, ox, oy(), SHIRT_W * k, SHIRT_H * k);
   // kéo dài hai bên vai và thân nếu ảnh rộng hơn áo
-  const bodyTop = oy + 600 * k;
+  const bodyTop = oy() + 600 * k;
   const bodyH = (SHIRT_H - 600) * k;
   if (ox > 0) L.drawImage(shirt, 1, 600, 2, SHIRT_H - 600, 0, bodyTop, ox + 1, bodyH);
   if (ox + SHIRT_W * k < w) L.drawImage(shirt, SHIRT_W - 3, 600, 2, SHIRT_H - 600, ox + SHIRT_W * k - 1, bodyTop, w - (ox + SHIRT_W * k) + 1, bodyH);
-  const bottom = oy + SHIRT_H * k;
+  const bottom = oy() + SHIRT_H * k;
   if (bottom < h) {
     L.fillStyle = '#EEF0F6';
     L.fillRect(0, bottom - 1, w, h - bottom + 1);
@@ -884,73 +1520,51 @@ export function straighten(src: HTMLCanvasElement, face: FaceInfo, maxDeg = 6): 
   return { canvas: out, face: { box: face.box, eyes: { l: turn(eyes.l), r: turn(eyes.r) } }, degrees };
 }
 
-/** Áo sơ mi trắng nam: cắt từ ảnh chân dung mẫu nền xanh (áo trắng nên tách theo màu rất gọn). */
-export const MALE_SHIRT_URL = '/id_2x3_photo.png';
-// vị trí khuôn mặt trên ảnh mẫu đó (đo bằng bộ dò khuôn mặt), dùng để đặt áo theo mặt khách
-const MALE = { cx: 511, chin: 534, faceW: 260, top: 470 };
-const MALE_NECK: [number, number][] = [[432, 495], [595, 495], [598, 555], [524, 668], [508, 668], [430, 555]];
-let malePromise: Promise<HTMLCanvasElement | null> | null = null;
+/** Áo sơ mi nam mẫu: ảnh áo thật đã bỏ đầu và tách nền sẵn (nền trong suốt), chỉ nạp và chỉnh sáng nhẹ. */
+export const MALE_SHIRT_URL = '/ao-nam-trang.webp';
+// vị trí cằm và bề rộng mặt trên ảnh mẫu (1024×1536), dùng để đặt áo theo mặt khách
+const MALE_TPL: ShirtTpl = {
+  url: MALE_SHIRT_URL,
+  cx: 512,
+  chin: 835,
+  faceW: 405,
+  neck: [[386, 722], [640, 722], [660, 860], [525, 990], [521, 990], [364, 860]],
+  u: { ur: [600, 900], c1: [585, 950], bot: [512, 955], c2: [439, 950], ul: [424, 900] },
+  thumb: [3, 640, 1018, 896],
+};
+const shirtImages = new Map<string, Promise<HTMLCanvasElement | null>>();
 
-export function loadMaleShirt(): Promise<HTMLCanvasElement | null> {
-  malePromise ??= new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const c = document.createElement('canvas');
-        c.width = img.naturalWidth;
-        c.height = img.naturalHeight;
-        const ctx = c.getContext('2d', { willReadFrequently: true });
-        if (!ctx) return resolve(null);
-        ctx.drawImage(img, 0, 0);
-        const W = c.width;
-        const H = c.height;
-        const id = ctx.getImageData(0, 0, W, H);
-        const d = id.data;
-        const white = (p: number) => {
-          const i = p * 4;
-          const hi = Math.max(d[i], d[i + 1], d[i + 2]);
-          const lo = Math.min(d[i], d[i + 1], d[i + 2]);
-          return p >= MALE.top * W && 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] > 130 && hi - lo < 40;
-        };
-        const flood = (seeds: number[], pass: (p: number) => boolean) => {
-          const seen = new Uint8Array(W * H);
-          const stack = seeds.filter((p) => pass(p));
-          for (const p of stack) seen[p] = 1;
-          while (stack.length) {
-            const p = stack.pop()!;
-            const x = p % W;
-            for (const n of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) {
-              if (n >= 0 && n < W * H && !seen[n] && pass(n)) {
-                seen[n] = 1;
-                stack.push(n);
-              }
-            }
-          }
-          return seen;
-        };
-        const at = (x: number, y: number) => y * W + x;
-        const shirt = flood([at(300, 850), at(730, 850), at(515, 900), at(300, 720), at(730, 720)], white);
-        // lỗ nằm lọt trong áo (cúc, đường chỉ sẫm) cũng là áo
-        const border: number[] = [];
-        for (let x = 0; x < W; x++) border.push(at(x, 0));
-        for (let y = 0; y < H; y++) border.push(at(0, y), at(W - 1, y));
-        const outside = flood(border, (p) => !shirt[p]);
-        const solid = (p: number) => shirt[p] || !outside[p];
-        for (let p = 0; p < W * H; p++) {
-          const x = p % W;
-          // gọt một điểm ảnh ở mép để không dính viền xanh của nền
-          const keep = solid(p) && (x === 0 || solid(p - 1)) && (x === W - 1 || solid(p + 1)) && p >= W && solid(p - W) && (p + W >= W * H || solid(p + W));
-          if (!keep) d[p * 4 + 3] = 0;
+/** Nạp ảnh áo (nền đã trong suốt) và chỉnh sáng nhẹ; mỗi ảnh chỉ nạp một lần. */
+export function loadShirtImage(url: string, autoOpen = false): Promise<HTMLCanvasElement | null> {
+  const key = autoOpen ? `${url}#open` : url;
+  let hit = shirtImages.get(key);
+  if (!hit) {
+    hit = new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth;
+          c.height = img.naturalHeight;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          if (!ctx) return resolve(null);
+          ctx.drawImage(img, 0, 0);
+          const id = ctx.getImageData(0, 0, c.width, c.height);
+          // áo chụp phẳng: tự khoét cổ hở trong bộ nhớ, tệp ảnh gốc không đổi
+          if (autoOpen) openCollarData(id.data, c.width, c.height);
+          toneShirt(id.data, 0.94);
+          ctx.putImageData(id, 0, 0);
+          resolve(c);
+        } catch {
+          resolve(null);
         }
-        toneShirt(d, 0.94);
-        ctx.putImageData(id, 0, 0);
-        resolve(c);
-      } catch {
-        resolve(null);
-      }
-    };
-    img.onerror = () => resolve(null);
-    img.src = MALE_SHIRT_URL;
-  });
-  return malePromise;
+      };
+      img.onerror = () => resolve(null);
+      img.src = url;
+    });
+    shirtImages.set(key, hit);
+  }
+  return hit;
 }
+
+export const loadMaleShirt = () => loadShirtImage(MALE_SHIRT_URL);

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, X } from 'lucide-react';
 
 const STEP_MS = 4500;
-const YELLOW = '#F7B500';
+const YELLOW = 'var(--tip-accent)';
 const INK = '#1E2540';
 const TITLE = '#46515F';
 const BODY = '#5B6672';
@@ -40,7 +40,7 @@ export function PhotoTips() {
   }, [active, paused, reduced]);
 
   return (
-    <section aria-labelledby="cach-chup-anh" className="tips-font">
+    <section aria-labelledby="cach-chup-anh" className="tips-font [--tip-accent:#F7B500] max-md:[--tip-accent:#1646E8]">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
         .tips-font { font-family: 'Montserrat', Inter, ui-sans-serif, system-ui, sans-serif; }
@@ -76,7 +76,7 @@ export function PhotoTips() {
                     }`}
                     style={{
                       backgroundColor: isActive ? YELLOW : undefined,
-                      boxShadow: isActive ? '0 0 0 7px rgba(247,181,0,0.28)' : '0 0 0 7px rgba(71,86,103,0.10)',
+                      boxShadow: isActive ? '0 0 0 7px color-mix(in srgb, var(--tip-accent) 28%, transparent)' : '0 0 0 7px rgba(71,86,103,0.10)',
                     }}
                   >
                     {i + 1}
@@ -141,7 +141,7 @@ export function PhotoTips() {
 
           <Link
             to="/upload"
-            className="mt-10 flex h-[52px] w-full items-center justify-center rounded-full text-[16px] font-bold text-black transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900"
+            className="mt-10 flex h-[52px] w-full items-center justify-center rounded-full text-[16px] font-bold text-black max-md:text-white transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900"
             style={{ backgroundColor: YELLOW }}
           >
             Bắt đầu chụp ảnh

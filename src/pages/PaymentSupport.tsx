@@ -66,7 +66,7 @@ export function PaymentSupport() {
       <main className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-[13px] text-slate-500 mb-6">
+        <div className="flex items-center gap-2 text-[13px] text-slate-500 mb-6 max-md:hidden">
           <Link to="/" className="hover:text-blue-600 transition-colors">Trang chủ</Link>
           <ChevronRight size={13} />
           <Link to="/huong-dan-chup-anh" className="hover:text-blue-600 transition-colors">Hỗ trợ</Link>
@@ -111,7 +111,7 @@ export function PaymentSupport() {
             <p className="text-slate-500 text-[15.5px] max-w-[500px]">PixaID hỗ trợ nhiều phương thức thanh toán nhanh chóng, tiện lợi và an toàn.</p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-5 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-5 relative z-10 max-md:grid max-md:grid-cols-5 max-md:gap-1.5">
             {[
               {
                 id: '01',
@@ -164,12 +164,12 @@ export function PaymentSupport() {
                 dot2Pos: 'top-4 -right-4 w-1 h-1',
               }
             ].map((method) => (
-              <div key={method.id} className="relative flex flex-col h-full bg-white border border-slate-100 rounded-[24px] p-6 sm:p-7 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_30px_-10px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300">
+              <div key={method.id} className="relative flex flex-col h-full max-md:h-auto max-md:min-w-0 max-md:items-center max-md:text-center bg-white border border-slate-100 rounded-[24px] max-md:rounded-[14px] p-6 max-md:px-1 max-md:py-3 sm:p-7 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_30px_-10px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300">
                 
                 {/* Top Icon Area */}
-                <div className="relative mb-8 w-fit">
-                  <div className={`w-[54px] h-[54px] rounded-[18px] text-white flex items-center justify-center ${method.color} shadow-sm`}>
-                    <method.icon size={26} strokeWidth={2} />
+                <div className="relative mb-8 max-md:mb-2 w-fit">
+                  <div className={`w-[54px] h-[54px] max-md:w-9 max-md:h-9 max-md:rounded-[12px] rounded-[18px] text-white flex items-center justify-center ${method.color} shadow-sm`}>
+                    <method.icon size={26} strokeWidth={2} className="max-md:w-[18px] max-md:h-[18px]" />
                   </div>
                   {/* Floating Dots */}
                   <div className={`absolute rounded-full ${method.dotColor} opacity-90 ${method.dot1Pos}`}></div>
@@ -178,8 +178,8 @@ export function PaymentSupport() {
 
                 {/* Content */}
                 <div className="flex-1">
-                  <h3 className="font-bold text-[#0f172a] text-[16px] mb-3">{method.title}</h3>
-                  <p className="text-[14px] text-slate-500 leading-relaxed pr-2">{method.desc}</p>
+                  <h3 className="font-bold text-[#0f172a] text-[16px] max-md:text-[10.5px] max-md:leading-tight mb-3 max-md:mb-0 max-md:[overflow-wrap:anywhere]">{method.title}</h3>
+                  <p className="text-[14px] text-slate-500 leading-relaxed pr-2 max-md:hidden">{method.desc}</p>
                 </div>
               </div>
             ))}
@@ -193,14 +193,14 @@ export function PaymentSupport() {
             <p className="text-slate-500 text-[15.5px] leading-relaxed max-w-[500px]">Thực hiện thanh toán đơn hàng PixaID chỉ với 4 bước đơn giản.</p>
           </div>
           
-          <div className="relative max-w-5xl mx-auto px-4 sm:px-8">
+          <div className="relative max-w-5xl mx-auto px-4 max-md:px-2 sm:px-8">
             
             {/* The glowing horizontal line (hidden on mobile) */}
             <div className="hidden md:block absolute top-[58px] left-[12%] right-[12%] h-[6px] bg-gradient-to-r from-blue-50/50 via-[#dbeafe] to-blue-50/50 rounded-full z-0 overflow-hidden shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)] border border-white/50">
                <div className="absolute inset-0 w-full h-[2px] top-1/2 -translate-y-1/2 border-t-[2px] border-dashed border-blue-300/60"></div>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-4 relative z-10">
+            <div className="grid grid-cols-4 gap-12 max-md:gap-x-1.5 max-md:gap-y-0 md:gap-4 relative z-10">
               
               {[
                 { icon: ShoppingCart, num: '01', title: 'Tạo đơn hàng', desc: 'Chọn loại ảnh và dịch vụ cần sử dụng.' },
@@ -211,25 +211,25 @@ export function PaymentSupport() {
                 <div key={i} className="flex flex-col items-center text-center group cursor-default">
                   
                   {/* The Neumorphic Glass Circle */}
-                  <div className="relative w-[116px] h-[116px] rounded-full bg-gradient-to-br from-white to-[#f1f5f9] border-[1.5px] border-white shadow-[6px_6px_16px_rgba(203,213,225,0.5),-6px_-6px_16px_rgba(255,255,255,1),inset_2px_2px_4px_rgba(255,255,255,0.8),inset_-2px_-2px_4px_rgba(203,213,225,0.3)] flex items-center justify-center mb-6 z-10 hover:-translate-y-1 transition-transform duration-300">
+                  <div className="relative w-[116px] h-[116px] max-md:w-[64px] max-md:h-[64px] rounded-full bg-gradient-to-br from-white to-[#f1f5f9] border-[1.5px] border-white shadow-[6px_6px_16px_rgba(203,213,225,0.5),-6px_-6px_16px_rgba(255,255,255,1),inset_2px_2px_4px_rgba(255,255,255,0.8),inset_-2px_-2px_4px_rgba(203,213,225,0.3)] flex items-center justify-center mb-6 z-10 hover:-translate-y-1 transition-transform duration-300">
                     
                     {/* Inner glowing ring */}
-                    <div className="w-[84px] h-[84px] rounded-full bg-white shadow-[inset_0px_0px_10px_rgba(148,163,184,0.1),0_4px_10px_rgba(0,0,0,0.04)] border-[3px] border-[#eff6ff] flex items-center justify-center relative overflow-hidden group-hover:border-blue-100 transition-colors duration-500">
+                    <div className="w-[84px] h-[84px] max-md:w-[46px] max-md:h-[46px] rounded-full bg-white shadow-[inset_0px_0px_10px_rgba(148,163,184,0.1),0_4px_10px_rgba(0,0,0,0.04)] border-[3px] border-[#eff6ff] flex items-center justify-center relative overflow-hidden group-hover:border-blue-100 transition-colors duration-500">
                         {/* Soft blue glow inside */}
                         <div className="absolute inset-0 shadow-[inset_0_0_15px_rgba(59,130,246,0.2)] opacity-80 group-hover:opacity-100 transition-opacity duration-500"></div>
                         
                         {/* Icon */}
-                        <step.icon size={36} strokeWidth={1.5} className="text-slate-600 drop-shadow-[0_4px_4px_rgba(0,0,0,0.08)] group-hover:text-blue-600 transition-all duration-500 group-hover:scale-110 relative z-10" />
+                        <step.icon size={36} strokeWidth={1.5} className="max-md:w-5 max-md:h-5 text-slate-600 drop-shadow-[0_4px_4px_rgba(0,0,0,0.08)] group-hover:text-blue-600 transition-all duration-500 group-hover:scale-110 relative z-10" />
                     </div>
 
                     {/* Number Badge */}
-                    <div className="absolute top-[4px] left-[2px] w-[28px] h-[28px] bg-gradient-to-br from-[#1e40af] to-[#2563eb] rounded-full border-2 border-white shadow-[0_2px_5px_rgba(0,0,0,0.2)] flex items-center justify-center text-white text-[12px] font-bold z-20">
+                    <div className="absolute top-[4px] left-[2px] w-[28px] h-[28px] max-md:top-0 max-md:left-0 max-md:w-[20px] max-md:h-[20px] max-md:text-[10px] bg-gradient-to-br from-[#1e40af] to-[#2563eb] rounded-full border-2 border-white shadow-[0_2px_5px_rgba(0,0,0,0.2)] flex items-center justify-center text-white text-[12px] font-bold z-20">
                       {step.num}
                     </div>
                   </div>
                   
-                  <h3 className="text-[16px] font-bold text-[#0f172a] mb-2">{step.title}</h3>
-                  <p className="text-[13.5px] text-slate-500 max-w-[180px] leading-relaxed">{step.desc}</p>
+                  <h3 className="text-[16px] max-md:text-[12px] max-md:leading-tight font-bold text-[#0f172a] mb-2 max-md:mb-1">{step.title}</h3>
+                  <p className="text-[13.5px] max-md:text-[11px] text-slate-500 max-w-[180px] max-md:max-w-none leading-relaxed max-md:leading-snug">{step.desc}</p>
                 </div>
               ))}
 

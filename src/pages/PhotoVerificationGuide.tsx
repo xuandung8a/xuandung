@@ -28,7 +28,7 @@ export function PhotoVerificationGuide() {
     <div className="bg-[#F8FAFC] min-h-screen pt-24 pb-20 font-sans text-[#0f172a]">
       
       {/* 1. BREADCRUMB */}
-      <div className="max-w-[1200px] mx-auto px-5 lg:px-8 mb-8 md:mb-12 mt-4 md:mt-8 flex justify-center">
+      <div className="max-w-[1200px] mx-auto px-5 lg:px-8 mb-8 md:mb-12 mt-4 md:mt-8 flex justify-center max-md:hidden">
         <nav className="flex items-center text-[15px] text-slate-500 font-medium">
           <Link to="/" className="hover:text-blue-600 transition-colors">Trang chủ</Link>
           <ChevronRight className="w-4 h-4 mx-3 text-slate-400" strokeWidth={1.5} />

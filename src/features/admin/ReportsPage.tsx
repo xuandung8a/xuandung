@@ -166,8 +166,8 @@ function PaidView({ data }: { data: Report }) {
             [
               'Gói đã chọn',
               [
-                ['Gói Start up', data.split.startup],
-                ['Gói Pro', data.split.pro],
+                ['Gói Kiểm duyệt', data.split.startup],
+                ['Gói Trọn gói', data.split.pro],
               ],
             ],
           ] as [string, [string, number][]][]

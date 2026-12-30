@@ -3,7 +3,10 @@ import { useEffect, useState } from 'react';
 import { api, backendReady } from './backend';
 
 export interface Settings {
+  /** thêm kiểm duyệt, cộng vào giá thay trang phục nếu ảnh có thay áo */
   priceStartup: number;
+  /** ảnh AI thay trang phục: một lượt tạo thêm hoặc lưu ảnh */
+  priceAi: number;
   pricePro: number;
   printFee: number;
   shipFee: number;
@@ -15,7 +18,8 @@ export interface Settings {
 }
 
 const DEFAULTS: Settings = {
-  priceStartup: 29000,
+  priceStartup: 10000,
+  priceAi: 15000,
   pricePro: 59000,
   printFee: 10000,
   shipFee: 30000,

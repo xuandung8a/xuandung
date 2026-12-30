@@ -82,12 +82,12 @@ export function Footer() {
     <footer className="bg-gray-50 font-sans text-[#111827] relative overflow-hidden">
 
 
-      <div className="relative z-10 max-w-[1300px] mx-auto px-6 lg:px-8 pt-10 pb-6">
+      <div className="relative z-10 max-w-[1300px] mx-auto px-6 lg:px-8 pt-10 max-md:pt-3 pb-6">
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.1fr_1.1fr] gap-x-6 gap-y-10 lg:gap-x-6 xl:gap-x-8">
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.1fr_1.1fr] gap-x-6 max-md:gap-x-5 max-md:gap-y-8 gap-y-10 lg:gap-x-6 xl:gap-x-8">
           {/* Column 1 - Liên hệ */}
-          <div className="flex flex-col pr-0 lg:pr-4">
-            <Link to="/" className="flex items-center gap-[10px] mb-5 hover:opacity-80 transition-opacity duration-200 w-fit">
+          <div className="flex flex-col pr-0 lg:pr-4 max-md:col-span-2 max-md:order-last">
+            <Link to="/" className="flex items-center gap-[10px] mb-5 hover:opacity-80 transition-opacity duration-200 w-fit max-md:self-center">
               <img src="/logo.png" alt="PixaID Logo" className="w-[36px] h-[36px] object-contain rounded-full shadow-sm" />
               <div className="text-[26px] font-extrabold tracking-tight flex items-center leading-none -mt-[2px]">
                 <span className="text-[#111827]">Pixa</span>
@@ -95,25 +95,25 @@ export function Footer() {
               </div>
             </Link>
             
-            <div className="flex flex-col gap-2.5 text-[14px] text-[#111827]">
+            <div className="flex flex-col gap-2.5 text-[14px] text-[#111827] max-md:items-center max-md:text-center">
               <h3 className="font-bold text-[16px] text-[#1f2937] mb-1">Công Ty Cổ Phần Công Nghệ PixaID</h3>
               
-              <div className="flex items-start gap-2.5 leading-[1.6]">
-                <MapPin className="w-[18px] h-[18px] text-[#0a0a0a] shrink-0 mt-[3px]" strokeWidth={1.75} />
-                <div className="flex flex-col">
-                  <span className="font-bold text-[#0a0a0a]">Trụ sở chính:</span>
+              <div className="flex items-start gap-2.5 leading-[1.6] max-md:justify-center">
+                <MapPin className="w-[18px] h-[18px] text-[#0a0a0a] shrink-0 mt-[3px] max-md:hidden" strokeWidth={1.75} />
+                <div className="flex flex-col max-md:items-center">
+                  <span className="font-bold text-[#0a0a0a]" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><MapPin className="md:hidden w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden />Trụ sở chính:</span>
                   <span className="text-[#0a0a0a] mt-0.5">Tầng 3-6, số 1A Yết Kiêu, phường Cửa Nam, thành phố Hà Nội, Việt Nam</span>
                 </div>
               </div>
               
-              <div className="flex items-center gap-2.5 leading-[1.6]">
+              <div className="flex items-center gap-2.5 leading-[1.6] max-md:justify-center">
                 <Phone className="w-[18px] h-[18px] text-[#0a0a0a] shrink-0" strokeWidth={1.75} />
                 <div>
                   <span className="font-bold text-[#0a0a0a]">Hotline:</span> <span className="text-[#0a0a0a]">0353 102 003</span>
                 </div>
               </div>
               
-              <div className="flex items-center gap-2.5 leading-[1.6]">
+              <div className="flex items-center gap-2.5 leading-[1.6] max-md:justify-center">
                 <Mail className="w-[18px] h-[18px] text-[#0a0a0a] shrink-0" strokeWidth={1.75} />
                 <div>
                   <span className="font-bold text-[#0a0a0a]">Email:</span> <span className="text-[#0a0a0a]">contact@pixaid.vn</span>
@@ -162,7 +162,7 @@ export function Footer() {
           {/* Column 2 - Về chúng tôi */}
           <div className="lg:pl-10">
             <h3 className="font-bold text-[15px] text-[#0a0a0a] pt-1 mb-4">Về chúng tôi</h3>
-            <ul className="flex flex-col gap-3.5 text-[14px] text-[#0a0a0a]">
+            <ul className="flex flex-col gap-3.5 max-md:gap-3 text-[14px] max-md:text-[13.5px] text-[#0a0a0a]">
               <li><Link to="/gioi-thieu" className="hover:text-[#1877F2] hover:underline transition-all duration-200 leading-[1.6] lg:whitespace-nowrap">Giới thiệu PixaID</Link></li>
               <li><Link to="/cong-nghe" className="hover:text-[#1877F2] hover:underline transition-all duration-200 leading-[1.6] lg:whitespace-nowrap">Công nghệ</Link></li>
               <li><Link to="/tieu-chuan-anh" className="hover:text-[#1877F2] hover:underline transition-all duration-200 leading-[1.6] lg:whitespace-nowrap">Tiêu chuẩn ảnh</Link></li>
@@ -175,7 +175,7 @@ export function Footer() {
           {/* Column 3 - Trợ giúp & Hướng dẫn */}
           <div>
             <h3 className="font-bold text-[15px] text-[#0a0a0a] pt-1 mb-4">Hỗ trợ khách hàng</h3>
-            <ul className="flex flex-col gap-3.5 text-[14px] text-[#0a0a0a]">
+            <ul className="flex flex-col gap-3.5 max-md:gap-3 text-[14px] max-md:text-[13.5px] text-[#0a0a0a]">
               <li><Link to="/huong-dan-chup-anh" className="hover:text-[#1877F2] hover:underline transition-all duration-200 leading-[1.6] lg:whitespace-nowrap">Hướng dẫn chụp ảnh</Link></li>
               <li><Link to="/cach-tao-anh" className={`hover:text-[#1877F2] hover:underline transition-all duration-200 leading-[1.6] lg:whitespace-nowrap ${location.pathname === '/cach-tao-anh' ? 'text-[#1877F2] font-semibold' : ''}`}>Cách tạo ảnh thẻ online</Link></li>
               <li><Link to="/faq" className="hover:text-[#1877F2] hover:underline transition-all duration-200 leading-[1.6] lg:whitespace-nowrap">Câu hỏi thường gặp</Link></li>
@@ -186,9 +186,9 @@ export function Footer() {
           </div>
 
           {/* Column 4 - Chính sách & Quy định */}
-          <div>
+          <div className="max-md:col-span-2">
             <h3 className="font-bold text-[15px] text-[#0a0a0a] pt-1 mb-4">Chính sách & Quy định</h3>
-            <ul className="flex flex-col gap-3.5 text-[14px] text-[#0a0a0a]">
+            <ul className="flex flex-col gap-3.5 max-md:gap-3 text-[14px] max-md:text-[13.5px] text-[#0a0a0a]">
               <li><Link to="/dieu-khoan-su-dung" className="hover:text-[#1877F2] hover:underline transition-all duration-200 leading-[1.6] lg:whitespace-nowrap">Điều khoản sử dụng</Link></li>
               <li><Link to="/chinh-sach-bao-mat" className="hover:text-[#1877F2] hover:underline transition-all duration-200 leading-[1.6] lg:whitespace-nowrap">Chính sách bảo mật</Link></li>
               <li><Link to="/chinh-sach-du-lieu-ca-nhan" className="hover:text-[#1877F2] hover:underline transition-all duration-200 leading-[1.6] lg:whitespace-nowrap">Chính sách dữ liệu cá nhân</Link></li>
@@ -206,26 +206,26 @@ export function Footer() {
 
 
       {/* Bottom Copyright Bar */}
-      <div className="bg-white py-3 border-t border-gray-200 mt-0 relative z-10">
-          <div className="max-w-[1300px] mx-auto px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-gray-600 text-[14px]">
-            <div className="flex items-center gap-3">
-              <p>©2026 All rights reserved PixaID Vietnam</p>
+      <div className="bg-white py-3 max-md:py-5 border-t border-gray-200 mt-0 relative z-10">
+          <div className="max-w-[1300px] mx-auto px-6 lg:px-8 flex flex-col max-md:flex-col-reverse md:flex-row items-center max-md:items-stretch justify-between gap-4 text-gray-600 text-[14px]">
+            <div className="flex items-center gap-3 max-md:justify-between max-md:gap-4 max-md:py-1">
+              <p className="max-md:text-[14px] max-md:leading-snug">©2026 All rights reserved PixaID Vietnam</p>
               <a href="http://online.gov.vn/" target="_blank" rel="noopener noreferrer" className="hover:opacity-90 transition-opacity">
                 <img 
                   src="/88.png" 
                   alt="Đã thông báo Bộ Công Thương" 
-                  className="h-[42px] object-contain ml-3 mt-1" 
+                  className="h-[42px] object-contain ml-3 mt-1 max-md:ml-0 max-md:mt-0 shrink-0" 
                 />
               </a>
             </div>
             
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 justify-center text-[13px] text-gray-500">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 justify-center text-[13px] text-gray-500 max-md:hidden max-md:grid max-md:grid-cols-2 max-md:justify-items-start max-md:gap-x-5 max-md:gap-y-3 max-md:text-[13.5px] max-md:text-gray-600">
               <Link to="/dieu-khoan-su-dung" className="hover:text-[#111827] hover:underline transition-all duration-200">Điều khoản sử dụng</Link>
-              <span>&middot;</span>
+              <span className="max-md:hidden">&middot;</span>
               <Link to="/chinh-sach-bao-mat" className="hover:text-[#111827] hover:underline transition-all duration-200">Chính sách bảo mật</Link>
-              <span>&middot;</span>
+              <span className="max-md:hidden">&middot;</span>
               <Link to="/chinh-sach-thanh-toan" className="hover:text-[#111827] hover:underline transition-all duration-200">Chính sách thanh toán</Link>
-              <span>&middot;</span>
+              <span className="max-md:hidden">&middot;</span>
               <Link to="/bao-cao" className="hover:text-[#111827] hover:underline transition-all duration-200">Báo cáo vi phạm</Link>
             </div>
           </div>

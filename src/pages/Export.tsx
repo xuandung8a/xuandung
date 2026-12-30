@@ -61,7 +61,7 @@ export function Export() {
           </CardHeader>
           <CardContent className="space-y-6">
             <p className="text-sm text-muted-foreground">
-              Dịch vụ in và giao ảnh đang được phát triển, hiện chưa mở.
+              Dịch vụ in và giao ảnh tận nhà cho gói Trọn gói.
             </p>
             
             <div className="space-y-3">

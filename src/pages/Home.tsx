@@ -11,6 +11,8 @@ export function Home() {
       {/* 1. Hero Section */}
       <HeroSection />
 
+      {/* Các khối dưới hero dịch sang trái 24px trên màn hình lớn; hero giữ nguyên để chữ không bị cắt */}
+      <div className="flex flex-col min-[1280px]:-ml-12 min-[1280px]:w-[calc(100%+48px)]">
       {/* 2. Trusted by companies & international standards */}
       <TrustBar />
 
@@ -23,6 +25,7 @@ export function Home() {
 
       {/* 9. FAQ Section */}
       <FAQSection />
+      </div>
       
       {/* 11. Premium Footer is rendered globally in PageWrapper right after this main content */}
     </div>

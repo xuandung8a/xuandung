@@ -5,6 +5,16 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+const MOBILE_TABS: { id: string; label: string }[] = [
+  { id: 'huong-dan', label: 'Hướng dẫn sử dụng' },
+  { id: 'dieu-kien', label: 'Điều kiện ảnh' },
+  { id: 'loi-thuong-gap', label: 'Ảnh bị từ chối' },
+  { id: 'tong-quan', label: 'Giới thiệu' },
+  { id: 'cap-nhat', label: 'Tài khoản' },
+  { id: 'bang-gia', label: 'Bảng giá' },
+  { id: 'nap-tin-dung', label: 'Nạp tín dụng' },
+];
+
 export function UserGuide() {
   const [activeMenu, setActiveMenu] = useState('huong-dan');
   const [chatMessages, setChatMessages] = useState<{role: 'user' | 'assistant', content: string}[]>([]);
@@ -32,7 +42,7 @@ export function UserGuide() {
       case 'tong-quan':
         return (
           <>
-            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10">
+            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10 max-md:hidden">
               <Link to="/" className="hover:text-slate-700 transition-colors">Trang chủ</Link>
               <span className="text-slate-400">›</span>
               <span className="hover:text-slate-700 cursor-pointer transition-colors">Tổng quan hệ thống</span>
@@ -63,7 +73,7 @@ export function UserGuide() {
       case 'cap-nhat':
         return (
           <>
-            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10">
+            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10 max-md:hidden">
               <Link to="/" className="hover:text-slate-700 transition-colors">Trang chủ</Link>
               <span className="text-slate-400">›</span>
               <span className="hover:text-slate-700 cursor-pointer transition-colors">Tổng quan hệ thống</span>
@@ -91,7 +101,7 @@ export function UserGuide() {
       case 'dieu-kien':
         return (
           <>
-            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10">
+            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10 max-md:hidden">
               <Link to="/" className="hover:text-slate-700 transition-colors">Trang chủ</Link>
               <span className="text-slate-400">›</span>
               <span className="hover:text-slate-700 cursor-pointer transition-colors">Quy trình xử lý ảnh</span>
@@ -138,7 +148,7 @@ export function UserGuide() {
       case 'loi-thuong-gap':
         return (
           <>
-            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10">
+            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10 max-md:hidden">
               <Link to="/" className="hover:text-slate-700 transition-colors">Trang chủ</Link>
               <span className="text-slate-400">›</span>
               <span className="hover:text-slate-700 cursor-pointer transition-colors">Quy trình xử lý ảnh</span>
@@ -174,7 +184,7 @@ export function UserGuide() {
       case 'bang-gia':
         return (
           <>
-            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10">
+            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10 max-md:hidden">
               <Link to="/" className="hover:text-slate-700 transition-colors">Trang chủ</Link>
               <span className="text-slate-400">›</span>
               <span className="hover:text-slate-700 cursor-pointer transition-colors">Thanh toán & Gói cước</span>
@@ -201,7 +211,7 @@ export function UserGuide() {
       case 'nap-tin-dung':
         return (
           <>
-            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10">
+            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10 max-md:hidden">
               <Link to="/" className="hover:text-slate-700 transition-colors">Trang chủ</Link>
               <span className="text-slate-400">›</span>
               <span className="hover:text-slate-700 cursor-pointer transition-colors">Thanh toán & Gói cước</span>
@@ -231,7 +241,7 @@ export function UserGuide() {
       default:
         return (
           <>
-            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10">
+            <div className="flex items-center gap-2 text-[14px] text-slate-500 mb-10 max-md:hidden">
               <Link to="/" className="hover:text-slate-700 transition-colors">Trang chủ</Link>
               <span className="text-slate-400">›</span>
               <span className="hover:text-slate-700 cursor-pointer transition-colors">Quy trình xử lý ảnh</span>
@@ -324,7 +334,24 @@ export function UserGuide() {
         {/* ======================= */}
         {/* 1. LEFT SIDEBAR (Menu)  */}
         {/* ======================= */}
-        <aside className="w-full lg:w-[260px] shrink-0 lg:sticky lg:top-[120px] pb-10 border-b lg:border-b-0 lg:border-r border-slate-100 pr-0 lg:pr-6">
+        {/* Điện thoại: thanh mục cuộn ngang thay cho menu dọc dài */}
+        <nav aria-label="Mục hướng dẫn" className="md:hidden sticky top-[64px] z-30 -mx-4 w-[calc(100%+2rem)] border-b border-slate-200 bg-white/95 backdrop-blur">
+          <div className="flex overflow-x-auto scrollbar-hide px-4 gap-6">
+            {MOBILE_TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={(e) => { setActiveMenu(t.id); { const b = e.currentTarget; const c = b.parentElement as HTMLElement; c.scrollTo({ left: c.scrollLeft + b.getBoundingClientRect().left - c.getBoundingClientRect().left - (c.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } }}
+                aria-current={activeMenu === t.id ? 'page' : undefined}
+                className={`shrink-0 whitespace-nowrap border-b-2 py-3.5 text-[14.5px] transition-colors ${activeMenu === t.id ? 'border-blue-600 font-bold text-blue-600' : 'border-transparent font-medium text-slate-600'}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </nav>
+
+        <aside className="w-full max-md:hidden lg:w-[260px] shrink-0 lg:sticky lg:top-[120px] pb-10 border-b lg:border-b-0 lg:border-r border-slate-100 pr-0 lg:pr-6">
           {/* System Name / Version */}
           <div className="mb-8">
             <h2 className="text-[18px] font-bold text-slate-900 flex items-center gap-2">

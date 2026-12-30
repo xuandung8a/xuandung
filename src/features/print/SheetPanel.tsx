@@ -44,8 +44,8 @@ export function SheetPanel({ photo, size, plan, value, onChange }: Props) {
   );
 
   return (
-    <div className="mt-3 rounded-xl border border-slate-200 bg-white p-4">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-[14px] text-slate-700">
+    <div className="mt-3 rounded-xl border border-slate-200 bg-white p-4 max-md:mt-0 max-md:border-0 max-md:bg-transparent max-md:p-0">
+      <div className="hidden flex-wrap items-center gap-x-5 gap-y-3 text-[14px] text-slate-700">
         {select('Khoảng cách ảnh', 'gapMm', [0, 1, 2, 3, 5])}
         {select('Lề cắt', 'marginMm', [0, 3, 5, 8])}
         <label className="flex cursor-pointer items-center gap-2">
@@ -56,7 +56,7 @@ export function SheetPanel({ photo, size, plan, value, onChange }: Props) {
 
       {count ? (
         <>
-          <p className="mt-3 text-[14px] font-semibold text-slate-900" role="status">
+          <p className="mt-3 text-[14px] font-semibold text-slate-900 hidden" role="status">
             {count} ảnh {size.label} trên giấy {PAPER_SIZES.p10x15.label} ({plan.orientation === 'portrait' ? 'dọc' : 'ngang'}) · {plan.widthPx}×{plan.heightPx} px
           </p>
           <canvas ref={canvasRef} role="img" aria-label={`Xem trước tờ in ${count} ảnh`} className={`mx-auto mt-3 block h-auto w-full border border-slate-300 shadow-sm ${plan.orientation === 'portrait' ? 'max-w-[300px]' : 'max-w-[440px]'}`} />

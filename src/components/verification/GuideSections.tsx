@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Download, PackageCheck } from 'lucide-react';
 
-const YELLOW = '#F7B500';
+const YELLOW = 'var(--g-accent)';
 const INK = '#1E2540';
 const TITLE = '#46515F';
 const BODY = '#5B6672';
@@ -27,7 +27,7 @@ function CtaButton({ className = '' }: { className?: string }) {
   return (
     <Link
       to="/upload"
-      className={`flex h-[52px] items-center justify-center rounded-full px-10 text-[16px] font-bold text-black transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 ${className}`}
+      className={`flex h-[52px] items-center justify-center rounded-full px-10 text-[16px] font-bold text-black max-md:text-white transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 ${className}`}
       style={{ backgroundColor: YELLOW }}
     >
       Bắt đầu chụp ảnh
@@ -79,7 +79,7 @@ function Tabs({ tabs }: { tabs: { label: string; body: ReactNode }[] }) {
                   className="flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold text-white"
                   style={{
                     backgroundColor: on ? YELLOW : '#475667',
-                    boxShadow: on ? '0 0 0 6px rgba(247,181,0,0.28)' : '0 0 0 6px rgba(71,86,103,0.10)',
+                    boxShadow: on ? '0 0 0 6px color-mix(in srgb, var(--g-accent) 28%, transparent)' : '0 0 0 6px rgba(71,86,103,0.10)',
                   }}
                 >
                   {i + 1}
@@ -220,7 +220,7 @@ function ReviewedPhoto() {
       <img src="/id_hero_blue.jpg" alt="Ảnh thẻ nền xanh" width={896} height={1200} loading="lazy" className="aspect-[3/4] w-full rounded-2xl object-cover object-top" />
       <span className="absolute -bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-[12px] font-bold text-[#168A55] shadow-md">
         <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
-        Chuyên viên duyệt (sắp ra mắt)
+        Chuyên viên duyệt
       </span>
     </div>
   );
@@ -228,7 +228,7 @@ function ReviewedPhoto() {
 
 export function ExpertSection() {
   return (
-    <section aria-labelledby="ai-chuyen-gia" style={{ fontFamily: FONT }}>
+    <section aria-labelledby="ai-chuyen-gia" className="[--g-accent:#F7B500] max-md:[--g-accent:#1646E8]" style={{ fontFamily: FONT }}>
       <Styles />
       <h2 id="ai-chuyen-gia" className={h2} style={{ color: INK }}>
         AI kiểm tra ảnh
@@ -261,7 +261,7 @@ export function ExpertSection() {
               ),
             },
             {
-              label: 'Chuyên viên xác minh (sắp ra mắt)',
+              label: 'Chuyên viên xác minh',
               body: (
                 <div className="grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
                   <div className="overflow-hidden rounded-xl" style={{ backgroundColor: PANEL }}>
@@ -276,10 +276,10 @@ export function ExpertSection() {
                   </div>
                   <div>
                     <p className="text-[14.5px] leading-[1.7]" style={{ color: BODY }}>
-                      Dịch vụ chuyên viên kiểm duyệt đang được phát triển, hiện chưa có.
+                      Chuyên viên PixaID kiểm duyệt ảnh của bạn trước khi bàn giao (khi thêm kiểm duyệt, hoặc gói Trọn gói).
                     </p>
                     <p className="mb-4 mt-4 text-[14.5px] leading-[1.7]" style={{ color: BODY }}>
-                      Các chỉnh sửa dự kiến:
+                      Các chỉnh sửa gồm:
                     </p>
                     <CheckList items={['Làm mịn da, loại bỏ khuyết điểm tạm thời như mụn', 'Dọn những sợi tóc thừa quanh khuôn mặt', 'Cân bằng lại độ sáng và độ tương phản', 'Loại bỏ các vết bẩn nhỏ do ống kính hoặc máy quét']} />
                     <CtaButton className="mt-8" />
@@ -309,7 +309,7 @@ function ApprovedStamp() {
 
 export function GuaranteeSection() {
   return (
-    <section aria-labelledby="bao-dam" style={{ fontFamily: FONT }}>
+    <section aria-labelledby="bao-dam" className="[--g-accent:#F7B500] max-md:[--g-accent:#1646E8]" style={{ fontFamily: FONT }}>
       <h2 id="bao-dam" className={h2} style={{ color: INK }}>
         Bảo đảm
       </h2>
@@ -363,9 +363,9 @@ function SheetIllustration() {
       <svg viewBox="0 0 120 130" className="ml-3 h-[150px] w-[130px]" aria-hidden>
         <rect x="26" y="8" width="68" height="40" rx="3" fill="#fff" {...ink} />
         <rect x="8" y="46" width="104" height="48" rx="8" fill="#fff" {...ink} />
-        <rect x="22" y="86" width="76" height="34" rx="2" fill={YELLOW} {...ink} />
+        <rect x="22" y="86" width="76" height="34" rx="2" style={{ fill: YELLOW }} {...ink} />
         <path d="M30 62h22" fill="none" {...ink} />
-        <circle cx="94" cy="62" r="4" fill={YELLOW} {...ink} />
+        <circle cx="94" cy="62" r="4" style={{ fill: YELLOW }} {...ink} />
       </svg>
     </div>
   );
@@ -377,7 +377,7 @@ function DigitalIllustration() {
       <div className="relative w-[130px] rounded-xl p-2" style={{ backgroundColor: SLATE }}>
         <img src="/id_hero_blue.jpg" alt="" loading="lazy" className="aspect-[3/4] w-full rounded-lg object-cover object-top" />
         <span className="absolute -bottom-4 -right-4 flex h-12 w-12 items-center justify-center rounded-full shadow-md" style={{ backgroundColor: YELLOW }}>
-          <Download className="h-6 w-6 text-black" strokeWidth={2.4} aria-hidden />
+          <Download className="h-6 w-6 text-black max-md:text-white" strokeWidth={2.4} aria-hidden />
         </span>
       </div>
     </div>
@@ -390,7 +390,7 @@ function ParcelIllustration() {
       <svg viewBox="0 0 200 170" className="h-[190px] w-[230px]" aria-hidden>
         <path d="M30 60 100 28l70 32v78l-70 30-70-30Z" fill="#fff" {...ink} />
         <path d="M30 60l70 32 70-32M100 92v76" fill="none" {...ink} />
-        <path d="M65 44l70 32v24l-18-8V84L47 52Z" fill={YELLOW} {...ink} />
+        <path d="M65 44l70 32v24l-18-8V84L47 52Z" style={{ fill: YELLOW }} {...ink} />
       </svg>
       <span className="absolute bottom-3 right-6 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md">
         <PackageCheck className="h-6 w-6 text-[#2FB574]" strokeWidth={2.2} aria-hidden />
@@ -415,7 +415,7 @@ function ShipBody({ visual, children }: { visual: ReactNode; children: ReactNode
 
 export function ShippingSection() {
   return (
-    <section aria-labelledby="van-chuyen" style={{ fontFamily: FONT }}>
+    <section aria-labelledby="van-chuyen" className="[--g-accent:#F7B500] max-md:[--g-accent:#1646E8]" style={{ fontFamily: FONT }}>
       <Styles />
       <h2 id="van-chuyen" className={h2} style={{ color: INK }}>
         Vận chuyển
@@ -430,7 +430,7 @@ export function ShippingSection() {
                   <CheckList
                     items={[
                       'Sau khi ảnh được duyệt, bạn tải file ngay trên trang web hoặc trong tài khoản của mình.',
-                      'Ảnh tải về là JPG hoặc PNG 300 DPI. Hai gói trả phí đang được phát triển.',
+                      'Ảnh tải về là JPG hoặc PNG 300 DPI.',
                     ]}
                   />
                 </ShipBody>
@@ -442,7 +442,7 @@ export function ShippingSection() {
                 <ShipBody visual={<SheetIllustration />}>
                   <CheckList
                     items={[
-                      'Mẫu in sẵn được dàn trang theo khổ giấy: khổ 4×6 cm ở gói Start up, khổ Lab 10×15 cm (8-16 ảnh) ở gói Pro.',
+                      'Mẫu in sẵn được dàn trang theo khổ giấy: khổ 4×6 cm ở đơn có kiểm duyệt, khổ Lab 10×15 cm (8-16 ảnh) ở gói Trọn gói.',
                       'Bạn có thể in ảnh tại các cửa hàng ảnh gần nhất.',
                       'Hoặc in tại nhà bằng giấy ảnh bán ở các cửa hàng nhiếp ảnh hay văn phòng phẩm.',
                     ]}
@@ -456,7 +456,7 @@ export function ShippingSection() {
                 <ShipBody visual={<ParcelIllustration />}>
                   <CheckList
                     items={[
-                      'Dịch vụ in và giao ảnh đang được phát triển.',
+                      'Dịch vụ in và giao ảnh tận nơi dành cho gói Trọn gói.',
                       'Hiện bạn tải tệp về và in tại tiệm ở chế độ kích thước thật.',
                     ]}
                   />

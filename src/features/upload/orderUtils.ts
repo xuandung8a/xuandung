@@ -9,9 +9,20 @@ export const fmt = (n: number) => (n === 0 ? '0đ' : `${n.toLocaleString('vi-VN'
 
 const ORDERS_KEY = 'pixaid-orders';
 
-export function saveOrder(o: Order) {
+/** Đơn đã đặt trên trình duyệt này, mới nhất trước. */
+export function loadLocalOrders(): Order[] {
   try {
     const list = JSON.parse(localStorage.getItem(ORDERS_KEY) ?? '[]') as Order[];
+    return Array.isArray(list) ? list.filter((o) => o && typeof o.code === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Lưu đơn; cùng mã đơn thì bản mới thay bản cũ (ví dụ khi đơn có thêm mã ảnh). */
+export function saveOrder(o: Order) {
+  try {
+    const list = loadLocalOrders().filter((x) => x.code !== o.code);
     localStorage.setItem(ORDERS_KEY, JSON.stringify([o, ...list].slice(0, 20)));
   } catch {
     /* bỏ qua khi trình duyệt chặn lưu trữ */

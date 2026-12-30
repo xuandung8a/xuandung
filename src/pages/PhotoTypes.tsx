@@ -86,23 +86,23 @@ export function PhotoTypes() {
   }
 
   return (
-    <main className="flex-1 w-full flex flex-col bg-white min-h-screen pt-[120px] pb-24">
+    <main className="flex-1 w-full flex flex-col bg-white min-h-screen pt-[120px] max-md:pt-[88px] max-md:overflow-x-clip pb-24">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 w-full flex flex-col items-center">
 
         {/* ================= HERO SECTION ================= */}
-        <div className="w-full flex flex-col md:flex-row gap-12 items-center justify-between mb-16 relative">
+        <div className="w-full flex flex-col md:flex-row gap-12 items-center justify-between mb-16 max-md:mb-8 max-md:gap-2 relative">
 
           {/* Left Content */}
-          <div className="flex-1 z-10 max-w-[500px]">
-            <h1 className="text-[32px] md:text-[40px] leading-[1.2] font-bold text-slate-900 mb-4">
-              Bạn cần ảnh thẻ cho giấy tờ nào?
+          <div className="flex-1 z-10 max-w-[500px] max-md:w-full max-md:pt-4">
+            <h1 className="text-[32px] md:text-[40px] leading-[1.2] font-bold text-slate-900 mb-4 max-md:mb-6 max-md:text-center max-md:text-[26px] max-md:font-medium max-md:leading-[1.25] max-md:[text-wrap:balance]">
+              Bạn cần ảnh thẻ cho<br className="md:hidden" /> giấy tờ nào?
             </h1>
-            <p className="text-slate-500 text-[15px] mb-8">
+            <p className="text-slate-500 text-[15px] mb-8 max-md:hidden">
               Tìm kiếm hơn 120+ loại ảnh thẻ theo đúng quy định
             </p>
 
             {/* Search bar */}
-            <div className="relative w-full shadow-[0_0_40px_rgba(6,182,212,0.15)] rounded-full bg-white flex items-center">
+            <div className="relative w-full shadow-[0_0_40px_rgba(6,182,212,0.15)] rounded-full bg-white flex items-center max-md:rounded-[14px] max-md:border max-md:border-slate-200 max-md:shadow-[0_2px_10px_rgba(15,23,42,0.06)]">
               <div className="pl-5 flex items-center pointer-events-none">
                 <Search className="h-5 w-5 text-slate-400" />
               </div>
@@ -110,12 +110,12 @@ export function PhotoTypes() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="flex-1 w-full pl-3 pr-4 py-4 border-0 rounded-full bg-transparent text-slate-900 placeholder:text-slate-400 focus:outline-none text-[15px]"
+                className="flex-1 w-full pl-3 pr-4 py-4 max-md:py-3 border-0 rounded-full bg-transparent text-slate-900 placeholder:text-slate-400 focus:outline-none text-[15px]"
                 placeholder="Tìm kiếm loại ảnh thẻ, giấy tờ..."
               />
               <div className="flex items-center pr-1.5 h-[40px]">
                 <div className="w-[1px] h-6 bg-slate-200 mr-2"></div>
-                <button className="h-[40px] w-[40px] rounded-full bg-[#475569] flex items-center justify-center text-white hover:bg-slate-800 transition-colors shrink-0">
+                <button className="h-[40px] w-[40px] rounded-full max-md:rounded-[10px] bg-[#475569] flex items-center justify-center text-white hover:bg-slate-800 transition-colors shrink-0">
                    <Search className="h-4 w-4" />
                 </button>
               </div>
@@ -123,7 +123,7 @@ export function PhotoTypes() {
           </div>
 
           {/* Right Decorative Illustration */}
-          <div className="relative w-[450px] h-[350px] hidden md:flex items-center justify-center z-10 mt-6 md:mt-0">
+          <div className="relative w-[450px] h-[350px] hidden md:flex max-md:flex max-md:w-full max-md:h-[300px] items-center justify-center z-10 mt-6 max-md:mt-2 md:mt-0">
              {/* Modern Colorful Background Blobs */}
              <motion.div
                animate={{ scale: [1, 1.1, 1], opacity: [0.4, 0.6, 0.4], rotate: [0, 90, 0] }}
@@ -199,14 +199,14 @@ export function PhotoTypes() {
         <div className="w-full">
 
           {/* Tabs */}
-          <div className="flex flex-wrap gap-x-8 gap-y-4 border-b border-slate-200 mb-10 pb-[1px] w-full">
+          <div className="flex flex-wrap gap-x-8 gap-y-4 border-b border-slate-200 mb-10 max-md:mb-6 pb-[1px] w-full max-md:flex-nowrap max-md:gap-x-7 max-md:overflow-x-auto max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
             {tabs.map((tab, idx) => {
               const isActive = activeTab === tab && searchQuery.trim() === "";
               return (
                 <button
                   key={idx}
-                  onClick={() => { setActiveTab(tab); setSearchQuery(""); }}
-                  className={`pb-4 text-[15px] font-semibold transition-colors relative flex items-center gap-1.5 ${isActive ? 'text-slate-900' : 'text-slate-500 hover:text-slate-800'}`}
+                  onClick={(e) => { setActiveTab(tab); setSearchQuery(""); { const b = e.currentTarget; const c = b.parentElement as HTMLElement; c.scrollTo({ left: c.scrollLeft + b.getBoundingClientRect().left - c.getBoundingClientRect().left - (c.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } }}
+                  className={`pb-4 text-[15px] font-semibold transition-colors relative flex items-center gap-1.5 max-md:shrink-0 max-md:whitespace-nowrap ${isActive ? 'text-slate-900' : 'text-slate-500 hover:text-slate-800'}`}
                 >
                   {tab === "Phổ biến" && <Flame className={`w-4 h-4 ${isActive ? 'text-orange-500 animate-pulse' : 'text-slate-400'}`} />}
                   {tab}
@@ -222,22 +222,22 @@ export function PhotoTypes() {
           </div>
 
           {/* Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-6 max-md:gap-2.5">
             {displayCards.map((card, idx) => (
               <Link
                 to={`/upload?type=${encodeURIComponent(card.name)}`}
                 key={idx}
-                className="relative flex flex-col items-center pt-8 pb-6 px-6 rounded-2xl border border-slate-100 bg-white hover:border-blue-200 hover:shadow-[0_8px_30px_rgba(37,99,235,0.08)] hover:-translate-y-1 transition-all duration-300 group overflow-hidden"
+                className="relative flex flex-col items-center pt-8 pb-6 px-6 max-md:pt-6 max-md:pb-3 max-md:px-2 rounded-2xl border border-slate-100 bg-white hover:border-blue-200 hover:shadow-[0_8px_30px_rgba(37,99,235,0.08)] hover:-translate-y-1 transition-all duration-300 group overflow-hidden"
               >
                 {/* Popular Badge */}
                 {card.hot && (
-                  <div className="absolute top-3 left-3 bg-gradient-to-r from-orange-500 to-red-500 text-white px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 shadow-md shadow-red-500/20 z-20">
+                  <div className="absolute top-3 left-3 max-md:top-1.5 max-md:left-1.5 max-md:px-1.5 max-md:py-0.5 max-md:text-[8px] bg-gradient-to-r from-orange-500 to-red-500 text-white px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 shadow-md shadow-red-500/20 z-20">
                     <Flame className="w-3 h-3 animate-pulse" />
                     Phổ biến
                   </div>
                 )}
 
-                <div className="w-[120px] h-[160px] mb-6 flex items-center justify-center overflow-hidden relative rounded-lg">
+                <div className="w-[120px] h-[160px] max-md:w-full max-md:h-[84px] mb-6 max-md:mb-2 flex items-center justify-center overflow-hidden relative rounded-lg">
                    <img
                      src={card.img}
                      alt={card.name}
@@ -252,7 +252,7 @@ export function PhotoTypes() {
                       </span>
                    </div>
                 </div>
-                <span className="text-[15px] font-bold text-slate-800 text-center group-hover:text-[#2563EB] transition-colors">{card.name}</span>
+                <span className="text-[15px] max-md:text-[12.5px] font-bold text-slate-800 text-center group-hover:text-[#2563EB] transition-colors">{card.name}</span>
               </Link>
             ))}
           </div>

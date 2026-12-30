@@ -34,7 +34,11 @@ export interface PhotoRow {
 export type FileName = 'original' | 'cutout' | 'result' | 'edited';
 export const fileUrl = (id: string, name: FileName) => `/api/photos/${id}/files/${name}`;
 
+/** Khách bổ sung email hoặc Zalo nhận ảnh sau khi đã ghi nhận đơn. */
+export const sendContact = (orderCode: string, orderKey: string, info: { email: string; phone: string; notes: string }) => api('/photos/contact', 'POST', { orderCode, orderKey, ...info });
+
 export const sendOrder = (o: Order) => api('/orders', 'POST', o);
+export const sendAddress = (code: string, key: string, address: string) => api(`/orders/${code}/address`, 'POST', { key, address });
 
 const toBlob = (c: HTMLCanvasElement, type = 'image/jpeg') => canvasToBlob(c, type, 0.95);
 

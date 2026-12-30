@@ -1,0 +1,42 @@
+/*
+ * PixaID — giao diện điện thoại.
+ *
+ * Quy ước:
+ *  - Điện thoại là dưới 768px (breakpoint `md` của Tailwind). Máy tính giữ nguyên, không sửa ở đây.
+ *  - Ưu tiên chỉnh bằng tiền tố Tailwind ngay trong component (`px-4 md:px-8`). File này chỉ dành cho
+ *    những thứ lớp tiện ích không làm gọn được: quy tắc dùng chung nhiều trang, hoặc ghi đè thư viện.
+ *  - Mỗi nhóm quy tắc ghi rõ thuộc trang nào để dễ tìm và xóa.
+ *  - Nút bấm không bo tròn hết cỡ; vùng chạm tối thiểu 40px.
+ *
+ * Khung kiểm tra: 375×812 (iPhone), 360×800 (Android), 768×1024 (máy tính bảng).
+ */
+
+@media (max-width: 767px) {
+  /* Chung: chặn cỡ chữ tự phóng khi xoay ngang trên iOS */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Chung: ẩn con trỏ chữ nhấp nháy khi duyệt bằng con trỏ (F7); ô nhập vẫn hiện con trỏ */
+  body {
+    caret-color: transparent;
+  }
+  input,
+  textarea,
+  [contenteditable='true'] {
+    caret-color: auto;
+  }
+
+  /* ---- Trang chủ ---- */
+
+  /* ---- Tải ảnh (8 bước) ---- */
+
+  /* ---- Bước thanh toán / đơn đã đặt ---- */
+
+  /* ---- Giỏ hàng (Đơn hàng của tôi) ---- */
+
+  /* ---- Trang sản phẩm, bảng giá ---- */
+
+  /* ---- Admin ---- */
+}

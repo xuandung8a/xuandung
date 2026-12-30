@@ -81,7 +81,7 @@ export function EnterpriseBenefits() {
               >
                 <div>
                   <div className="text-[14px] font-bold text-blue-400 mb-1">Xử lý hàng loạt</div>
-                  <div className="text-[17px] font-black text-white">API (sắp ra mắt)</div>
+                  <div className="text-[17px] font-black text-white">API</div>
                 </div>
                 <Server className="w-8 h-8 text-white/50" />
               </motion.div>

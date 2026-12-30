@@ -24,7 +24,7 @@ export function Technology() {
             initial="hidden" animate="visible" variants={fadeUp}
             className="lg:w-[46%] text-center lg:text-left"
           >
-            <h1 className="text-[30px] md:text-[36px] font-bold text-slate-800 leading-[1.3] mb-6 lg:whitespace-nowrap tracking-tight">
+            <h1 className="text-[24px] md:text-[36px] max-md:whitespace-nowrap font-bold text-slate-800 leading-[1.3] mb-6 lg:whitespace-nowrap tracking-tight">
               Công nghệ đứng sau PixaID
             </h1>
             <p className="text-[16px] text-slate-600 leading-[1.7] text-left">
@@ -201,7 +201,7 @@ export function Technology() {
             initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp}
             className="max-w-3xl mx-auto text-center mb-20"
           >
-            <h2 className="text-[32px] md:text-[36px] font-bold text-slate-800 tracking-tight mb-4">
+            <h2 className="text-[26px] md:text-[36px] max-md:whitespace-nowrap font-bold text-slate-800 tracking-tight mb-4">
               Kiểm tra tiêu chuẩn đa lớp
             </h2>
             <p className="text-[16px] md:text-[18px] text-slate-600 leading-[1.7] mb-6">

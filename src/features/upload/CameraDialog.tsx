@@ -17,7 +17,14 @@ const CORNERS = [
   '-bottom-2 -left-2 rounded-bl-[14px] border-b-[3px] border-l-[3px]',
   '-bottom-2 -right-2 rounded-br-[14px] border-b-[3px] border-r-[3px]',
 ];
-const OVAL = 'M150 88C87 88 68 143 70 198C72 269 107 316 150 316C193 316 228 269 230 198C232 143 213 88 150 88Z';
+// vòng oval đặt cao hơn tâm khung và nhỏ lại: ngồi lưng thẳng, cổ thẳng, nhìn ngang thì đầu đã nằm gọn trong vòng, không phải cúi
+/** Kiểm tra trực tiếp khi chụp: cảnh báo bằng chữ và chặn chụp khi chưa đạt. Đặt false để tắt hoàn toàn. */
+const LIVE_CHECKS = true;
+/** Vẽ vòng oval, vạch mắt, cổ và vai lên khung camera. Tắt: chỉ cảnh báo bằng chữ khi mặt chưa thẳng, chưa đúng. */
+const SHOW_GUIDE = false;
+const FRAME_MIN_ASPECT = 1;
+// theo yêu cầu: oval đầu cao 55% khung, rộng khoảng 60-67% bề ngang, đỉnh cách mép trên 10%, tâm nằm trên trục giữa
+const OVAL = 'M150 40C95 40 60 90 60 145C60 205 100 260 150 260C200 260 240 205 240 145C240 90 205 40 150 40Z';
 const SMALL =
   'inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-semibold text-[#2F4A3C] transition-colors hover:bg-[#EEF4F0] focus-visible:outline-2 focus-visible:outline-[#18241F] disabled:opacity-50';
 const BURST = 6; // số khung chụp liên tiếp để chọn tấm nét nhất
@@ -47,13 +54,19 @@ async function burst(v: HTMLVideoElement) {
 
 /** Cắt đúng phần mà khách đang thấy trên màn hình, theo tỉ lệ rộng / cao của ảnh đã chọn. */
 function visibleFrame(v: HTMLVideoElement, aspect: number) {
-  const w = Math.min(v.videoWidth, v.videoHeight * aspect);
-  const h = Math.min(v.videoHeight, v.videoWidth / aspect);
+  return visibleCrop(v, aspect);
+}
+
+function visibleCrop(src: HTMLVideoElement | HTMLCanvasElement, aspect: number) {
+  const sw = src instanceof HTMLVideoElement ? src.videoWidth : src.width;
+  const sh = src instanceof HTMLVideoElement ? src.videoHeight : src.height;
+  const w = Math.min(sw, sh * aspect);
+  const h = Math.min(sh, sw / aspect);
   const scale = Math.min(1, 720 / h);
   const c = document.createElement('canvas');
   c.width = Math.round(w * scale);
   c.height = Math.round(h * scale);
-  c.getContext('2d')?.drawImage(v, (v.videoWidth - w) / 2, (v.videoHeight - h) / 2, w, h, 0, 0, c.width, c.height);
+  c.getContext('2d')?.drawImage(src, (sw - w) / 2, (sh - h) / 2, w, h, 0, 0, c.width, c.height);
   return c;
 }
 
@@ -71,7 +84,8 @@ interface Props {
 }
 
 export function CameraDialog({ onClose, onCapture, onFile, strict, size }: Props) {
-  const aspect = size.wMm / size.hMm;
+  // khung chụp to hơn khổ ảnh (tối thiểu vuông); bước xử lý sau sẽ cắt đúng khổ, các kiểm tra vẫn tính theo khung này
+  const aspect = Math.max(size.wMm / size.hMm, FRAME_MIN_ASPECT);
   // hình hướng dẫn giữ chiều cao 400 đơn vị, bề ngang đổi theo tỉ lệ và luôn căn giữa quanh trục 150
   const guideW = 400 * aspect;
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -86,7 +100,7 @@ export function CameraDialog({ onClose, onCapture, onFile, strict, size }: Props
   const [message, setMessage] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [shooting, setShooting] = useState(false);
-  const [checker, setChecker] = useState<'loading' | 'ok' | 'error'>('loading');
+  const [checker, setChecker] = useState<'loading' | 'ok' | 'error' | 'off'>(LIVE_CHECKS ? 'loading' : 'off');
   const [report, setReport] = useState<QualityReport | null>(null);
   const [stable, setStable] = useState(false);
   const [rejected, setRejected] = useState<string | null>(null);
@@ -100,6 +114,7 @@ export function CameraDialog({ onClose, onCapture, onFile, strict, size }: Props
   }, []);
 
   useEffect(() => {
+    if (!LIVE_CHECKS) return;
     let cancelled = false;
     loadFaceModels().then(
       () => !cancelled && setChecker('ok'),
@@ -167,7 +182,7 @@ export function CameraDialog({ onClose, onCapture, onFile, strict, size }: Props
       const v = videoRef.current;
       try {
         if (v?.videoWidth && !busy.current) {
-          const r = await analyzeFace(visibleFrame(v, aspect), { live: true, strict });
+          const r = await analyzeFace(visibleFrame(v, aspect), { live: true, strict, guide: true });
           if (cancelled) return;
           streak = r.passed ? streak + 1 : 0;
           setReport(r);
@@ -197,7 +212,7 @@ export function CameraDialog({ onClose, onCapture, onFile, strict, size }: Props
       let fallback: HTMLCanvasElement | null = null; // đạt nhưng còn điểm cần nhắc
       let problem: string | undefined;
       for (const frame of chosen ? [] : frames) {
-        const r = await analyzeFace(frame, { live: true, strict });
+        const r = await analyzeFace(visibleCrop(frame, aspect), { live: true, strict, guide: true });
         // lấy tấm nét nhất mà vẫn đạt, phòng khi khách chớp mắt hay cử động lúc bấm
         if (r.passed && !r.rules.some((x) => x.warning)) {
           chosen = frame;
@@ -256,6 +271,8 @@ export function CameraDialog({ onClose, onCapture, onFile, strict, size }: Props
 
   const guide = shooting
     ? 'Đang chụp, giữ yên...'
+    : checker === 'off'
+      ? 'Đưa mặt vào giữa khung rồi bấm Chụp ảnh.'
     : checker === 'error'
       ? 'Không tải được bộ kiểm tra.'
       : checker === 'loading'
@@ -265,6 +282,8 @@ export function CameraDialog({ onClose, onCapture, onFile, strict, size }: Props
 
   // chữ dưới khung quét
   const caption = ready ? guide : 'Bật camera để bắt đầu chụp ảnh';
+  // thêm ?debug=1 vào địa chỉ để xem số đo vị trí mặt đang dùng để chấm
+  const metrics = new URLSearchParams(window.location.search).has('debug') ? (globalThis as { __faceMetrics?: unknown }).__faceMetrics : undefined;
   const tone = !ready ? 'text-[#C2D0C5]' : clean ? 'text-[#B1DFC4]' : report && checker === 'ok' ? 'text-[#F5D08A]' : 'text-[#C2D0C5]';
 
   return (
@@ -309,13 +328,32 @@ export function CameraDialog({ onClose, onCapture, onFile, strict, size }: Props
             {CORNERS.map((c) => (
               <span key={c} aria-hidden className={`pointer-events-none absolute h-7 w-7 border-[#B1DFC4] ${c}`} />
             ))}
-            <div className="relative overflow-hidden rounded-[24%/18%] bg-[#0E1713]" style={{ aspectRatio: `${size.wMm} / ${size.hMm}` }}>
+            <div className="relative overflow-hidden rounded-[24%/18%] bg-[#0E1713]" style={{ aspectRatio: `${aspect}` }}>
               <video ref={videoRef} playsInline muted className={`h-full w-full object-cover ${facing === 'user' ? '-scale-x-100' : ''} ${ready ? '' : 'invisible'}`} />
-              {ready && (
+              {ready && SHOW_GUIDE && checker !== 'off' && (
                 <svg viewBox={`${150 - guideW / 2} 0 ${guideW} 400`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
                   <path d={`M-100 -1H400V401H-100Z ${OVAL}`} fillRule="evenodd" fill="rgba(14,23,19,0.42)" />
                   <path d={OVAL} fill="none" stroke={clean ? '#7FE0A8' : warning ? '#F5B642' : '#fff'} strokeOpacity={passed ? 1 : 0.85} strokeWidth={passed ? 4 : 2.5} strokeDasharray={passed ? undefined : '6 7'} />
-                  <path d="M62 376Q150 332 238 376" fill="none" stroke="#fff" strokeOpacity="0.8" strokeWidth="2.5" strokeDasharray="6 7" />
+                  {/* vạch mắt và trục giữa: hai mắt nằm ngang vạch, mũi và cằm nằm trên trục là đầu đã thẳng */}
+                  <path
+                    d="M66 140H92M208 140H234M150 40V50M150 250V260"
+                    fill="none"
+                    stroke={clean ? '#7FE0A8' : '#fff'}
+                    strokeOpacity={passed ? 1 : 0.9}
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                  {/* cổ và hai vai: người dùng đặt vai chạm hai đường này để ngồi đúng vị trí */}
+                  <path
+                    d={`M116 258V304Q116 322 96 326L${150 - guideW * 0.425 + 14} 332Q${150 - guideW * 0.425} 334 ${150 - guideW * 0.425} 354M184 258V304Q184 322 204 326L${150 + guideW * 0.425 - 14} 332Q${150 + guideW * 0.425} 334 ${150 + guideW * 0.425} 354`}
+                    fill="none"
+                    stroke={clean ? '#7FE0A8' : warning ? '#F5B642' : '#fff'}
+                    strokeOpacity={passed ? 1 : 0.8}
+                    strokeWidth={passed ? 3.5 : 2.5}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeDasharray={passed ? undefined : '6 7'}
+                  />
                 </svg>
               )}
               {auto && (
@@ -340,6 +378,7 @@ export function CameraDialog({ onClose, onCapture, onFile, strict, size }: Props
         <p role="status" className={`mt-1 flex min-h-[30px] items-center justify-center gap-1.5 text-balance px-3 text-center text-[12px] leading-snug ${tone}`}>
           <ScanFace className="h-[18px] w-[18px] shrink-0" aria-hidden />
           {caption}
+          {metrics ? <span className="ml-2 font-mono text-[10px] text-white/70">{JSON.stringify(metrics)}</span> : null}
         </p>
       </div>
 
@@ -348,7 +387,7 @@ export function CameraDialog({ onClose, onCapture, onFile, strict, size }: Props
           Thử lại
         </button>
       ) : (
-        <button type="button" onClick={() => void capture()} disabled={!ready || shooting || !(passed || checker === 'error')} className={`${BUTTON} mt-2`}>
+        <button type="button" onClick={() => void capture()} disabled={!ready || shooting || !(passed || checker === 'error' || checker === 'off')} className={`${BUTTON} mt-2`}>
           <Camera className="h-4 w-4" aria-hidden /> {shooting ? 'Đang chụp...' : 'Chụp ảnh'}
         </button>
       )}

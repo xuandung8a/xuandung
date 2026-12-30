@@ -57,7 +57,7 @@ test('backend phân quyền admin, nhân viên, khách', { skip: !bin && 'không
   await pool.query(`insert into users (email, password_hash, role) values ('admin@x.vn', $1, 'admin')`, [await hashPassword('mat-khau-admin')]);
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   const KEY = 'khoa-test';
-  for (const code of ['PX-1', 'PX-2', 'PX-IN-0', 'GIA-MOI', 'PX-MAIL'])
+  for (const code of ['PX-1', 'PX-2', 'PX-IN-0', 'GIA-MOI', 'HET-GIO', 'MY-ORD', 'PX-MAIL'])
     await pool.query(`insert into order_keys values ($1, encode(sha256($2::bytea), 'hex'))`, [code, KEY]);
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
 
@@ -144,7 +144,7 @@ test('backend phân quyền admin, nhân viên, khách', { skip: !bin && 'không
   for (const kind of ['visit', 'visit', 'photo_created', 'photo_saved', 'saved_file', 'saved_print']) assert.equal((await guest('POST', '/events', { kind, visitor })).status, 200);
   assert.equal((await admin('GET', '/admin/stats')).body.revenue, 0);
   assert.equal((await admin('PATCH', '/admin/orders/PX-1', { status: 'paid' })).status, 200);
-  assert.deepEqual((await admin('GET', '/admin/stats?days=7')).body, { revenue: 58000, pending: 0, visitors: 1, creators: 1, created: 1, stored: 1 });
+  assert.deepEqual((await admin('GET', '/admin/stats?days=7')).body, { revenue: 20000, pending: 0, visitors: 1, creators: 1, created: 1, stored: 1 });
 
   // đơn hàng phân trang, tìm kiếm, lọc; khách hàng; chỉ admin được xem
   const found = await admin('GET', '/admin/orders?page=1&size=5&q=cccd&status=paid');
@@ -206,11 +206,11 @@ test('backend phân quyền admin, nhân viên, khách', { skip: !bin && 'không
   const report = (await admin('GET', '/admin/report')).body;
   assert.equal(report.series.length, 30);
   const sum = (key: string) => report.series.reduce((n: number, d: Record<string, number>) => n + d[key], 0);
-  assert.deepEqual([sum('revenue'), sum('orders'), sum('paidOrders'), sum('visitors')], [58000, 1, 1, 1]);
-  assert.deepEqual(report.docs, [{ doc: 'CCCD', size: '3x4', orders: 1, qty: 2, revenue: 58000, pending: 0, paidOrders: 1 }]);
+  assert.deepEqual([sum('revenue'), sum('orders'), sum('paidOrders'), sum('visitors')], [20000, 1, 1, 1]);
+  assert.deepEqual(report.docs, [{ doc: 'CCCD', size: '3x4', orders: 1, qty: 2, revenue: 20000, pending: 0, paidOrders: 1 }]);
   assert.equal(report.split.paid, 1);
   assert.equal(report.people.staff, 1);
-  assert.deepEqual(report.totals, { revenueToday: 58000, revenueMonth: 58000, users: 1, buyers: 0 }, 'doanh thu hôm nay, tháng này và tổng khách');
+  assert.deepEqual(report.totals, { revenueToday: 20000, revenueMonth: 20000, users: 1, buyers: 0 }, 'doanh thu hôm nay, tháng này và tổng khách');
   assert.equal(sum('newUsers'), 1, 'u@x.vn đăng ký hôm nay; admin và nhân viên không tính là khách mới');
   assert.equal((await admin('GET', '/admin/report?plan=pro')).body.split.paid, 0);
   assert.ok((await admin('GET', '/admin/report?from=2026-01-01&to=2026-12-31')).body.series.length <= 12);
@@ -277,7 +277,7 @@ test('backend phân quyền admin, nhân viên, khách', { skip: !bin && 'không
 
   // cấu hình: khách xem được, chỉ Super Admin đổi, giá mới áp cho đơn đặt sau đó
   const shop = (await guest('GET', '/settings')).body as Record<string, unknown>;
-  assert.equal(shop.priceStartup, 29000);
+  assert.equal(shop.priceStartup, 10000);
   assert.equal((await help('PUT', '/admin/settings', shop)).status, 403);
   assert.equal((await boss('PUT', '/admin/settings', { ...shop, retentionDays: 31 })).status, 400);
   assert.equal((await boss('PUT', '/admin/settings', { ...shop, bankAccount: 'abc' })).status, 400);
@@ -286,6 +286,26 @@ test('backend phân quyền admin, nhân viên, khách', { skip: !bin && 'không
   assert.equal((await guest('GET', '/orders/GIA-MOI/status')).body.total, 70000);
   assert.equal((await boss('PUT', '/admin/settings', shop)).status, 200);
   await pool.query("delete from orders where code = 'GIA-MOI'");
+  // đơn chờ chuyển khoản được giữ 15 phút rồi tự hủy
+  // đơn chờ chuyển khoản được giữ 15 phút rồi tự hủy; nhân viên vẫn đổi lại thành đã thanh toán nếu khách chuyển muộn
+  assert.equal((await guest('POST', '/orders', { key: KEY, code: 'HET-GIO', docName: 'CCCD', sizeLabel: '3x4', plan: 'startup', qty: 1, delivery: 'digital' })).status, 200);
+  const fresh = (await guest('GET', '/orders/HET-GIO/status')).body as { status: string; secondsLeft: number };
+  assert.equal(fresh.status, 'pending');
+  assert.ok(fresh.secondsLeft > 14 * 60 && fresh.secondsLeft <= 15 * 60);
+  await pool.query("update orders set created_at = now() - interval '16 minutes' where code = 'HET-GIO'");
+  const late = (await guest('GET', '/orders/HET-GIO/status')).body as { status: string; secondsLeft: number };
+  assert.equal(late.status, 'cancelled');
+  assert.equal(late.secondsLeft, 0);
+  await pool.query("delete from orders where code = 'HET-GIO'");
+
+  // giỏ hàng của tài khoản: chỉ chủ đơn thấy đơn của mình
+  assert.equal((await guest('GET', '/my-orders')).status, 401);
+  assert.equal((await user('POST', '/orders', { key: KEY, code: 'MY-ORD', docName: 'CCCD', sizeLabel: '3x4', plan: 'startup', qty: 1, delivery: 'digital' })).status, 200);
+  const cart = (await user('GET', '/my-orders')).body as { code: string; status: string; secondsLeft: number }[];
+  assert.deepEqual(cart.map((o) => [o.code, o.status]), [['MY-ORD', 'pending']]);
+  assert.ok(cart[0].secondsLeft > 0);
+  assert.equal(((await admin('GET', '/my-orders')).body as unknown[]).length, 0, 'đơn của khách không hiện ở tài khoản khác');
+  await pool.query("delete from orders where code = 'MY-ORD'");
 
   // danh mục ảnh: khách đọc được, chỉ Admin đổi, giá trị sai bị từ chối
   const list = (await guest('GET', '/catalog')).body as Record<string, unknown>;
@@ -301,13 +321,13 @@ test('backend phân quyền admin, nhân viên, khách', { skip: !bin && 'không
   assert.equal((await guest('GET', '/admin/payments?page=1')).status, 401);
   let ledger = (await admin('GET', '/admin/payments?page=1')).body;
   assert.equal(ledger.total, 1, 'PX-1 đã nhận tiền một lần, chuyển sang hoàn thành không ghi thêm');
-  assert.deepEqual([ledger.items[0].kind, ledger.items[0].amount, ledger.items[0].method, ledger.items[0].backfilled], ['payment', 58000, 'manual', false]);
+  assert.deepEqual([ledger.items[0].kind, ledger.items[0].amount, ledger.items[0].method, ledger.items[0].backfilled], ['payment', 20000, 'manual', false]);
   assert.equal(ledger.items[0].actor_email, 'admin@x.vn');
-  assert.deepEqual(ledger.summary, { received: 58000, refunded: 0, net: 58000, refunds: 0, allCount: 1, refundCount: 0 });
+  assert.deepEqual(ledger.summary, { received: 20000, refunded: 0, net: 20000, refunds: 0, allCount: 1, refundCount: 0 });
   assert.equal((await boss('PATCH', '/admin/orders/PX-1', { status: 'refunded' })).status, 200);
   ledger = (await admin('GET', '/admin/payments?page=1')).body;
   assert.deepEqual(ledger.items.map((i: { kind: string }) => i.kind), ['refund', 'payment']);
-  assert.deepEqual(ledger.summary, { received: 58000, refunded: 58000, net: 0, refunds: 1, allCount: 2, refundCount: 1 });
+  assert.deepEqual(ledger.summary, { received: 20000, refunded: 20000, net: 0, refunds: 1, allCount: 2, refundCount: 1 });
   assert.equal((await admin('GET', '/admin/payments?page=1&kind=refund')).body.total, 1);
   assert.equal((await admin('GET', '/admin/payments?page=1&q=px-1')).body.total, 2);
   assert.equal((await admin('GET', '/admin/payments?page=1&q=khong-co')).body.total, 0);
@@ -342,6 +362,10 @@ test('backend phân quyền admin, nhân viên, khách', { skip: !bin && 'không
   const reviewed = await guest('POST', '/photos', form({ ...meta, orderCode: 'PX-1' }, { original: JPEG, result: JPEG }));
   assert.equal(reviewed.status, 200);
   const rid = reviewed.body.id as string;
+  // ảnh chỉ vào hàng kiểm duyệt khi đơn đã thanh toán
+  await pool.query("update orders set status = 'pending' where code = 'PX-1'");
+  assert.equal((await admin('GET', '/admin/quality')).body.total, 0, 'đơn chưa thanh toán thì chưa kiểm duyệt');
+  await pool.query("update orders set status = 'paid' where code = 'PX-1'");
   assert.equal((await guest('GET', '/admin/quality')).status, 401);
   assert.equal((await help('GET', '/admin/quality')).status, 403);
   let queue = (await admin('GET', '/admin/quality')).body;
@@ -392,7 +416,7 @@ test('backend phân quyền admin, nhân viên, khách', { skip: !bin && 'không
 
   // vòng duyệt: cần chỉnh lại -> nhân viên sửa -> quay lại hàng chờ -> đạt thì vào thư viện
   const loop = '00000000-0000-4000-8000-0000000000bb';
-  await pool.query(`insert into photos (id, doc_name, size_label, settings) values ($1, 'cccd', '3x4', '{}')`, [loop]);
+  await pool.query(`insert into photos (id, order_code, doc_name, size_label, settings) values ($1, 'PX-1', 'cccd', '3x4', '{}')`, [loop]);
   const mine = async (status: string) => (await boss('GET', `/admin/quality?status=${status}&q=${loop}`)).body.total;
   const staffView = async () => ((await boss('GET', '/photos')).body as { id: string; needs_fix: boolean }[]).find((p) => p.id === loop)!.needs_fix;
   assert.equal((await boss('POST', `/admin/quality/${loop}`, { verdict: 'redo', reason: 'edges' })).status, 200);
@@ -417,7 +441,8 @@ test('backend phân quyền admin, nhân viên, khách', { skip: !bin && 'không
   const accepted = await send('0912 345 678');
   assert.equal(accepted.status, 200);
   const sentId = ((await accepted.json()) as { id: string }).id;
-  assert.equal((await boss('GET', `/admin/quality?status=all&q=${sentId}`)).body.items[0].contact, '0912345678');
+  assert.equal((await pool.query('select contact from photos where id = $1', [sentId])).rows[0].contact, '0912345678');
+  assert.equal((await boss('GET', `/admin/quality?status=all&q=${sentId}`)).body.total, 0, 'ảnh gói miễn phí không có đơn thì không vào hàng kiểm duyệt');
 
   // đơn trả phí: khách chờ nhân viên kiểm tra; đạt và đã trả tiền thì xem được ảnh và nhận email một lần
   const guest2 = client();

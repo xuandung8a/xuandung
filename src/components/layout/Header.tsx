@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
-import { Check, ChevronDown, Globe, Sparkles, Menu, ShoppingCart, X, User } from 'lucide-react';
+import { Check, ChevronDown, Globe, Menu, ShoppingCart, X, User } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { DiamondIcon } from './DiamondIcon';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLang, type Lang } from '../../lib/i18n';
@@ -89,12 +90,11 @@ export function Header() {
     return () => window.removeEventListener('pixaid:open-upgrade', open);
   }, []);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   
   const location = useLocation();
   // trang tạo ảnh: chỉ giữ logo, ngôn ngữ và tài khoản cho khách tập trung
   const isUpload = location.pathname === '/upload';
-  const { t } = useLang();
+  const { lang, setLang, t } = useLang();
   const { user } = useAccount();
   const role = user?.role;
   // đã đăng nhập thì thay nút đăng nhập: admin, nhân viên vào trang làm việc; khách hàng thấy nút đăng xuất
@@ -114,6 +114,16 @@ export function Header() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // mở menu thì nền phía sau không cuộn
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const old = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = old;
+    };
+  }, [mobileMenuOpen]);
+
   // Close menus on route change
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -125,7 +135,7 @@ export function Header() {
     <header 
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`fixed top-0 z-50 w-full transition-all duration-300 ${
+      className={`fixed top-0 z-50 w-full transition-all duration-300 max-md:border-b-0 max-md:shadow-none ${
         isActive 
           ? 'glass-nav shadow-[0_4px_30px_rgba(0,0,0,0.03)] py-0' 
           : 'bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs py-0'
@@ -134,14 +144,14 @@ export function Header() {
       <div className={`mx-auto flex h-[72px] items-center justify-between px-4 sm:px-6 lg:px-8 relative ${isUpload ? 'max-w-none' : 'max-w-7xl'}`}>
         <div className="flex items-center gap-10 h-full">
           {/* Left: Logo */}
-          <Link to="/" className="flex items-center gap-2.5 z-10 py-1 group">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5 z-10 py-1 group">
             <img 
               src="/logo.png" 
               alt="PixaID Logo" 
-              className="w-10 h-10 object-contain rounded-full shadow-md shadow-blue-500/20 group-hover:scale-105 group-hover:-rotate-6 transition-all duration-400 ease-out" 
+              className={`${isUpload ? 'max-sm:h-9 max-sm:w-9 ' : ''}h-10 w-10 object-contain rounded-full shadow-md shadow-blue-500/20 group-hover:scale-105 group-hover:-rotate-6 transition-all duration-400 ease-out`} 
             />
             <motion.div 
-              className="text-[26px] font-extrabold tracking-[-0.02em] flex items-center"
+              className={`flex items-center ${isUpload ? 'max-sm:text-[22px] ' : ''}text-[26px] font-extrabold tracking-[-0.02em]`}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
@@ -195,9 +205,11 @@ export function Header() {
         </div>
 
         {/* Right: CTAs + Mobile Burger */}
-        <div className={`z-10 flex items-center ${isUpload ? "gap-3" : "gap-2"}`}>
+        <div className={`z-10 flex items-center ${isUpload ? "gap-3 max-sm:gap-2" : "gap-2.5 md:gap-2"}`}>
           {isUpload && (
             <>
+              {/* chỗ để trang thanh toán đặt nút tải ảnh lên thanh đầu trang */}
+              <div id="header-action-slot" className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 md:block" />
               <button
                 type="button"
                 onClick={() => {
@@ -205,28 +217,38 @@ export function Header() {
                   setUpgradeFree(false);
                   setUpgradeOpen(true);
                 }}
-                className="upgrade-btn group relative hidden h-11 items-center gap-2 overflow-hidden whitespace-nowrap rounded-[12px] border border-[#b6caf8] bg-[linear-gradient(135deg,#f4f8ff_0%,#e4edff_55%,#d6e3ff_100%)] px-4 text-[15px] font-semibold text-[#1646E8] shadow-[0_4px_12px_-6px_rgba(22,70,232,0.45),inset_0_1px_0_rgba(255,255,255,0.9)] sm:inline-flex transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-px hover:border-[#8fb0f5] hover:shadow-[0_8px_18px_-6px_rgba(22,70,232,0.6),inset_0_1px_0_rgba(255,255,255,0.9)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1646E8]"
+                className="pay-hide upgrade-btn group relative inline-flex h-11 max-sm:h-10 items-center gap-2 max-sm:gap-1.5 overflow-hidden whitespace-nowrap rounded-[12px] border border-[#b6caf8] bg-[linear-gradient(135deg,#f4f8ff_0%,#e4edff_55%,#d6e3ff_100%)] px-4 max-sm:px-2.5 text-[15px] max-sm:text-[14px] font-semibold text-[#1646E8] shadow-[0_4px_12px_-6px_rgba(22,70,232,0.45),inset_0_1px_0_rgba(255,255,255,0.9)] transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-px hover:border-[#8fb0f5] hover:shadow-[0_8px_18px_-6px_rgba(22,70,232,0.6),inset_0_1px_0_rgba(255,255,255,0.9)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1646E8]"
               >
                 <span aria-hidden className="upgrade-sheen pointer-events-none absolute inset-y-0 left-0 w-8" />
                 <DiamondIcon plain className="relative h-5 w-5 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
                 <span className="relative">Nâng cấp</span>
               </button>
               <Link
-                to="/tracking"
+                to="/don-hang"
                 aria-label="Đơn hàng của tôi"
                 title="Đơn hàng của tôi"
-                className="hidden h-11 w-11 items-center justify-center rounded-[12px] sm:inline-flex border border-slate-200 bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950"
+                className="pay-hide inline-flex h-11 w-11 max-sm:h-10 max-sm:w-10 items-center justify-center rounded-[12px] border border-slate-200 bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950"
               >
                 <ShoppingCart className="h-5 w-5" aria-hidden />
               </Link>
             </>
           )}
-          {!isUpload && <LanguageSwitcher />}
+          {!isUpload && (
+            <Link
+              to="/don-hang"
+              aria-label="Đơn hàng của tôi"
+              title="Đơn hàng của tôi"
+              className="hidden h-11 w-11 items-center justify-center rounded-[12px] border border-slate-200 bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-colors hover:bg-slate-50 md:inline-flex"
+            >
+              <ShoppingCart className="h-5 w-5" aria-hidden />
+            </Link>
+          )}
+          {!isUpload && <div className="hidden md:block"><LanguageSwitcher /></div>}
           <Link
             to={account.to}
             onClick={account.onClick}
             title={account.title}
-            className={`${isUpload ? 'flex' : 'hidden md:flex'} items-center gap-2 whitespace-nowrap rounded-[12px] border h-11 border-slate-200 px-4 text-[16px] font-medium text-slate-950 shadow-[0_1px_2px_rgba(15,23,42,0.06)] bg-white transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950`}
+            className={`pay-hide ${isUpload ? 'flex max-sm:hidden' : 'hidden md:flex'} items-center gap-2 whitespace-nowrap rounded-[12px] border h-11 border-slate-200 px-4 text-[16px] font-medium text-slate-950 shadow-[0_1px_2px_rgba(15,23,42,0.06)] bg-white transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950`}
           >
             <User className="h-5 w-5" strokeWidth={1.9} aria-hidden />
             {account.label}
@@ -234,89 +256,104 @@ export function Header() {
           {!isUpload && (
           <Link
             to="/upload"
-            className="flex h-11 items-center justify-center rounded-[12px] bg-[#1646E8] px-5 text-[16px] font-semibold text-white transition-colors hover:bg-[#1139C2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1646E8] lg:hidden"
+            className="relative flex h-10 items-center justify-center overflow-hidden whitespace-nowrap rounded-[10px] bg-[linear-gradient(180deg,#4A78FF_0%,#1646E8_55%,#1038C4_100%)] px-4 text-[15px] font-semibold text-white ring-1 ring-inset ring-[#0F36B8]/60 shadow-[0_1px_0_rgba(255,255,255,0.28)_inset,0_6px_14px_-6px_rgba(22,70,232,0.7)] transition-[transform,box-shadow,filter] duration-150 hover:-translate-y-px hover:brightness-110 hover:shadow-[0_1px_0_rgba(255,255,255,0.28)_inset,0_10px_20px_-8px_rgba(22,70,232,0.75)] active:translate-y-0 active:brightness-95 active:shadow-[0_1px_0_rgba(255,255,255,0.2)_inset,0_2px_6px_-3px_rgba(22,70,232,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1646E8] md:h-11 md:rounded-[12px] md:px-5 md:text-[16px] lg:hidden"
           >
-            {t('nav.create')}
+            <span aria-hidden className="upgrade-sheen pointer-events-none absolute inset-y-0 left-0 w-8" />
+            <span className="relative">{t('nav.create')}</span>
           </Link>
           )}
 
           {/* Mobile Menu Toggle Button */}
-          {!isUpload && (
           <button 
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-slate-700 hover:text-blue-600 rounded-lg hover:bg-slate-100 transition-colors"
+            className={`${isUpload ? 'md:hidden ' : ''}flex h-10 w-10 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-800 transition-colors hover:bg-slate-50 hover:text-blue-600 md:h-11 md:w-11 md:rounded-[12px] lg:hidden`}
             aria-label={t('nav.menu')}
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          )}
         </div>
       </div>
 
-      {/* MOBILE DRAWER MENU */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-white/95 backdrop-blur-xl border-b border-slate-200 px-6 py-5 shadow-2xl max-h-[85vh] overflow-y-auto"
-          >
-            <div className="flex flex-col space-y-3">
-              {/* Accordion Sản phẩm trên Mobile */}
-              <div className="border-b border-slate-100 pb-3">
-                <button 
-                  onClick={() => setMobileProductsOpen(!mobileProductsOpen)}
-                  className="w-full flex items-center justify-between text-[16px] font-bold text-slate-800 py-2"
-                >
-                  <span className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-blue-600" />
-                    {t('nav.productsServices')}
-                  </span>
-                  <ChevronDown className={`w-4 h-4 transition-transform ${mobileProductsOpen ? 'rotate-180 text-blue-600' : 'text-slate-400'}`} />
-                </button>
-
-                {mobileProductsOpen && (
-                  <div className="mt-2 pl-3 space-y-3 border-l-2 border-blue-200">
-                    <Link to="/upload" className="block py-1 text-[14px] font-semibold text-slate-800 hover:text-blue-600">
-                      {t('nav.p1')}
-                    </Link>
-                    <Link to="/loai-anh" className="block py-1 text-[14px] font-semibold text-slate-800 hover:text-blue-600">
-                      {t('nav.p2')}
-                    </Link>
-                    <Link to="/business" className="block py-1 text-[14px] font-semibold text-slate-800 hover:text-blue-600">
-                      {t('nav.p3')}
-                    </Link>
-                    <Link to="/loai-anh" className="block py-1 text-[13px] text-blue-600 font-medium">
-                      {t('nav.p4')}
-                    </Link>
-                  </div>
-                )}
-              </div>
-
-              <Link to="/loai-anh" className="text-[15px] font-semibold text-slate-800 hover:text-blue-600 py-1.5">
-                {t('nav.types')}
-              </Link>
-              <Link to="/cach-tao-anh" className="text-[15px] font-semibold text-slate-800 hover:text-blue-600 py-1.5">
-                {t('nav.how')}
-              </Link>
-              <Link to="/huong-dan-chup-anh" className="text-[15px] font-semibold text-slate-800 hover:text-blue-600 py-1.5">
-                {t('nav.guide')}
-              </Link>
-              <Link 
-                to="/pricing" 
-                className={`text-[15px] font-semibold py-1.5 ${location.pathname === '/pricing' ? 'text-[#2563EB]' : 'text-slate-800 hover:text-blue-600'}`}
+      {/* MENU ĐIỆN THOẠI: ngăn kéo bên trái, vẽ ra ngoài header để không bị lớp mờ của header làm lệch */}
+      {createPortal(
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <div className="fixed inset-0 z-[60] lg:hidden">
+              <motion.button
+                type="button"
+                aria-label="Đóng menu"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => setMobileMenuOpen(false)}
+                className="absolute inset-0 bg-slate-900/40"
+              />
+              <motion.aside
+                role="dialog"
+                aria-modal="true"
+                aria-label={t('nav.menu')}
+                initial={{ x: '-100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '-100%' }}
+                transition={{ type: 'tween', duration: 0.25, ease: 'easeOut' }}
+                className="absolute inset-y-0 left-0 flex w-[78%] max-w-[300px] flex-col bg-white shadow-[8px_0_30px_-12px_rgba(15,23,42,0.25)]"
               >
-                {t('nav.pricing')}
-              </Link>
-              <Link to={account.to} onClick={account.onClick} className="text-[15px] font-semibold text-slate-800 hover:text-blue-600 py-1.5">
-                {account.label}
-              </Link>
+                <div className="flex h-[68px] shrink-0 items-center justify-between px-5">
+                  <Link to="/" className="flex items-center gap-2.5">
+                    <img src="/logo.png" alt="PixaID" className="h-9 w-9 rounded-full object-contain" />
+                    <span className="text-[24px] font-extrabold tracking-[-0.02em]">
+                      <span className="text-slate-800">Pixa</span>
+                      <span className="bg-gradient-to-br from-blue-600 to-indigo-600 bg-clip-text text-transparent">ID</span>
+                    </span>
+                  </Link>
+                  <button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="Đóng menu" className="flex h-8 w-8 items-center justify-center rounded-[10px] text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <nav className="flex-1 overflow-y-auto px-5 pt-3">
+                  <Link to="/san-pham" className={`block py-3 text-[15px] font-medium transition-colors ${location.pathname === '/san-pham' ? 'text-[#1646E8]' : 'text-slate-800 hover:text-[#1646E8]'}`}>{t('nav.products')}</Link>
+                  <Link to="/loai-anh" className={`block py-3 text-[15px] font-medium transition-colors ${location.pathname === '/loai-anh' ? 'text-[#1646E8]' : 'text-slate-800 hover:text-[#1646E8]'}`}>{t('nav.types')}</Link>
+                  <Link to="/cach-tao-anh" className={`block py-3 text-[15px] font-medium transition-colors ${location.pathname === '/cach-tao-anh' ? 'text-[#1646E8]' : 'text-slate-800 hover:text-[#1646E8]'}`}>{t('nav.how')}</Link>
+                  <Link to="/huong-dan-chup-anh" className={`block py-3 text-[15px] font-medium transition-colors ${location.pathname === '/huong-dan-chup-anh' ? 'text-[#1646E8]' : 'text-slate-800 hover:text-[#1646E8]'}`}>{t('nav.guide')}</Link>
+                  <Link to="/pricing" className={`block py-3 text-[15px] font-medium transition-colors ${location.pathname === '/pricing' ? 'text-[#1646E8]' : 'text-slate-800 hover:text-[#1646E8]'}`}>{t('nav.pricing')}</Link>
+                  <Link to="/upload" className={`block py-3 text-[15px] font-medium transition-colors ${location.pathname === '/upload' ? 'text-[#1646E8]' : 'text-slate-800 hover:text-[#1646E8]'}`}>{t('nav.create')}</Link>
+                  <Link to="/don-hang" className={`block py-3 text-[15px] font-medium transition-colors ${location.pathname === '/don-hang' ? 'text-[#1646E8]' : 'text-slate-800 hover:text-[#1646E8]'}`}>Đơn hàng của tôi</Link>
+                </nav>
+
+                <div className="shrink-0 border-t border-slate-200 px-5 pb-5 pt-4">
+                  <Link to={account.to} onClick={account.onClick} className="flex h-11 w-full items-center justify-center gap-2 text-[15px] font-semibold text-slate-600 transition-colors hover:text-slate-900">
+                    <User className="h-4 w-4" strokeWidth={1.9} aria-hidden />
+                    {account.label}
+                  </Link>
+                  <Link to="/upload" className="mt-3 flex h-12 w-full items-center justify-center rounded-[12px] bg-[#0A57F5] text-[15px] font-bold text-white transition-colors hover:bg-[#0848D0]">
+                    {lang === 'vi' ? 'Dùng ảnh miễn phí' : 'Use for free'}
+                  </Link>
+                  <div className="mt-4 flex items-center justify-between">
+                    <span className="text-[14px] text-slate-800">{lang === 'vi' ? 'Ngôn ngữ' : 'Language'}</span>
+                    <button
+                      type="button"
+                      onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
+                      aria-label={lang === 'vi' ? 'Ngôn ngữ: Tiếng Việt. Bấm để chuyển sang English' : 'Language: English. Tap to switch to Tiếng Việt'}
+                      title={lang === 'vi' ? 'Tiếng Việt' : 'English'}
+                      className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-slate-100 transition-colors hover:bg-slate-200"
+                    >
+                      {lang === 'vi' ? (
+                        <svg viewBox="0 0 30 20" className="h-[14px] w-[21px] rounded-[2px]" aria-hidden><rect width="30" height="20" fill="#DA251D" /><polygon fill="#FFCD00" points="15,4 16.8,9.5 22.5,9.5 17.9,12.9 19.6,18.3 15,15 10.4,18.3 12.1,12.9 7.5,9.5 13.2,9.5" /></svg>
+                      ) : (
+                        <svg viewBox="0 0 60 40" className="h-[14px] w-[21px] rounded-[2px]" aria-hidden><rect width="60" height="40" fill="#012169" /><path d="M0 0 60 40M60 0 0 40" stroke="#fff" strokeWidth="8" /><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" strokeWidth="3" /><path d="M30 0V40M0 20H60" stroke="#fff" strokeWidth="13" /><path d="M30 0V40M0 20H60" stroke="#C8102E" strokeWidth="7" /></svg>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </motion.aside>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
       <UpgradeModal open={upgradeOpen} exporting={upgradeExport} showFree={upgradeFree} onClose={() => setUpgradeOpen(false)} />
     </header>
   );

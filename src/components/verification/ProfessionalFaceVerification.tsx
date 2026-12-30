@@ -221,8 +221,8 @@ export function ProfessionalFaceVerification() {
         </div>
 
         {/* Subtle Tip Callout */}
-        <div className="mt-3 py-2.5 px-3 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-center gap-2 text-[12px] text-amber-950">
-          <Sun className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+        <div className="mt-3 py-2.5 px-3 rounded-xl bg-amber-50/80 border border-amber-200/80 max-md:bg-blue-50/80 max-md:border-blue-200/80 flex items-center gap-2 text-[12px] text-amber-950 max-md:text-slate-800">
+          <Sun className="w-3.5 h-3.5 text-amber-600 max-md:text-[#1646E8] shrink-0" />
           <span className="leading-tight font-medium">Mẹo: Tăng độ sáng màn hình & lau sạch camera để AI nhận diện nhanh nhất.</span>
         </div>
 

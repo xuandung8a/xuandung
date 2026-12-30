@@ -1,0 +1,199 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "backend",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=.env",
+        "server/index.ts"
+      ],
+      "port": 8787
+    },
+    {
+      "name": "cham-anh",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demos/matting/review/server.ts"
+      ],
+      "port": 5198
+    },
+    {
+      "name": "cham-birefnet",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demos/matting/review/server.ts",
+        "D:/pixaid-matting/benchmark_v2/cham-nguoi",
+        "5199"
+      ],
+      "port": 5199
+    },
+    {
+      "name": "cham-kiem-chung",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/pixaid-matting/canh-bao/cham/server.ts"
+      ],
+      "port": 5195
+    },
+    {
+      "name": "thu-vien",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/vite/bin/vite.js",
+        "--config",
+        "D:/pixaid-matting/vien-alpha/trang/vite.config.mjs"
+      ],
+      "port": 5193
+    },
+    {
+      "name": "pose",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/pixaid-matting/canh-bao/scripts/serve.mjs"
+      ],
+      "port": 5196
+    },
+    {
+      "name": "duyet-mp",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/pixaid-matting/vien-mp/scripts/phuc-vu.mjs"
+      ],
+      "port": 5192
+    },
+    {
+      "name": "cham-100",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demos/matting/review/server.ts",
+        "D:/pixaid-matting/reports/cham-0212",
+        "5191"
+      ],
+      "port": 5191
+    },
+    {
+      "name": "benchmark",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/pixaid-matting/benchmark/scripts/serve.mjs"
+      ],
+      "port": 5197
+    },
+    {
+      "name": "muc95",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/pixaid-matting/muc95/phuc-vu.mjs"
+      ],
+      "port": 5194
+    },
+    {
+      "name": "cham-the",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demos/matting/review/server.ts",
+        "D:/pixaid-matting/reports/cham-the",
+        "5190"
+      ],
+      "port": 5190
+    },
+    {
+      "name": "cham-bu-lech",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demos/matting/review/server.ts",
+        "D:/pixaid-matting/reports/cham-bu-lech",
+        "5189"
+      ],
+      "port": 5189
+    },
+    {
+      "name": "cham-web-moi",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demos/matting/review/server.ts",
+        "D:/pixaid-matting/reports/cham-web-moi",
+        "5188"
+      ],
+      "port": 5188
+    },
+    {
+      "name": "cham-tai",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demos/matting/review/server.ts",
+        "D:/pixaid-matting/reports/cham-tai",
+        "5187"
+      ],
+      "port": 5187
+    },
+    {
+      "name": "cham-web-to",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demos/matting/review/server.ts",
+        "D:/pixaid-matting/reports/cham-web-to",
+        "5186"
+      ],
+      "port": 5186
+    },
+    {
+      "name": "anh-ban",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demos/segmentation/eval/server.mjs",
+        "D:/pixaid-matting/muc95/anh-ban"
+      ],
+      "port": 5199
+    },
+    {
+      "name": "tai-100",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demos/segmentation/eval/server.mjs",
+        "D:/pixaid-datasets/easyportrait-200"
+      ],
+      "port": 5199
+    },
+    {
+      "name": "toc-1204",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/vite/bin/vite.js",
+        "--config",
+        "D:/pixaid-matting/toc-1204/trang/vite.config.mjs"
+      ],
+      "port": 5185
+    },
+    {
+      "name": "ban-build",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/vite/bin/vite.js",
+        "preview",
+        "--port",
+        "4184",
+        "--strictPort"
+      ],
+      "port": 4184
+    },
+    {
+      "name": "toc-hs",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/pixaid-matting/toc-1204/hs/serve.mjs"
+      ],
+      "port": 5189
+    }
+  ]
+}

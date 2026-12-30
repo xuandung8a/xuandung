@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 export function PricingCards() {
   const settings = useSettings();
   const startupPrice = settings.priceStartup.toLocaleString('vi-VN');
+  const outfitPrice = settings.priceAi.toLocaleString('vi-VN');
   const proPrice = settings.pricePro.toLocaleString('vi-VN');
   const [activeTab, setActiveTab] = useState<number>(1);
 
@@ -39,7 +40,7 @@ export function PricingCards() {
     }
   ];
 
-  // 3 gói giá: chỉ gói Miễn phí đang hoạt động; hai gói trả phí ghi rõ là sắp ra mắt
+  // 3 gói giá: chỉ gói Miễn phí đang hoạt động; hai gói trả phí xác nhận thanh toán thủ công
   const plans = [
     {
       id: 'free',
@@ -61,56 +62,51 @@ export function PricingCards() {
       features: [
         "Kiểm tra 12 tiêu chí ảnh thẻ khi chụp",
         "Tách nền bằng AI ngay trên máy",
-        "Ghép áo sơ mi trắng nam hoặc nữ",
         "Khung ảnh đúng kích thước đã chọn",
         "Chỉ lưu ảnh khi bạn đồng ý"
       ]
     },
     {
-      id: 'startup',
-      name: "Start up",
+      id: 'outfit',
+      name: "Thay trang phục",
       popular: false,
       oldPrice: null as string | null,
-      price: startupPrice,
+      price: outfitPrice,
       unit: "/ảnh",
-      note: "Sắp ra mắt",
-      desc: "Gói trả phí đang được phát triển, hiện chưa mở bán.",
-      cta: "Dùng bản miễn phí",
+      note: "Thanh toán chuyển khoản",
+      desc: "AI thay áo trên ảnh của bạn, tải về ngay sau khi thanh toán.",
+      cta: "Tạo ảnh ngay",
       ctaLink: "/upload",
       specs: [
-        { icon: IconPhotoCount, bold: "Tờ in 10×15 cm", rest: "ghép nhiều ảnh (sắp ra mắt)" },
-        { icon: IconResolution, bold: "Không watermark", rest: "ảnh tải về sạch (sắp ra mắt)" },
-        { icon: IconBackground, bold: "Lưu " + settings.retentionDays + " ngày", rest: "tải lại khi cần" },
+        { icon: IconOutfit, bold: "Trang phục AI", rest: "sơ mi, vest, áo dài" },
+        { icon: IconResolution, bold: "Không watermark", rest: "ảnh tải về sạch" },
+        { icon: IconPhotoCount, bold: "Thử 3 lần", rest: "miễn phí, có chữ PixaID" },
       ],
       includes: "Gồm gói Miễn phí, cộng thêm:",
       features: [
-        "Kiểm duyệt bởi nhân viên (sắp ra mắt)",
-        "Kiểm tra tiêu chuẩn ảnh nâng cao (sắp ra mắt)",
-        "Lưu trữ và tải lại ảnh trong " + settings.retentionDays + " ngày",
-        "Tải ảnh không watermark (sắp ra mắt)",
-        "Tờ in 10×15 cm ghép nhiều ảnh (sắp ra mắt)",
-        "Điều chỉnh ảnh nếu phát hiện lỗi (sắp ra mắt)",
-        "Xác nhận ảnh đạt tiêu chuẩn trước khi bàn giao (sắp ra mắt)",
-        "Hỗ trợ hoàn tiền nếu không đạt cam kết (sắp ra mắt)"
+        "AI thay trang phục",
+        "Giữ khuôn mặt của bạn",
+        "Tải ảnh ngay, không chờ duyệt",
+        "Thêm nhân viên kiểm duyệt +" + startupPrice + "đ"
       ]
     },
     {
       id: 'pro',
-      name: "Pro",
+      name: "Trọn gói",
       popular: true,
       oldPrice: null as string | null,
       price: proPrice,
       unit: "/combo",
-      note: "Sắp ra mắt",
-      desc: "Gói trả phí đang được phát triển, hiện chưa mở bán.",
-      cta: "Dùng bản miễn phí",
+      note: "Thanh toán chuyển khoản",
+      desc: "Nhân viên kiểm duyệt và chỉnh ảnh trước khi bàn giao.",
+      cta: "Tạo ảnh ngay",
       ctaLink: "/upload",
       specs: [
         { icon: IconPhotoCount, bold: "Nhiều khổ", rest: "trong cùng một đơn" },
         { icon: IconResolution, bold: "File in", rest: "dàn trang 10×15 cm" },
         { icon: IconOutfit, bold: "Thêm trang phục", rest: "vest, sơ mi" },
       ],
-      includes: "Dự kiến gồm gói Start up, cộng thêm:",
+      includes: "Gồm Thay trang phục và kiểm duyệt, cộng thêm:",
       features: [
         "Chỉnh sửa theo yêu cầu riêng",
         "File dàn trang in 10×15 cm",
@@ -129,12 +125,13 @@ export function PricingCards() {
   // Comparison Matrix Data
   const comparisonFeatures = [
     { cat: "Xử lý & Định dạng ảnh", name: "Khổ ảnh", free: "Một khổ mỗi lần", startup: "Đủ các khổ trong một đơn", pro: "Đủ các khổ trong một đơn" },
-    { cat: "Xử lý & Định dạng ảnh", name: "Độ phân giải xuất file", free: "300 DPI", startup: "300 DPI (dự kiến)", pro: "300 DPI (dự kiến)" },
-    { cat: "Xử lý & Định dạng ảnh", name: "Tách & đổi phông nền AI", free: "AI trên thiết bị", startup: "AI chuyên nghiệp (dự kiến)", pro: "AI chuyên nghiệp (dự kiến)" },
-    { cat: "Xử lý & Định dạng ảnh", name: "File dàn trang in ấn", free: "Không hỗ trợ", startup: "Khổ 10×15 cm (sắp ra mắt)", pro: "Khổ 10×15 cm (sắp ra mắt)" },
-    { cat: "Kiểm tra & trang phục", name: "Kiểm tra chất lượng ảnh", free: "12 tiêu chí: đạt hoặc chưa đạt", startup: "Báo cáo chi tiết (sắp ra mắt)", pro: "Báo cáo chi tiết + chuyên viên (dự kiến)" },
-    { cat: "Kiểm tra & trang phục", name: "Thay trang phục", free: "Sơ mi trắng", startup: "Sơ mi trắng (dự kiến)", pro: "Thêm vest, sơ mi (dự kiến)" },
-    { cat: "Lưu trữ & Hỗ trợ", name: "Nơi lưu ảnh", free: "Chỉ trên máy bạn", startup: "Lưu " + settings.retentionDays + " ngày để tải lại", pro: "Lưu " + settings.retentionDays + " ngày để tải lại" },
+    { cat: "Xử lý & Định dạng ảnh", name: "Độ phân giải xuất file", free: "300 DPI", startup: "300 DPI", pro: "300 DPI" },
+    { cat: "Xử lý & Định dạng ảnh", name: "Tách & đổi phông nền AI", free: "AI trên thiết bị", startup: "AI chuyên nghiệp", pro: "AI chuyên nghiệp" },
+    { cat: "Xử lý & Định dạng ảnh", name: "File dàn trang in ấn", free: "Không hỗ trợ", startup: "Khổ 10×15 cm", pro: "Khổ 10×15 cm" },
+    { cat: "Kiểm tra & trang phục", name: "Kiểm tra chất lượng ảnh", free: "12 tiêu chí: đạt hoặc chưa đạt", startup: "Báo cáo chi tiết", pro: "Báo cáo chi tiết + chuyên viên" },
+    { cat: "Kiểm tra & trang phục", name: "Thay trang phục", free: "Không có", startup: "Có", pro: "Thêm vest, sơ mi" },
+    { cat: "Kiểm tra & trang phục", name: "Nhân viên kiểm duyệt", free: "Không có", startup: "Thêm " + startupPrice + "đ", pro: "Có" },
+    { cat: "Lưu trữ & Hỗ trợ", name: "Nơi lưu ảnh", free: "Chỉ trên máy bạn", startup: "Có kiểm duyệt: lưu " + settings.retentionDays + " ngày", pro: "Lưu " + settings.retentionDays + " ngày, nhận qua email hoặc Zalo" },
     { cat: "Lưu trữ & Hỗ trợ", name: "Hỗ trợ khách hàng", free: "Trang liên hệ", startup: "Công bố khi mở bán", pro: "Công bố khi mở bán" }
   ];
 
@@ -304,7 +301,7 @@ export function PricingCards() {
 
 
           {/* 3 thẻ giá */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 items-stretch max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch max-w-6xl mx-auto">
             {plans.map((plan) => {
               const isPro = plan.popular;
               const perks = isPro ? plan.features.slice(-2) : [];
@@ -404,7 +401,7 @@ export function PricingCards() {
             So sánh chi tiết các gói
           </h2>
           <p className="mt-2 max-w-2xl text-base text-slate-700">
-            Quyền lợi và thông số kỹ thuật của gói Miễn phí, Start up {startupPrice}đ và Pro {proPrice}đ.
+            Quyền lợi và thông số kỹ thuật của gói Miễn phí, Thay trang phục {outfitPrice}đ (thêm kiểm duyệt +{startupPrice}đ) và Trọn gói {proPrice}đ.
           </p>
 
           {/* Bảng đầy đủ */}
@@ -434,8 +431,8 @@ export function PricingCards() {
                       <span className="mt-0.5 block text-[22px] font-extrabold text-[#0A5BD8]">0đ</span>
                     </th>
                     <th scope="col" className="px-2 py-5 text-center align-middle">
-                      <span className="block text-[17px] font-bold text-slate-950">Start up (sắp ra mắt)</span>
-                      <span className="mt-0.5 block text-[22px] font-extrabold text-[#0A5BD8]">{startupPrice}đ</span>
+                      <span className="block text-[17px] font-bold text-slate-950">Thay trang phục</span>
+                      <span className="mt-0.5 block text-[22px] font-extrabold text-[#0A5BD8]">{outfitPrice}đ</span>
                     </th>
                     <th
                       scope="col"
@@ -444,7 +441,7 @@ export function PricingCards() {
                       <span className="absolute -top-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-white shadow-md">
                         <Crown className="h-4 w-4 text-[#0A5BD8]" aria-hidden />
                       </span>
-                      <span className="mt-1 block text-[16px] font-bold">Pro (sắp ra mắt)</span>
+                      <span className="mt-1 block text-[16px] font-bold">Trọn gói</span>
                       <span className="mt-0.5 block text-[22px] font-extrabold">{proPrice}đ</span>
                     </th>
                   </tr>

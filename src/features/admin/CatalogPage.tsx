@@ -1,11 +1,13 @@
 /** Kích thước, nền & trang phục: thêm hoặc ẩn lựa chọn khách thấy ở trang tạo ảnh. */
-import { Fragment, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { api } from '../../lib/backend';
 import { State, useRows } from '../dashboard/ui';
 import { PHOTO_SIZES, sizeToPx } from '../print/sizes.ts';
 import { SHIRTS, useShirtThumbs } from '../upload/outfits';
-import type { Catalog } from '../upload/catalog';
+import { shirtThumb } from '../upload/imageTools';
+import { fitShirt } from '../upload/shirtTemplate';
+import { shirtUrl, type Catalog, type CustomShirt } from '../upload/catalog';
 
 const border = 'border-[color:var(--ad-border,#e2e8f0)]';
 const muted = 'text-[color:var(--ad-muted,#64748b)]';
@@ -80,6 +82,22 @@ export function CatalogPage() {
   const [size, setSize] = useState({ w: '', h: '' });
   const [bg, setBg] = useState({ label: '', color: '#cfe3f7' });
   const thumbs = useShirtThumbs();
+  const [shirt, setShirt] = useState<{ name: string; gender: 'male' | 'female'; file: File | null }>({ name: '', gender: 'male', file: null });
+  const [busy, setBusy] = useState(false);
+  // ảnh đại diện của áo admin thêm: trang này không qua bước áp dụng danh mục nên tự dựng
+  const [customThumbs, setCustomThumbs] = useState<Record<string, string>>({});
+  const customKey = (data?.shirts ?? []).map((x) => x.id).join(',');
+  useEffect(() => {
+    let stop = false;
+    for (const x of data?.shirts ?? []) {
+      const { id, w: _w, h: _h, label: _l, gender: _g, ...tpl } = x;
+      void shirtThumb('male', null, { ...tpl, url: shirtUrl(id) }).then((url) => url && !stop && setCustomThumbs((t) => ({ ...t, [id]: url })));
+    }
+    return () => {
+      stop = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customKey]);
   const [problem, setProblem] = useState<string | null>(null);
   const save = (patch: Partial<Catalog>) => {
     setProblem(null);
@@ -96,6 +114,36 @@ export function CatalogPage() {
   const addBg = async (e: FormEvent) => {
     e.preventDefault();
     if (await save({ backgrounds: [...data!.backgrounds, { id: `c${Date.now().toString(36)}`, label: bg.label.trim(), color: bg.color }] })) setBg({ ...bg, label: '' });
+  };
+  const addShirt = async (e: FormEvent) => {
+    e.preventDefault();
+    const name = shirt.name.trim();
+    if (!shirt.file || !name) return;
+    setBusy(true);
+    setProblem(null);
+    const id = `s${Date.now().toString(36)}`;
+    let uploaded = false;
+    try {
+      const { canvas, spec } = await fitShirt(shirt.file);
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/webp', 0.92));
+      if (!blob) throw new Error('Không mã hóa được ảnh áo.');
+      const res = await fetch(`/api/admin/shirts/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream' }, body: blob });
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? 'Không tải được ảnh áo lên máy chủ.');
+      uploaded = true;
+      const added: CustomShirt = { id, label: name, gender: shirt.gender, ...spec };
+      if (!(await save({ shirts: [...(data!.shirts ?? []), added] }))) throw new Error('Không lưu được danh mục.');
+      setShirt({ name: '', gender: shirt.gender, file: null });
+    } catch (err) {
+      if (uploaded) await fetch(`/api/admin/shirts/${id}`, { method: 'DELETE' }).catch(() => undefined);
+      setProblem(err instanceof Error ? err.message : 'Không thêm được áo.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const removeShirt = async (x: CustomShirt) => {
+    if (await save({ shirts: (data!.shirts ?? []).filter((v) => v.id !== x.id), hiddenOutfits: data!.hiddenOutfits.filter((v) => v !== x.id) })) {
+      await fetch(`/api/admin/shirts/${x.id}`, { method: 'DELETE' }).catch(() => undefined);
+    }
   };
   const trash = (label: string, run: () => void) => (
     <button
@@ -277,6 +325,27 @@ export function CatalogPage() {
         )}
         {data && tab === 'outfits' && (
           <Card>
+            <form onSubmit={(e) => void addShirt(e)} className="mb-4 flex flex-wrap items-center justify-end gap-2">
+              <label className={`${box} w-60`}>
+                <span className={muted}>Tên</span>
+                <input required maxLength={40} value={shirt.name} onChange={(e) => setShirt({ ...shirt, name: e.target.value })} placeholder="Sơ mi trắng nam" className="w-full min-w-0 bg-transparent outline-none" />
+              </label>
+              <label className={box}>
+                <span className={muted}>Nhóm</span>
+                <select value={shirt.gender} onChange={(e) => setShirt({ ...shirt, gender: e.target.value as 'male' | 'female' })} className="bg-transparent outline-none">
+                  <option value="male">Nam</option>
+                  <option value="female">Nữ</option>
+                </select>
+              </label>
+              <label className={`${box} cursor-pointer`}>
+                <span className={muted}>Ảnh áo</span>
+                <input required type="file" accept="image/png,image/webp,image/jpeg" onChange={(e) => setShirt({ ...shirt, file: e.target.files?.[0] ?? null })} className="max-w-48 text-xs" />
+              </label>
+              <button type="submit" disabled={busy} className={`${addButton} disabled:opacity-60`}>
+                <Plus className="h-4 w-4" aria-hidden /> {busy ? 'Đang xử lý...' : 'Thêm áo'}
+              </button>
+              <p className={`w-full text-right text-xs ${muted}`}>Ảnh áo nhìn thẳng, nền trắng hoặc trong suốt, thấy rõ cổ áo. Không cần cắt: hệ thống tự tách nền, khoét cổ và đo vị trí cổ áo.</p>
+            </form>
             <Table
               head={[
                 ['STT', '8%'],
@@ -285,7 +354,7 @@ export function CatalogPage() {
                 ['Hiển thị', '30%'],
               ]}
             >
-              {SHIRTS.map((o, i) => (
+              {SHIRTS.filter((o) => !o.custom).map((o, i) => (
                 <tr key={o.id} className={row}>
                   <td className={cell}>{index(i + 1)}</td>
                   <td className={cell}>
@@ -294,6 +363,23 @@ export function CatalogPage() {
                   <td className={`${cell} font-semibold text-[color:var(--ad-primary,#1d8fe1)]`}>{o.label}</td>
                   <td className={cell}>
                     <Switch on={!data.hiddenOutfits.includes(o.id)} label={`Hiển thị ${o.label}`} onChange={() => void save({ hiddenOutfits: toggle(data.hiddenOutfits, o.id) })} />
+                  </td>
+                </tr>
+              ))}
+              {(data.shirts ?? []).map((o, i) => (
+                <tr key={o.id} className={row}>
+                  <td className={cell}>{index(SHIRTS.filter((x) => !x.custom).length + i + 1)}</td>
+                  <td className={cell}>
+                    <img src={customThumbs[o.id]} alt="" className={`inline-block h-16 w-[72px] rounded border ${border} bg-slate-100 object-contain object-bottom`} />
+                  </td>
+                  <td className={`${cell} font-semibold text-[color:var(--ad-primary,#1d8fe1)]`}>
+                    {o.label} <span className={`text-xs font-normal ${muted}`}>({o.gender === 'female' ? 'Nữ' : 'Nam'})</span>
+                  </td>
+                  <td className={cell}>
+                    <div className="flex items-center justify-center gap-3">
+                      <Switch on={!data.hiddenOutfits.includes(o.id)} label={`Hiển thị ${o.label}`} onChange={() => void save({ hiddenOutfits: toggle(data.hiddenOutfits, o.id) })} />
+                      {trash(o.label, () => void removeShirt(o))}
+                    </div>
                   </td>
                 </tr>
               ))}

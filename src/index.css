@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
+@import "./styles/mobile.css";
 
 @plugin "tailwindcss-animate";
 
@@ -173,3 +174,75 @@ html.dark picture {
 .upgrade-sheen { background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.85) 50%, transparent 100%); transform: translateX(-140%) skewX(-20deg); animation: upgrade-sheen 4.5s ease-in-out infinite; }
 @keyframes upgrade-sheen { 0%, 60% { transform: translateX(-140%) skewX(-20deg); } 100% { transform: translateX(520%) skewX(-20deg); } }
 @media (prefers-reduced-motion: reduce) { .upgrade-sheen { animation: none; display: none; } }
+
+/* vệt sáng trên nút chính của bảng nâng cấp */
+.btn-shine {
+  left: -30%;
+  transform: skewX(-18deg);
+  animation: btn-shine 3s ease-in-out infinite;
+}
+@keyframes btn-shine {
+  0% { left: -30%; }
+  45%, 100% { left: 130%; }
+}
+
+/* Trang tạo ảnh: ẩn thanh cuộn, trang vẫn cuộn được bằng chuột và cảm ứng */
+html:has(.wiz) {
+  scrollbar-width: none;
+}
+html:has(.wiz)::-webkit-scrollbar {
+  display: none;
+}
+
+/* Các bước thanh toán: ẩn Nâng cấp, giỏ hàng và Đăng nhập trên thanh đầu trang */
+html:not(.pay-done):has(.wiz[data-step='7']) .pay-hide,
+html:not(.pay-done):has(.wiz[data-step='8']) .pay-hide {
+  display: none !important;
+}
+
+/* thanh thời gian của thông báo chọn gói: chạy hết đúng lúc thông báo tự đóng */
+@keyframes notice-bar {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* nền khung ảnh thẻ riêng của PixaID: lưới chấm xanh + dấu cắt, như tờ in ảnh thẻ */
+.pixa-frame {
+  background-color: #EAF0FD;
+  background-image:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle, rgba(29, 78, 216, 0.22) 1px, transparent 1.4px);
+  background-size: 100% 100%, 14px 14px;
+}
+
+
+/* chùm sáng từ hai đèn softbox chiếu vào hai mép ảnh thẻ, như khung đăng nhập; nháy nhẹ như đèn studio */
+.pixa-beam {
+  pointer-events: none;
+  animation: pixa-flash 6s ease-in-out infinite;
+}
+@keyframes pixa-flash {
+  0%, 100% { opacity: 0.85; }
+  45% { opacity: 1; }
+  50% { opacity: 0.65; }
+  55% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pixa-beam { animation: none; }
+}
+
+/* Dải mời chọn trang phục ở bước xem trước: nền màu trôi nhẹ, vạch cầu vồng chạy dưới, nút phát sáng */
+.promo-banner { position: relative; overflow: hidden; background: linear-gradient(100deg, #e0edff, #efe6ff, #ffe4f3, #fff1d6, #e0edff); background-size: 300% 100%; animation: promo-flow 9s linear infinite; }
+.promo-banner::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, #2563eb, #7c3aed, #ec4899, #f59e0b, #2563eb); background-size: 200% 100%; animation: promo-line 2.8s linear infinite; }
+.promo-cta { position: relative; overflow: hidden; background: linear-gradient(100deg, #f97316, #ec4899, #7c3aed, #2563eb, #7c3aed, #ec4899, #f97316); background-size: 300% 100%; animation: promo-flow 5s linear infinite, promo-pulse 1.8s ease-out infinite; }
+.promo-cta::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 35%; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.75), transparent); transform: translateX(-140%) skewX(-20deg); animation: upgrade-sheen 3s ease-in-out infinite; pointer-events: none; }
+@keyframes promo-flow { from { background-position: 300% 0; } to { background-position: 0 0; } }
+@keyframes promo-line { from { background-position: 200% 0; } to { background-position: 0 0; } }
+@keyframes promo-pulse { 0% { box-shadow: 0 0 0 0 rgba(236,72,153,0.6); } 70%, 100% { box-shadow: 0 0 0 7px rgba(236,72,153,0); } }
+@media (prefers-reduced-motion: reduce) { .promo-banner, .promo-banner::after, .promo-cta { animation: none; } .promo-cta::after { display: none; } }
+/* điện thoại: khung mời chọn trang phục một tông xanh, không hiệu ứng, nút to dễ bấm */
+@media (max-width: 767px) {
+  .promo-banner { background: #eef4ff; animation: none; border-left-color: #2563eb; }
+  .promo-banner::after, .promo-cta::after { display: none; }
+  .promo-cta { background: #2563eb; animation: none; text-shadow: none; box-shadow: none; font-size: 12px; line-height: 26px; padding-inline: 16px; margin-top: 6px; margin-bottom: 2px; }
+}

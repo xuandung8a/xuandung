@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ImageIcon } from 'lucide-react';
 import { BG_OPTIONS, DOC_TYPES } from '../docTypes';
 import { PRINT_DPI, sizeToPx } from '../../print/sizes.ts';
@@ -14,6 +15,69 @@ const LINE = '#DFE7F2';
 const SELECT_CLS =
   'h-[40px] w-full cursor-pointer appearance-none rounded-[10px] border border-[#E4E7EC] shadow-[0_1px_2px_rgba(16,24,40,0.05)] bg-white font-[inherit] px-3.5 pr-10 text-[13.5px] text-[#0F1B26] outline-none transition-colors hover:border-[#CBD2DC] data-[empty=true]:text-[#5B6B7F] focus-visible:border-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB]/20';
 
+/** Ô chọn: máy tính dùng thẻ chọn gốc; điện thoại dùng danh sách gọn của riêng mình (danh sách gốc trên điện thoại quá to). */
+function Pick({ value, onChange, options, placeholder }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; placeholder?: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  const current = options.find((o) => o.value === value);
+  return (
+    <span ref={ref} className="relative block">
+      <select value={value} data-empty={!value} onChange={(e) => onChange(e.target.value)} className={`${SELECT_CLS} max-md:hidden`}>
+        {placeholder && <option value="">{placeholder}</option>}
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        data-empty={!value}
+        onClick={() => setOpen((v) => !v)}
+        className={`${SELECT_CLS} hidden text-left max-md:block`}
+      >
+        <span className="block truncate">{current?.label ?? placeholder ?? ''}</span>
+      </button>
+      <ChevronDown className={`pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 transition-transform ${open ? 'max-md:rotate-180' : ''}`} style={{ color: MUTED }} aria-hidden />
+      {open && (
+        <ul role="listbox" className="absolute inset-x-0 top-full z-30 md:hidden" style={{ background: '#fff', border: '1px solid #767676' }}>
+          {placeholder && (
+            <li role="option" aria-selected={!value} onClick={() => { onChange(''); setOpen(false); }} style={{ padding: '5px 16px', fontSize: 14, lineHeight: '20px', background: !value ? '#1A66D6' : undefined, color: !value ? '#fff' : INK }}>
+              {placeholder}
+            </li>
+          )}
+          {options.map((o) => (
+            <li
+              key={o.value}
+              role="option"
+              aria-selected={o.value === value}
+              onClick={() => { onChange(o.value); setOpen(false); }}
+              style={{ padding: '5px 16px', fontSize: 14, lineHeight: '20px', background: o.value === value ? '#1A66D6' : undefined, color: o.value === value ? '#fff' : INK }}
+            >
+              {o.label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </span>
+  );
+}
+
 function Tick() {
   return (
     <span className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#DBE7FB] text-[#2563EB]">
@@ -28,26 +92,20 @@ export function StepType() {
 
   return (
     <section aria-labelledby="step-title" className="pt-0 font-[Inter,sans-serif]" style={{ color: INK }}>
+      {/* điện thoại: tiêu đề nằm ngoài khung */}
+      <p aria-hidden className="mb-3 text-[17px] font-semibold leading-tight tracking-tight md:hidden">
+        Chọn loại ảnh bạn cần
+      </p>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Trái: biểu mẫu */}
         <div className="rounded-2xl border bg-white p-5" style={{ borderColor: LINE }}>
-          <h1 id="step-title" className="text-[17px] font-semibold leading-tight tracking-tight">
+          <h1 id="step-title" className="text-[17px] font-semibold leading-tight tracking-tight max-md:hidden">
             Chọn loại ảnh bạn cần
           </h1>
 
-          <label className="mt-5 block">
+          <label className="mt-5 block max-md:mt-0">
             <span className="mb-1.5 block text-[13px] font-medium">Chọn loại ảnh</span>
-            <span className="relative block">
-              <select value={docId ?? ''} data-empty={!docId} onChange={(e) => setDoc(e.target.value)} className={SELECT_CLS}>
-                <option value="">Chọn loại ảnh thẻ</option>
-                {DOC_TYPES.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: MUTED }} aria-hidden />
-            </span>
+            <Pick value={docId ?? ''} onChange={setDoc} placeholder="Chọn loại ảnh thẻ" options={DOC_TYPES.map((d) => ({ value: d.id, label: d.name }))} />
           </label>
 
           {doc && (doc.id === 'visa' || doc.id === 'passport') && (
@@ -80,16 +138,7 @@ export function StepType() {
               {doc.sizes.length > 1 && doc.id !== 'visa' && (
                 <label className="mt-4 block">
                   <span className="mb-1.5 block text-[13px] font-medium">Kích thước ảnh</span>
-                  <span className="relative block">
-                    <select value={Math.min(sizeIdx, doc.sizes.length - 1)} onChange={(e) => setSizeIdx(Number(e.target.value))} className={SELECT_CLS}>
-                      {doc.sizes.map((x, i) => (
-                        <option key={x.label} value={i}>
-                          {x.label}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: MUTED }} aria-hidden />
-                  </span>
+                  <Pick value={String(Math.min(sizeIdx, doc.sizes.length - 1))} onChange={(v) => setSizeIdx(Number(v))} options={doc.sizes.map((x, i) => ({ value: String(i), label: x.label }))} />
                 </label>
               )}
 
@@ -164,7 +213,7 @@ export function StepType() {
                 ['Nền ảnh', BG_OPTIONS[doc.bg].label],
               ].map(([k, v], i) => (
                 <div key={k} className={i ? 'pl-4' : 'pr-4'} style={{ borderColor: LINE }}>
-                  <dt className="text-[13px]" style={{ color: MUTED }}>{k}</dt>
+                  <dt className="text-[13px] max-md:min-h-[2.6em] max-md:leading-[1.3]" style={{ color: MUTED }}>{k}</dt>
                   <dd className="mt-1 text-[15px] font-semibold">{v}</dd>
                 </div>
               ))}
@@ -175,7 +224,7 @@ export function StepType() {
               <ul className="mt-3 space-y-2.5 text-[14px]">
                 {[
                   'Khuôn mặt nhìn thẳng, rõ nét và không bị che khuất.',
-                  `Từ đỉnh đầu đến cằm chiếm khoảng ${doc.id === 'visa' || doc.id === 'passport' ? '70–80%' : '60–70%'} chiều cao ảnh.`,
+                  doc.id === 'visa' ? 'Cỡ đầu (đỉnh đầu đến cằm) theo quy định của từng quốc gia, khung sẽ căn theo khổ bạn chọn.' : `Từ đỉnh đầu đến cằm chiếm khoảng ${doc.id === 'passport' ? '70–80%' : '60–70%'} chiều cao ảnh.`,
                   'Bạn có thể đổi nền và trang phục ở bước xem trước.',
                 ].map((t) => (
                   <li key={t} className="flex items-start gap-2.5">

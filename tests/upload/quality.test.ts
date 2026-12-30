@@ -27,12 +27,13 @@ test('độ sáng: giữ cách cũ khi chưa biết mặt', () => {
 
 test('độ sáng: mặt tối trong ảnh có nền sáng thì được nâng, theo mặt chứ không theo trung bình cả ảnh', () => {
   // trung bình cả ảnh 128 nên cách cũ không làm gì
-  assert.deepEqual(exposureFor(128, 50, 95), { brightness: 1.14, contrast: 1 });
+  assert.deepEqual(exposureFor(128, 50, 95), { brightness: 1.24, contrast: 1 });
 });
 
-test('độ sáng: nâng tối đa 15% và không bao giờ làm tối thêm vì mặt sáng', () => {
-  assert.equal(exposureFor(128, 50, 60)?.brightness, 1.15);
-  assert.equal(exposureFor(128, 50, 100), null);
+test('độ sáng: nâng tối đa 40%, mặt quá sáng thì hạ tối đa 20%', () => {
+  assert.equal(exposureFor(128, 50, 60)?.brightness, 1.4);
+  assert.equal(exposureFor(128, 50, 125), null);
+  assert.equal(exposureFor(128, 50, 200)?.brightness, 0.8);
   assert.equal(exposureFor(128, 50, 170), null);
 });
 
